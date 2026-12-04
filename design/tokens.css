@@ -1,0 +1,98 @@
+/* Manny Criado design system tokens (v2.2, Nov 5, 2026)
+   Source of truth: DESIGN-SYSTEM.md. Dark is the default; light ships as an opt-in theme.
+   Personal brand only. Never use Brandblocks Orange #FF4D00 here. */
+:root{
+  /* ---------- chrome ramp: true neutral, sampled from the Silver Surfer rim ---------- */
+  --chrome-950:#151515; --chrome-900:#1A1A1A; --chrome-850:#222222; --chrome-800:#2A2A2A; --chrome-700:#3A3A3A; --chrome-600:#5E5E5E;
+  --chrome-500:#8A8A8A; --chrome-400:#A8A8AA; --chrome-300:#BEBEC0; --chrome-200:#DCDCDD; --chrome-100:#EDEDEE; --chrome-50:#F7F7F7;
+  /* chrome outline: four accent-mixed stops (dark theme values; light theme deepens them) */
+  --rim-d:color-mix(in oklab,var(--c-chili) 55%,#151515); --rim-m:color-mix(in oklab,var(--c-chili) 80%,#8A8A8A);
+  --rim-l:color-mix(in oklab,var(--c-chili) 45%,#EDEDEE); --rim-h:color-mix(in oklab,var(--c-chili) 16%,#FFFFFF);
+  /* --chrome is declared on the element that draws it so --chrome-a can spin: see DESIGN-SYSTEM.md, Accent */
+
+  /* ---------- type ---------- */
+  --f-display:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;   /* headlines, card titles, wordmark. 700 and 800 */
+  --f-ui:"Arimo","Helvetica Neue",Helvetica,Arial,sans-serif;          /* UI and body. 400, 500, 600, 700 */
+  --f-mono:"Geist Mono",ui-monospace,Menlo,monospace;                   /* tags, labels, metadata. 400, 500 */
+  --f-hand:"Caveat","Comic Sans MS",cursive;                            /* proof-style hand notes on case studies, 3 max per page */
+  --f-body:var(--f-ui);
+
+  /* scale: major third (1.25) on a 16px base */
+  --fs-caption:12px; --fs-label:14px; --fs-body:16px; --fs-lead:20px;
+  --fs-h3:25px; --fs-h2:31px; --fs-h1:39px; --fs-display:49px;
+  --lh-tight:1.1; --lh-snug:1.3; --lh-body:1.5;
+  --tr-display:-.035em; --tr-heading:-.025em; --tr-body:0;
+  --fw-regular:400; --fw-medium:500; --fw-semibold:600; --fw-bold:700; --fw-black:800;
+
+  /* ---------- space: 8pt grid with a 4px half step ---------- */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px;
+
+  /* ---------- layout ---------- */
+  --grid-cols:12; --grid-gap:var(--s-5); --grid-max:1180px; --gutter:24px;
+  --bp-phone:719px; --bp-tablet:899px; --bp-desktop:900px; --bp-wide:1100px;  /* reference only, media queries can't read vars */
+
+  /* ---------- color: dark (committed) ---------- */
+  --c-bg:#151515;        /* page */
+  --c-surface:#222222;   /* cards, panels, sheets */
+  --c-raised:#2A2A2A;    /* callouts, selected cards, inset panels */
+  --c-ink:#F7F7F7;       /* primary text */
+  --c-ink-2:#A8A8AA;     /* secondary text, body on dark */
+  --c-ink-3:#8A8A8A;     /* tertiary: labels, counts, captions (raised from #7C7C82 to pass AA on surface) */
+  --c-line:rgba(255,255,255,.12);  /* card borders only, never section dividers */
+  --c-fill:rgba(255,255,255,.06);  /* chips, pills, quiet buttons */
+  --c-chili:#F2533F;     /* accent on dark */
+  --c-chili-brand:#EE3824;  /* the brand value, light grounds and print */
+  --c-chili-600:#DC3420; /* primary button top */
+  --c-chili-700:#C42A19; /* primary button bottom, pressed */
+  --c-chili-ink:#FFA89C; /* chili text on chili tint */
+  --c-chili-tint:rgba(242,83,63,.08);
+  --c-paper:#FFFFFF;     /* image wells for product shots */
+  --c-panel:#2A2A2A;     /* project card info panel */
+  --c-line-strong:rgba(255,255,255,.26); /* hover borders */
+  --c-thumb:rgba(247,247,247,.12);  /* active and hover pill */
+  --c-glass:rgba(21,21,21,.74);     /* sticky header band, with blur */
+  --c-glass-2:rgba(34,34,34,.72);   /* floating controls over imagery */
+  --c-glass-hover:rgba(58,58,58,.9);
+  --c-scrim:rgba(10,10,10,.72);
+
+  /* ---------- shape ---------- */
+  /* squircles: border-radius about 0.4 x element height, plus corner-shape:squircle (Chromium 139+, falls back to round) */
+  --r-chip:10px; --r-pill:14px; --r-button:19px; --r-card:20px; --r-hero:28px; --r-sheet:32px;
+  --r-ratio:.4;
+  /* buttons: two sizes only */
+  --btn-h:50px; --btn-r:19px;        /* regular */
+  --btn-h-sm:38px; --btn-r-sm:15px;  /* compact, beside the nav pill */
+
+  /* ---------- elevation (dark) ---------- */
+  --sh-pop:0 24px 48px -20px rgba(0,0,0,.7);
+  --sh-bar:0 18px 40px -18px rgba(0,0,0,.7);
+  --sh-card:0 18px 30px -18px rgba(0,0,0,.8);
+  --sh-card-hover:0 28px 44px -20px rgba(0,0,0,.85);
+
+  /* ---------- motion ---------- */
+  --ease-out:cubic-bezier(.16,1,.3,1);   /* default: settles fast, no bounce */
+  --ease-snap:cubic-bezier(.2,.8,.2,1);  /* sheets and menus */
+  --ease-in-out:cubic-bezier(.65,0,.2,1);
+  --dur-fast:.2s; --dur-base:.35s; --dur-slow:.5s; --dur-page:.42s;
+  --blur-bokeh:14px;                     /* page transition defocus */
+
+  /* ---------- components ---------- */
+  --btn-h:50px;          /* primary CTA on phones, in real screen px */
+  --btn-label:17px;
+  --tabbar-w:380px;
+  --z-blur:15; --z-trial:40; --z-tabbar:50; --z-toast:60;
+
+  color-scheme:dark;
+}
+
+/* light theme (shipped Nov 5): set html[data-mc="light"] from the toggle; a <head> script applies the saved choice before paint */
+:root[data-mc="light"]{
+  --c-bg:#F7F7F7; --c-surface:#FFFFFF; --c-raised:#FFFFFF; --c-panel:#FFFFFF;
+  --c-ink:#151515; --c-ink-2:#5E5E5E; --c-ink-3:#5E5E5E;
+  --c-line:rgba(0,0,0,.1); --c-line-strong:rgba(0,0,0,.2); --c-fill:rgba(0,0,0,.05); --c-thumb:rgba(0,0,0,.07);
+  --c-glass:rgba(247,247,247,.82); --c-glass-2:rgba(255,255,255,.82); --c-glass-hover:#FFFFFF; --c-scrim:rgba(21,21,21,.42);
+  --c-chili:#EE3824; --c-chili-ink:#A3200F; --c-chili-tint:rgba(218,47,29,.1);
+  --sh-pop:0 24px 48px -20px rgba(0,0,0,.22); --sh-bar:0 18px 40px -18px rgba(0,0,0,.2);
+  --sh-card:0 18px 30px -18px rgba(0,0,0,.18); --sh-card-hover:0 28px 44px -20px rgba(0,0,0,.24);
+  color-scheme:light;
+}
