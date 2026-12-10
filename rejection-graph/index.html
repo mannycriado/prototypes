@@ -44,7 +44,7 @@
 /* dots in lists */
 --dot:8px;
 /* type: one size scale, three text roles (--ink primary, --ink2 secondary, --ink3 muted), weights 400/500/600 */
---fs-meta:12px;--fs-cap:13px;--fs-ui:14px;--fs-body:15px;--fs-input:16px;--fs-fig-sm:17px;--fs-h3:20px;--fs-h2:26px;--fs-fig:34px;
+--fs-meta:12px;--fs-cap:13px;--fs-ui:14px;--fs-body:15px;--fs-fig-sm:17px;--fs-h3:20px;--fs-h2:26px;--fs-fig:34px;
 --fs-h1:clamp(38px,4.6vw,60px);--fs-close:clamp(22px,2.4vw,30px);
 --lh-tight:1.1;--lh-snug:1.35;--lh-body:1.55}
 :root[data-mc=light]{color-scheme:light}:root[data-mc=dark]{color-scheme:dark}
@@ -88,15 +88,6 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .seg button{min-height:var(--h-ctl-sm);min-width:64px;padding:0 var(--s-4);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font:500 var(--fs-ui) var(--txt);cursor:pointer}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.srch{position:relative;width:min(240px,100%)}
-#q{width:100%;min-height:var(--h-ctl);padding:0 var(--s-3);border:1px solid var(--rule);border-radius:var(--r-ctl);background:transparent;color:var(--ink);font:var(--fs-input) var(--txt);caret-color:var(--gold)}
-#q::placeholder{color:var(--ink3)}
-#sug{position:absolute;left:0;right:0;top:calc(100% + var(--s-1));z-index:30;margin:0;padding:var(--s-1);list-style:none;background:var(--bg);border:1px solid var(--rule);border-radius:var(--r-pop);max-height:320px;overflow-y:auto}
-#sug li{display:flex;justify-content:space-between;gap:var(--s-3);align-items:center;min-height:var(--h-ctl);padding:0 var(--s-3);border-radius:calc(var(--r-pop) - var(--s-1));cursor:pointer}
-#sug li[aria-selected=true],#sug li:hover{background:var(--fill)}
-#sug li{font-size:var(--fs-ui);color:var(--ink)}
-#sug li b{font:600 var(--fs-body) var(--disp);color:var(--ink3);font-variant-numeric:tabular-nums}
-#sug .none{color:var(--ink3);cursor:default;line-height:var(--lh-snug);font-size:var(--fs-cap);padding:var(--s-2) var(--s-3)}
 .stage{position:relative}
 .view{position:relative;height:min(76vh,740px);min-height:440px;background:color-mix(in srgb,var(--ink) 2.5%,transparent);border-radius:var(--r-stage)}
 .view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -174,10 +165,10 @@ svg text{font-family:var(--txt)}
 .sig{font:600 var(--fs-fig-sm) var(--disp);color:var(--ink2);margin:0}
 @media(max-width:760px){.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
-  .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}.tlh span{display:none}.srch{flex:1;width:auto}.tools{width:100%}
+  .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}.tlh span{display:none}
   .stats b{font-size:28px}.stats span{margin-right:var(--s-3)}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
-  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button,#q{min-height:var(--h-tap)}.topbar{justify-content:flex-start}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}#sug li{min-height:var(--h-tap)}
+  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.topbar{justify-content:flex-start}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   #rng{flex:1 1 100%;order:3}#when{text-align:left;min-width:0}
 }
 </style>
@@ -197,10 +188,6 @@ svg text{font-family:var(--txt)}
     <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
     <div class="tools">
       <div class="seg" role="group" aria-label="Chart layout"><button type="button" data-v="flow" aria-pressed="true">Flow</button><button type="button" data-v="web" aria-pressed="false">Web</button></div>
-      <div class="srch">
-        <input id="q" type="search" placeholder="Find a company" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Find a company">
-        <ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul>
-      </div>
     </div>
   </div>
   <div class="stage" id="stage" data-view="flow">
@@ -558,7 +545,7 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-12-08|Deepscribe|Product Designer|e
 2026-12-07|Rythm Health|Senior Brand & Web Designer|e
 2026-10-28|Pending#1|Graphic Designer|i
-2026-10-22|Zest Health|Role unknown|i
+2026-10-22|Zest Health|Marketing Graphic Designer|i
 2026-12-01|Pending#2|Brand Designer|i
 2026-11-10|Pending#3|Graphic Designer|i
 2026-11-23|Pending#4|Designer|i
@@ -572,6 +559,9 @@ const snapRows = () => [["Company","Role","Stage","Last touch","Next move"], ...
 const ALIAS = {"gallo (e. & j. gallo winery)":"Gallo","gallo":"Gallo","ford motor company":"Ford","artiuclate":"Articulate","citizenhealth":"Citizen Health","jobtogether":"Jobgether","bio-rad (referral)":"Bio-Rad","zoom communications":"Zoom","unreal":"Unreal Snacks","premier nutriotion":"Premier Nutrition","mindbody / playlist":"Mindbody","ea sports":"Electronic Arts","barnes (careers@onebarnes.com)":"Barnes","govcio llc":"GovCIO","mcc brands, llc":"MCC Brands"};
 const coName = c => { const t = c.trim(); return ALIAS[t.toLowerCase()] || t; };
 const cleanRole = r => (r||"Role unknown").replace(/GRaphic/g,"Graphic").replace(/\bSr\.{0,2}\s*/g,"Senior ").replace(/\s*\((Indeed|ZipRecruiter|Workable|iCIMS|Remote|USA|Hybrid|R-?\d[^)]*|ROC[^)]*|\d[\d-]*)\)/gi,"").replace(/\s+/g," ").trim() || "Role unknown";
+// Roles the sheet left blank that I know from elsewhere
+const ROLE_FIX = {"zest health": "Marketing Graphic Designer"};
+const fixRole = (co, role) => role === "Role unknown" && ROLE_FIX[co.toLowerCase()] || role;
 // Role types: checked in this order, first match wins. Product, motion and ops roles share "other".
 const FAMR = [
   ["unk",/^role unknown$/],
@@ -608,7 +598,7 @@ function parse(rows) {
     if (st !== "rejected" && !iv) return;
     const d = String(r[iD]||"").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !r[iC]) return;
-    const raw = coName(String(r[iC])), role = cleanRole(r[iR]);
+    const raw = coName(String(r[iC])), role = fixRole(raw, cleanRole(r[iR]));
     const pend = iv && (/^pending\b/i.test(raw) || ageDays(d) <= 45);
     apps.push({co: pend ? HIDDEN : raw, ck: pend ? "p:" + ri : raw, role, date: d, fam: famOf(role), iv, pend,
       stage: iv ? (st.includes("shortlist") ? "Shortlisted" : st.includes("offer") ? "Offer" : "Interviewed") : ""});
@@ -784,7 +774,7 @@ function select(n, center) {
 }
 const pickHub = k => { const n = nodes.find(n => n.id === "f:" + k); if (n) select(sel === n ? null : n, sel !== n); };
 const pickCo = ck => { const n = nodes.find(n => n.id === "c:" + ck); if (n) select(n, true); return n; };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && sel && $("sug").hidden) { select(null); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sel) { select(null); } });
 
 // ---------- words around the charts ----------
 function renderStats(vis) {
@@ -1047,28 +1037,6 @@ const play = () => {
 playB.addEventListener("click", play);
 $("pbx").addEventListener("click", () => { stop(); playB.focus({preventScroll: true}); });
 
-{ const q = $("q"), sug = $("sug"); let opts = [], ai = -1;
-  const hide = () => { sug.hidden = true; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); ai = -1; };
-  const paint = () => { sug.querySelectorAll("li[role=option]").forEach((li, i) => li.setAttribute("aria-selected", i === ai)); if (ai >= 0) q.setAttribute("aria-activedescendant", "sug-" + ai); };
-  const choose = ck => { const o = opts.find(o => o.ck === ck); q.value = o ? o.co : q.value; hide(); if (!nodes.find(n => n.id === "c:" + ck) || (hideUnk && !nodes.find(n => n.id === "c:" + ck))) { cut = months.length - 1; rng.value = cut; build(); } pickCo(ck); };
-  const show = () => {
-    const v = q.value.trim().toLowerCase(); if (!v) return hide();
-    const tot = new Map(); for (const a of [...APPS, ...INTS]) { if (a.pend) continue; const t = tot.get(a.ck) || {ck: a.ck, co: a.co, n: 0, iv: 0}; t.n++; if (a.iv) t.iv++; tot.set(a.ck, t); }
-    opts = [...tot.values()].filter(t => t.co.toLowerCase().includes(v)).sort((a, b) => (b.co.toLowerCase().startsWith(v) - a.co.toLowerCase().startsWith(v)) || a.co.localeCompare(b.co)).slice(0, 8);
-    ai = opts.length ? 0 : -1;
-    sug.innerHTML = opts.length ? opts.map((t, i) => `<li role="option" id="sug-${i}" data-i="${i}"><span>${esc(t.co)}${t.iv ? " " + RING : ""}</span><b>${t.n}</b></li>`).join("") : `<li class="none">No company matches “${esc(q.value.trim())}”. Try fewer letters, or click a role in the chart.</li>`;
-    sug.hidden = false; q.setAttribute("aria-expanded", "true"); paint();
-  };
-  q.addEventListener("input", show);
-  q.addEventListener("focus", () => { if (q.value.trim()) show(); });
-  q.addEventListener("keydown", e => {
-    if (e.key === "ArrowDown" && opts.length) { e.preventDefault(); if (sug.hidden) show(); ai = (ai + 1) % opts.length; paint(); }
-    else if (e.key === "ArrowUp" && opts.length) { e.preventDefault(); ai = (ai - 1 + opts.length) % opts.length; paint(); }
-    else if (e.key === "Enter") { e.preventDefault(); if (!sug.hidden && opts[ai >= 0 ? ai : 0]) choose(opts[ai >= 0 ? ai : 0].ck); }
-    else if (e.key === "Escape") hide();
-  });
-  sug.addEventListener("pointerdown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); choose(opts[+li.dataset.i].ck); } });
-  q.addEventListener("blur", () => setTimeout(hide, 120)); }
 
 function payloadRows(res) {
   let p = res?.payload ?? res;
