@@ -16,23 +16,14 @@
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oxanium:wght@500;600&display=swap">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sixtyfour&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
 <style>
 /* VOICE editorial data poster, quiet and exact
    IDEA a printed personal-data infographic: near-black sheet, fine bone rules, serif figures, one earthy colour per role type
    PICTURE one stage that switches between a flow (applications by date to role type) and a web (companies tied to role types)
    COLOUR near-black ground, bone ink; rust / mustard / teal / plum / olive / bone / grey per role type; ivory print in light
-   TYPE Fraunces 500-600 for titles and figures + Inter text
+   TYPE Oxanium 500-600 for titles and figures + IBM Plex Sans text
    LAYOUT masthead with headline numbers; flow/web stage; month-by-month line with Play; interviews; closing note; about the data
    TOKENS every margin, padding, gap, inset, control size and radius below comes from the scale in :root (4px grid).
    The canvas and SVG charts read the same --s-* values at load, so chart gutters follow the scale too. */
@@ -41,7 +32,7 @@
 --rule:light-dark(rgba(27,24,20,.32),rgba(236,230,218,.34));--rule2:light-dark(rgba(27,24,20,.12),rgba(236,230,218,.12));--fill:light-dark(rgba(27,24,20,.05),rgba(236,230,218,.05));
 --c-brand:light-dark(#A34D12,#E0823A);--c-gfx:light-dark(#7A5D08,#C9A33C);--c-vis:light-dark(#1F6460,#56A7A4);--c-lead:light-dark(#8A3F73,#C67FB0);
 --c-gen:light-dark(#56611C,#9DAA55);--c-other:light-dark(#6B5233,#D6C7AA);--c-unk:light-dark(#696660,#8E8A83);
---gold:var(--c-gfx);--errc:light-dark(#9A2A1A,#E07A62);--disp:"Space Grotesk",system-ui,sans-serif;--txt:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--gold:var(--c-gfx);--errc:light-dark(#9A2A1A,#E07A62);--disp:"Oxanium",system-ui,sans-serif;--txt:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 /* space: 4px base, plus a 2px half-step for nudges inside small controls */
 --s-h:2px;--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-7:32px;--s-8:40px;--s-9:48px;--s-10:56px;--s-11:64px;
 /* layout roles built from the scale */
@@ -86,9 +77,6 @@ h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
 .shim{background:linear-gradient(100deg,var(--sh1) 0%,var(--sh2) 12.5%,var(--sh3) 25%,var(--sh4) 37.5%,var(--sh1) 50%,var(--sh2) 62.5%,var(--sh3) 75%,var(--sh4) 87.5%,var(--sh1) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
 #fcv2{pointer-events:none}
-/* Sixtyfour runs very wide: step its display sizes down so lines keep their shape */
-:root[data-pair=Sixtyfour]{--fs-h1:clamp(30px,3.8vw,48px);--fs-fig:26px;--fs-h3:16px;--fs-h2:21px;--fs-end:clamp(24px,2.8vw,36px);--fs-close:clamp(18px,1.9vw,24px)}
-#font span{white-space:nowrap}
 #intro{margin:0;font-size:var(--fs-body);color:var(--ink2)}
 .topbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--s-2) var(--s-3);padding-top:var(--s-4)}
 .topbar .lbl{font-size:var(--fs-cap);color:var(--ink3);margin-right:var(--s-1)}
@@ -252,7 +240,7 @@ svg text{font-family:var(--txt)}
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}
   .stats b,.ivr .fig b{font-size:28px}.stats span{margin-right:var(--s-3)}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
-  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}#font{width:var(--h-tap);padding:0}#font span{display:none}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.duo{grid-template-columns:minmax(0,1fr)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
+  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.duo{grid-template-columns:minmax(0,1fr)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   #rng{flex:1 1 100%;order:-1}#when{text-align:left;min-width:0}
 }
 </style>
@@ -260,7 +248,7 @@ svg text{font-family:var(--txt)}
 <body>
 <svg class="shimdefs" id="shimdefs" aria-hidden="true" focusable="false"><defs><linearGradient id="shim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sh1)"/><stop offset=".33" style="stop-color:var(--sh2)"/><stop offset=".66" style="stop-color:var(--sh3)"/><stop offset="1" style="stop-color:var(--sh4)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient></defs></svg>
 <main class="sheet">
-<div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button><button class="btn" id="font" type="button" title="Switch font"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Space Grotesk + Inter</span></button><button class="btn ic" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
+<div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button><button class="btn ic" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
 <header class="mast">
   <h1 id="ttl">307 No's,<br><span class="shim">7 Yeses-ish</span></h1>
   <div class="intro">
@@ -644,17 +632,8 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-12-01|Pending#5|Brand Designer|i`;
 // Shown in place of the company for interviews still waiting on an answer
 const HIDDEN = "Still open";
-// font pairs: a display face (titles, figures, chart labels) with a text face (body, captions, UI)
-const PAIRS = [
-  ["Space Grotesk", '"Space Grotesk", system-ui, sans-serif', "Inter", '"Inter", system-ui, sans-serif'],
-  ["Oxanium", '"Oxanium", system-ui, sans-serif', "IBM Plex Sans", '"IBM Plex Sans", system-ui, sans-serif'],
-  ["Syne", '"Syne", system-ui, sans-serif', "DM Sans", '"DM Sans", system-ui, sans-serif'],
-  ["Space Mono", '"Space Mono", ui-monospace, monospace', "Space Grotesk", '"Space Grotesk", system-ui, sans-serif'],
-  ["Sixtyfour", '"Sixtyfour", ui-monospace, monospace', "Geist Mono", '"Geist Mono", ui-monospace, monospace'],
-  ["Fraunces", '"Fraunces", Georgia, serif', "Inter", '"Inter", system-ui, sans-serif']];
-let fontI = 0; try { const j = PAIRS.findIndex(f => f[0] + " + " + f[2] === localStorage.getItem("rejgraph-fontpair")); if (j >= 0) fontI = j; } catch {}
-let DISP = PAIRS[fontI][1], TXT = PAIRS[fontI][3];
-document.documentElement.style.setProperty("--disp", DISP); document.documentElement.style.setProperty("--txt", TXT); document.documentElement.dataset.pair = PAIRS[fontI][0];
+// fonts: Oxanium for titles, figures and chart labels; IBM Plex Sans for text. Canvas text uses the same faces
+const DISP = '"Oxanium", system-ui, sans-serif', TXT = '"IBM Plex Sans", system-ui, sans-serif';
 const ICON = {
   play: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>', pause: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
   check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
@@ -1255,15 +1234,7 @@ syncTB();
 tb.addEventListener("click", e => { e.preventDefault(); const next = isDark() ? "light" : "dark"; root.dataset.mc = next; try { localStorage.setItem("rejgraph-theme", next); } catch {} syncTB(); });
 const restyle = () => { readColors(); draw(); syncTB(); if (months.length) { renderHist(); renderFlow(); } };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", restyle);
-const fb = $("font");
-const pairName = i => PAIRS[i][0] + " + " + PAIRS[i][2];
-const syncFB = () => { const n = pairName(fontI), nx = pairName((fontI + 1) % PAIRS.length); fb.querySelector("span").textContent = n; fb.setAttribute("aria-label", `Fonts: ${n}. Switch to ${nx}`); fb.title = `Fonts: ${n} · click for ${nx}`; };
-syncFB();
-const loadPair = () => Promise.all([document.fonts.load(`600 24px ${DISP}`), document.fonts.load(`500 14px ${TXT}`)]).then(restyle, () => {});
-fb.addEventListener("click", () => { fontI = (fontI + 1) % PAIRS.length; DISP = PAIRS[fontI][1]; TXT = PAIRS[fontI][3];
-  root.style.setProperty("--disp", DISP); root.style.setProperty("--txt", TXT); root.dataset.pair = PAIRS[fontI][0];
-  try { localStorage.setItem("rejgraph-fontpair", pairName(fontI)); } catch {} syncFB(); restyle(); loadPair(); });
-loadPair();
+Promise.all([document.fonts.load(`600 24px ${DISP}`), document.fonts.load(`500 14px ${TXT}`)]).then(restyle, () => {}); // redraw canvases once the fonts arrive
 const shimDefs = $("shimdefs"), syncShim = () => { try { calm.matches ? shimDefs.pauseAnimations() : shimDefs.unpauseAnimations(); } catch {} };
 syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv(); });
 new MutationObserver(restyle).observe(root, {attributes:true, attributeFilter:["data-mc"]});
