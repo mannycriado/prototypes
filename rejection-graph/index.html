@@ -184,12 +184,12 @@ svg text{font-family:var(--txt)}
 }
 .sig{font:600 var(--fs-fig-sm) var(--disp);color:var(--ink2);margin:0}
 @media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.duo{gap:var(--s-8) var(--s-6)}.duo h3{font-size:var(--fs-fig-sm)}.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}.tlh span{display:none}
   .stats b,.ivr .fig b{font-size:28px}.stats span{margin-right:var(--s-3)}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
-  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.duo h3{font-size:var(--fs-body)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
+  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.duo{grid-template-columns:minmax(0,1fr)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   #rng{flex:1 1 100%;order:-1}#when{text-align:left;min-width:0}
 }
 </style>
@@ -904,7 +904,7 @@ function renderInterviews() {
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
   if (!ni) { $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3><p class="cap">None yet in this range</p>`; return; }
   // mini timeline: the whole search on one axis, a ring at each interview (stacked when two land in the same month)
-  const CW = $("ivp").clientWidth || 240, TW = Math.min(30 * S[2], CW), ms = months.slice(0, cut + 1), mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
+  const CW = $("ivp").clientWidth || 240, TW = phoneW() ? CW : Math.min(30 * S[2], CW), ms = months.slice(0, cut + 1), mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
   const TX = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return S[2] + (i + (dd - .5) / 31) / span * (TW - 2 * S[2]); };
   const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
   let marksN = 0;
@@ -916,7 +916,7 @@ function renderInterviews() {
     <line x1="0" x2="${TW}" y1="${AY}" y2="${AY}" stroke="var(--rule)"/>${ms.map((m, i) => `<line x1="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" x2="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" y1="${AY}" y2="${AY + (m.endsWith("-01") ? 5 : 3)}" stroke="var(--rule)"/>`).join("")}
     ${marks}${lab(short(ms[0]), 0, "start")}${lab(short(ms[ms.length - 1]), TW, "end")}</svg>`;
   const all = [...vis.map(a => [a.date, 0]), ...iv.map(a => [a.date, 1])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
-  const Q = S[2], C = Math.max(12, Math.min(30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
+  const full = phoneW(), Q = full ? S[3] : S[2], C = Math.max(12, Math.min(full ? 60 : 30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
   const waffle = `<svg${ENTER.iv ? ' class="sweep"' : ""} width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${all.map(([, k], i) => `<circle cx="${(i % C) * Q + Q / 2}" cy="${Math.floor(i / C) * Q + Q / 2}" r="${k ? 3 : 2.4}" fill="${k ? "var(--gold)" : "var(--ink3)"}"${k ? "" : ' opacity=".45"'}/>`).join("")}</svg>`;
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b>${ni}</b>interviews</p>${rings}</div>
