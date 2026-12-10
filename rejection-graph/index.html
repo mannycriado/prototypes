@@ -234,7 +234,7 @@ svg text{font-family:var(--txt)}
 <footer class="foot">
   <div>
     <h2>About the data</h2>
-    <p>From my own Application Pipeline sheet. A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Undisclosed. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p>
+    <p>From my own Application Pipeline sheet. A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p>
   </div>
   <p class="sig">Manny Criado</p>
 </footer>
@@ -564,7 +564,7 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-11-23|Pending#4|Designer|i
 2026-12-01|Pending#5|Brand Designer|i`;
 // Shown in place of the company for interviews still waiting on an answer
-const HIDDEN = "Undisclosed";
+const HIDDEN = "Still open";
 const RING = '<svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg>';
 
 const KIND_TXT = {e:"rejection email", g:"14-day rule", f:"position filled", "":"Closed"};
