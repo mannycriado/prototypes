@@ -161,10 +161,11 @@ svg text{font-family:var(--txt)}
 .foot h2{font-size:var(--fs-fig-sm);margin-bottom:var(--s-1)}
 .foot p{margin:0;font-size:var(--fs-cap);line-height:var(--lh-snug);color:var(--ink3);max-width:80ch}
 .sig{font:600 var(--fs-fig-sm) var(--disp);color:var(--ink2);margin:0}
-@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.duo{gap:var(--s-8) var(--s-6)}.duo h3{font-size:var(--fs-fig-sm)}.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}.tlh span{display:none}
-  .stats b,.ivr .fig b{font-size:28px}.ivr{grid-template-columns:minmax(0,1fr)}.stats span{margin-right:var(--s-3)}
+  .stats b,.ivr .fig b{font-size:28px}.stats span{margin-right:var(--s-3)}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
   .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.topbar{justify-content:flex-start}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   #rng{flex:1 1 100%;order:3}#when{text-align:left;min-width:0}
@@ -811,7 +812,7 @@ function renderWeek(vis) {
   const order = [1,2,3,4,5,6,0], mx = Math.max(1, ...cnt), t = S[6], b = S[6], slot = W2 / 7, bw = Math.min(44, slot * .56);
   svg.innerHTML = `<line x1="0" x2="${W2}" y1="${H2 - b}" y2="${H2 - b}" stroke="var(--rule)"/>` + order.map((d, i) => {
     const h = cnt[d] / mx * (H2 - t - b), x = slot * (i + .5), top = H2 - b - h, on = d === hi;
-    return `<rect x="${x - bw/2}" y="${top}" width="${bw}" height="${h}" rx="${R_BAR}" fill="${on ? "var(--gold)" : "var(--ink3)"}" opacity="${on ? 1 : .55}"/><text class="n${on ? " hi" : ""}" x="${x}" y="${top - S[2]}" text-anchor="middle">${cnt[d]}</text><text x="${x}" y="${H2 - S[1]}" text-anchor="middle">${D[d].slice(0,3)}</text>`;
+    return `<rect x="${x - bw/2}" y="${top}" width="${bw}" height="${h}" rx="${R_BAR}" fill="${on ? "var(--gold)" : "var(--ink3)"}" opacity="${on ? 1 : .55}"/><text class="n${on ? " hi" : ""}" x="${x}" y="${top - S[2]}" text-anchor="middle">${cnt[d]}</text><text x="${x}" y="${H2 - S[1]}" text-anchor="middle">${slot < 36 ? D[d][0] : D[d].slice(0,3)}</text>`;
   }).join("");
   svg.setAttribute("aria-label", "Rejections by weekday: " + order.map(d => `${D[d].slice(0, -1)} ${cnt[d]}`).join(", "));
 }
@@ -876,7 +877,7 @@ function renderInterviews() {
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
   if (!ni) { $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3><p class="cap">None yet in this range</p>`; return; }
   // mini timeline: the whole search on one axis, a ring at each interview (stacked when two land in the same month)
-  const TW = (phoneW() ? 25 : 30) * S[2], ms = months.slice(0, cut + 1), mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
+  const CW = $("ivp").clientWidth || 240, TW = Math.min(30 * S[2], CW), ms = months.slice(0, cut + 1), mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
   const TX = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return S[2] + (i + (dd - .5) / 31) / span * (TW - 2 * S[2]); };
   const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
   const stack = new Map(), AY = S[3] + Math.max(1, ...per.values()) * S[3];
@@ -887,7 +888,7 @@ function renderInterviews() {
     <line x1="0" x2="${TW}" y1="${AY}" y2="${AY}" stroke="var(--rule)"/>${ms.map((m, i) => `<line x1="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" x2="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" y1="${AY}" y2="${AY + (m.endsWith("-01") ? 5 : 3)}" stroke="var(--rule)"/>`).join("")}
     ${marks}${lab(short(ms[0]), 0, "start")}${lab(short(ms[ms.length - 1]), TW, "end")}</svg>`;
   const all = [...vis.map(a => [a.date, 0]), ...iv.map(a => [a.date, 1])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
-  const C = phoneW() ? 25 : 30, Q = S[2], rows = Math.ceil(all.length / C);
+  const Q = S[2], C = Math.max(12, Math.min(30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
   const waffle = `<svg width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${all.map(([, k], i) => `<circle cx="${(i % C) * Q + Q / 2}" cy="${Math.floor(i / C) * Q + Q / 2}" r="${k ? 3 : 2.4}" fill="${k ? "var(--gold)" : "var(--ink3)"}"${k ? "" : ' opacity=".45"'}/>`).join("")}</svg>`;
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
     <div class="ivr"><p class="fig"><b>${ni}</b>interviews</p>${rings}</div>
@@ -1102,8 +1103,8 @@ if (PORTFOLIO) { $("portl").href = PORTFOLIO; $("port").hidden = false; }
 
 let rt = null;
 const ro = new ResizeObserver(() => { if (!webOn()) return; readColors(); size(); clearTimeout(rt); rt = setTimeout(fit, 250); }); ro.observe(fig);
-const ro2 = new ResizeObserver(() => { if (!months.length) return; renderHist(); renderFlow(); renderCaption(); renderWeek(visNow()); });
-for (const id of ["hist", "flw", "wk"]) ro2.observe($(id));
+const ro2 = new ResizeObserver(() => { if (!months.length) return; renderHist(); renderFlow(); renderCaption(); renderWeek(visNow()); renderInterviews(); });
+for (const id of ["hist", "flw", "wk", "ivp"]) ro2.observe($(id));
 new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (simGo()) sim.restart(); else sim.stop(); }).observe(stage);
 document.fonts?.ready.then(() => { draw(); renderFlow(); });
 readColors(); stage.dataset.view = view; size();
