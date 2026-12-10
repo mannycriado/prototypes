@@ -154,6 +154,7 @@ svg text{font-family:var(--txt)}
 .wk .hi{fill:var(--ink)}
 .end{padding:var(--s-11) 0 var(--s-2);max-width:640px}
 .end p{font:500 var(--fs-close)/1.3 var(--disp);margin:0 0 var(--s-3);text-wrap:pretty}
+#endl span{display:block}
 .end .go{font:500 var(--fs-body) var(--txt)}
 .foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-4) var(--s-8);align-items:end;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
 .foot h2{font-size:var(--fs-fig-sm);margin-bottom:var(--s-1)}
@@ -213,7 +214,7 @@ svg text{font-family:var(--txt)}
   </div>
 </section>
 <section class="end" aria-label="Closing note">
-  <p id="endl">307 no's is a lot of no's. I'm still designing, and still applying.</p>
+  <p id="endl"><span>307 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span></p>
   <p class="go" id="port" hidden><a id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com</a></p>
 </section>
 <footer class="foot">
@@ -996,7 +997,7 @@ function load(rows, label) {
   needFit = true; const rng = $("rng"); rng.max = months.length - 1; cut = months.length - 1; rng.value = cut;
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   document.title = `Data of My Job Search · ${APPS.length} no's, ${INTS.length} interviews`;
-  $("endl").textContent = `${APPS.length} no's is a lot of no's. I'm still designing, and still applying.`;
+  $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span>`;
   build();
 }
 
