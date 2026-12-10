@@ -41,6 +41,8 @@
 --h-row:32px;--h-ctl-sm:36px;--h-ctl:40px;--h-tap:44px;
 /* radius: controls, then groups and popovers that wrap a control (control + their padding), floating panels, the stage */
 --r-bar:2px;--r-ctl:8px;--r-group:calc(var(--r-ctl) + var(--s-h));--r-pop:calc(var(--r-ctl) + var(--s-h));--r-float:12px;--r-stage:16px;--r-dot:50%;
+/* motion: one easing curve, three durations; only opacity and transform ever animate */
+--ease:cubic-bezier(.2,.7,.2,1);--d-fast:120ms;--d-base:200ms;--d-slow:400ms;
 /* dots in lists */
 --dot:8px;
 /* type: one size scale, three text roles (--ink primary, --ink2 secondary, --ink3 muted), weights 400/500/600 */
@@ -56,6 +58,7 @@ a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}
 a:hover{text-decoration-color:var(--ink)}
 h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;text-wrap:balance}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+table.sr-only{display:block}
 .sheet{max-width:1320px;margin:0 auto;padding:0 var(--edge) var(--s-7);display:block}
 .mast{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-4) var(--s-9);align-items:end;padding:var(--s-2) 0 var(--s-6);border-bottom:1px solid var(--rule)}
 h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
@@ -70,8 +73,9 @@ h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
 .topbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--s-2) var(--s-3);padding-top:var(--s-4)}
 .topbar .lbl{font-size:var(--fs-cap);color:var(--ink3);margin-right:var(--s-1)}
 .topbar .btn{min-height:var(--h-ctl-sm);padding:0 var(--s-3);font-size:var(--fs-cap)}
-.btn{min-height:var(--h-ctl);padding:0 var(--s-4);border:1px solid var(--rule);border-radius:var(--r-ctl);background:transparent;color:var(--ink);font:500 var(--fs-ui) var(--txt);letter-spacing:.01em;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.btn{min-height:var(--h-ctl);padding:0 var(--s-4);border:1px solid var(--rule);border-radius:var(--r-ctl);background:transparent;color:var(--ink);font:500 var(--fs-ui) var(--txt);letter-spacing:.01em;cursor:pointer;transition:border-color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
 .btn:hover{border-color:var(--ink);background:var(--fill)}
+.btn:active,.seg button:active{transform:scale(.97)}
 :focus-visible{outline:1.5px solid var(--gold);outline-offset:var(--s-h)}
 .btn:disabled{opacity:.5;cursor:progress}
 .err{color:var(--errc)}
@@ -86,6 +90,7 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .tools{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-3);align-items:center}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:var(--r-group);padding:var(--s-h);gap:var(--s-h)}
 .seg button{min-height:var(--h-ctl-sm);min-width:64px;padding:0 var(--s-4);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font:500 var(--fs-ui) var(--txt);cursor:pointer}
+.seg button{transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .stage{position:relative}
@@ -110,7 +115,7 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .card .eyb{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-1);padding-right:var(--s-8);font-size:var(--fs-meta);color:var(--ink3)}
 .card h3{font-size:var(--fs-h2);line-height:var(--lh-tight);margin:0 0 var(--s-1);padding-right:var(--s-7)}
 .card>.cap{font-size:var(--fs-cap);font-variant-numeric:tabular-nums}
-.card .x{position:absolute;top:var(--s-2);right:var(--s-2);display:grid;place-items:center;width:var(--h-row);height:var(--h-row);padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--ink3);cursor:pointer;transition:color .15s ease,background-color .15s ease}
+.card .x{position:absolute;top:var(--s-2);right:var(--s-2);display:grid;place-items:center;width:var(--h-row);height:var(--h-row);padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--ink3);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
 .card .x:hover{color:var(--ink);background:var(--fill)}
 .card .x svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
 .apps{list-style:none;margin:var(--s-4) 0 0;padding:var(--s-4) 0 0;border-top:1px solid var(--rule2);display:grid;gap:var(--s-3)}
@@ -157,6 +162,26 @@ svg text{font-family:var(--txt)}
 .foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-4) var(--s-8);align-items:end;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
 .foot h2{font-size:var(--fs-fig-sm);margin-bottom:var(--s-1)}
 .foot p{margin:0;font-size:var(--fs-cap);line-height:var(--lh-snug);color:var(--ink3);max-width:80ch}
+/* Motion. Overlays and views animate their persistent container (it restarts each time [hidden] or display flips), never content that re-renders.
+   Data entrances run once, on a class the script adds for a moment; the resting state is always fully drawn. */
+@media(prefers-reduced-motion:no-preference){
+  @keyframes fadein{from{opacity:0}}
+  @keyframes pop{from{opacity:0;transform:translateY(var(--s-1))}}
+  @keyframes draw{from{stroke-dashoffset:1}}
+  @keyframes grow{from{transform:scaleY(0)}}
+  @keyframes sweep{from{clip-path:inset(0 0 100% 0)}}
+  @keyframes ptpop{from{opacity:0;transform:scale(.4)}}
+  .view{animation:fadein var(--d-base) var(--ease)}
+  .card,.pb{animation:pop var(--d-base) var(--ease)}
+  .ftip{animation:fadein var(--d-fast) var(--ease)}
+  .hist .dr{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 900ms var(--ease) both}
+  .hist .fd{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i,0) * 30ms + 500ms)}
+  .wk .gr{transform-box:fill-box;transform-origin:50% 100%;animation:grow var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * 50ms)}
+  .wk .gn{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 50ms + 240ms)}
+  .ivb .rise{animation:pop var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * 80ms)}
+  .ivb .sweep{animation:sweep 700ms var(--ease) both;animation-delay:120ms}
+  .ivb .pt{transform-box:fill-box;transform-origin:center;animation:ptpop var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 70ms + 200ms)}
+}
 .sig{font:600 var(--fs-fig-sm) var(--disp);color:var(--ink2);margin:0}
 @media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.duo{gap:var(--s-8) var(--s-6)}.duo h3{font-size:var(--fs-fig-sm)}.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
@@ -699,7 +724,10 @@ function build() {
 }
 function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); renderWeek(vis); renderLegend(); renderPanel(); renderInterviews(); renderHist(); renderFlow(); renderSR(); renderCaption(); draw(); }
 
-function lit(id) { const f = hover || sel; if (!f) return 1; if (id === f.id || adj.get(f.id)?.has(id)) return 1; return 0.1; }
+// Hover and selection fade the rest of the web down and back (fk runs 0 to 1), instead of snapping
+let fk = 0, lastF = null, fkRaf = 0;
+const focusNode = () => hover || sel || (fk > 0 ? lastF : null);
+function lit(id) { const f = focusNode(); if (!f) return 1; const k = (id === f.id || adj.get(f.id)?.has(id)) ? 1 : 0.1; return 1 - fk * (1 - k); }
 // Role-type hubs are drawn as wireframe globes in their role colour: 6 meridians that turn slowly, 5 parallels, a faint fill
 function globe(n, al) {
   const {x, y, r} = n, col = fc(n.fam), lw = 1 / tr.k, rot = calm.matches ? .35 : performance.now() / 9000;
@@ -722,22 +750,24 @@ function draw() {
   if (!W || !webOn()) return;
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
   ctx.translate(tr.x, tr.y); ctx.scale(tr.k, tr.k);
-  const f = hover || sel;
+  { const tg = hover || sel ? 1 : 0; if (tg) lastF = hover || sel; fk = calm.matches ? tg : fk + (tg - fk) * .3; if (Math.abs(tg - fk) < .02) fk = tg;
+    if (fk !== tg && !fkRaf) fkRaf = requestAnimationFrame(() => { fkRaf = 0; draw(); }); }
+  const f = focusNode(), cur = hover || sel;
   for (const l of links) {
     const on = f && (l.source.id === f.id || l.target.id === f.id);
-    ctx.globalAlpha = f ? (on ? 0.95 : 0.04) : 0.42;
+    ctx.globalAlpha = f ? 0.42 + ((on ? 0.95 : 0.04) - 0.42) * fk : 0.42;
     ctx.strokeStyle = fc(l.fam);
     ctx.lineWidth = (on ? 1.3 : 0.7 + (l.w-1)*0.4) / Math.sqrt(tr.k);
     ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
   }
   for (const n of nodes) {
     ctx.globalAlpha = lit(n.id);
-    if (n.hub) { globe(n, ctx.globalAlpha); if (n === f) { ctx.globalAlpha = 1; ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); } continue; }
+    if (n.hub) { globe(n, ctx.globalAlpha); if (n === cur) { ctx.globalAlpha = 1; ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); } continue; }
     ctx.fillStyle = fc(n.fam);
     ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fill();
     // one mark only: a thin ink ring means an interview; size alone shows repeat no's
-    if (n.iv && n !== f) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3/tr.k, 0, 7); ctx.stroke(); }
-    if (n === f) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
+    if (n.iv && n !== cur) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3/tr.k, 0, 7); ctx.stroke(); }
+    if (n === cur) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
   }
   ctx.textAlign = "center"; ctx.lineJoin = "round";
   const cand = [];
@@ -809,7 +839,7 @@ function renderWeek(vis) {
   const order = [1,2,3,4,5,6,0], mx = Math.max(1, ...cnt), t = S[6], b = S[6], slot = W2 / 7, bw = Math.min(44, slot * .56);
   svg.innerHTML = `<line x1="0" x2="${W2}" y1="${H2 - b}" y2="${H2 - b}" stroke="var(--rule)"/>` + order.map((d, i) => {
     const h = cnt[d] / mx * (H2 - t - b), x = slot * (i + .5), top = H2 - b - h, on = d === hi;
-    return `<rect x="${x - bw/2}" y="${top}" width="${bw}" height="${h}" rx="${R_BAR}" fill="${on ? "var(--gold)" : "var(--ink3)"}" opacity="${on ? 1 : .55}"/><text class="n${on ? " hi" : ""}" x="${x}" y="${top - S[2]}" text-anchor="middle">${cnt[d]}</text><text x="${x}" y="${H2 - S[1]}" text-anchor="middle">${slot < 36 ? D[d][0] : D[d].slice(0,3)}</text>`;
+    return `<rect${ENTER.wk ? ` class="gr" style="--i:${i}"` : ""} x="${x - bw/2}" y="${top}" width="${bw}" height="${h}" rx="${R_BAR}" fill="${on ? "var(--gold)" : "var(--ink3)"}" opacity="${on ? 1 : .55}"/><text class="n${on ? " hi" : ""}${ENTER.wk ? " gn" : ""}"${ENTER.wk ? ` style="--i:${i}"` : ""} x="${x}" y="${top - S[2]}" text-anchor="middle">${cnt[d]}</text><text x="${x}" y="${H2 - S[1]}" text-anchor="middle">${slot < 36 ? D[d][0] : D[d].slice(0,3)}</text>`;
   }).join("");
   svg.setAttribute("aria-label", "Rejections by weekday: " + order.map(d => `${D[d].slice(0, -1)} ${cnt[d]}`).join(", "));
 }
@@ -877,8 +907,9 @@ function renderInterviews() {
   const CW = $("ivp").clientWidth || 240, TW = Math.min(30 * S[2], CW), ms = months.slice(0, cut + 1), mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
   const TX = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return S[2] + (i + (dd - .5) / 31) / span * (TW - 2 * S[2]); };
   const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
+  let marksN = 0;
   const stack = new Map(), AY = S[3] + Math.max(1, ...per.values()) * S[3];
-  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); return `<circle cx="${x.toFixed(1)}" cy="${AY - S[2] - j * S[3]}" r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`; }).join("");
+  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); return `<circle cx="${x.toFixed(1)}" cy="${AY - S[2] - j * S[3]}" r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : ""}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`; }).join("");
   const lab = (t, x, an) => `<text x="${x}" y="${AY + S[4]}" text-anchor="${an}">${esc(t)}</text>`;
   const short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4);
   const rings = `<svg class="mtl" width="${TW}" height="${AY + S[5]}" viewBox="0 0 ${TW} ${AY + S[5]}" role="img" aria-label="${plural(ni, "interview")} between ${fmtM(ms[0])} and ${fmtM(ms[ms.length - 1])}">
@@ -886,10 +917,10 @@ function renderInterviews() {
     ${marks}${lab(short(ms[0]), 0, "start")}${lab(short(ms[ms.length - 1]), TW, "end")}</svg>`;
   const all = [...vis.map(a => [a.date, 0]), ...iv.map(a => [a.date, 1])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
   const Q = S[2], C = Math.max(12, Math.min(30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
-  const waffle = `<svg width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${all.map(([, k], i) => `<circle cx="${(i % C) * Q + Q / 2}" cy="${Math.floor(i / C) * Q + Q / 2}" r="${k ? 3 : 2.4}" fill="${k ? "var(--gold)" : "var(--ink3)"}"${k ? "" : ' opacity=".45"'}/>`).join("")}</svg>`;
+  const waffle = `<svg${ENTER.iv ? ' class="sweep"' : ""} width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${all.map(([, k], i) => `<circle cx="${(i % C) * Q + Q / 2}" cy="${Math.floor(i / C) * Q + Q / 2}" r="${k ? 3 : 2.4}" fill="${k ? "var(--gold)" : "var(--ink3)"}"${k ? "" : ' opacity=".45"'}/>`).join("")}</svg>`;
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
-    <div class="ivr"><p class="fig"><b>${ni}</b>interviews</p>${rings}</div>
-    <div class="ivr"><p class="fig"><b>${(ni / tot * 100).toFixed(1)}%</b>of answered applications</p>${waffle}</div>`;
+    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b>${ni}</b>interviews</p>${rings}</div>
+    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b>${(ni / tot * 100).toFixed(1)}%</b>of answered applications</p>${waffle}</div>`;
 }
 
 // ---------- flow ----------
@@ -951,6 +982,8 @@ fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en =
 
 // ---------- month by month ----------
 let hhov = null, hring = null, histGeo = null;
+// Entrance flags: true only for a moment after a section first scrolls into view, so re-renders (hover, Play, resize) never replay them
+const ENTER = {hist: false, wk: false, iv: false};
 const HM = {l:S[7], r:S[4], t:S[7], b:S[10]};
 function renderHist() {
   $("when").textContent = "Through " + fmtM(months[cut]);
@@ -984,9 +1017,9 @@ function renderHist() {
     <text x="${HM.l-S[2]}" y="${Y(top)+4}" text-anchor="end">${top}</text><text x="${HM.l-S[2]}" y="${Y(top/2)+4}" text-anchor="end">${top/2}</text><text x="${HM.l-S[2]}" y="${Y(0)+4}" text-anchor="end">0</text>
     <path d="${line(solidAll)}" fill="none" stroke="var(--ink3)" stroke-width="1" opacity=".55"/>
     ${dashAll ? `<path d="${line(dashAll)}" fill="none" stroke="var(--ink3)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>` : ""}
-    <path d="${line(pastSolid)}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="${line(pastSolid)}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linejoin="round"${ENTER.hist ? ' pathLength="1" class="dr"' : ""}/>
     ${pastDash ? `<path d="${line(pastDash)}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="4 5"/>` : ""}
-    ${past.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--gold)"/>`).join("")}
+    ${past.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--gold)"${ENTER.hist ? ` class="fd" style="--i:${i}"` : ""}/>`).join("")}
     ${hv}
     <line x1="${cx}" x2="${cx}" y1="${HM.t}" y2="${sy + 6}" stroke="var(--gold)" stroke-dasharray="2 3" opacity=".8"/>
     <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="var(--gold)" stroke-width="2"/>
@@ -1102,6 +1135,12 @@ let rt = null;
 const ro = new ResizeObserver(() => { if (!webOn()) return; readColors(); size(); clearTimeout(rt); rt = setTimeout(fit, 250); }); ro.observe(fig);
 const ro2 = new ResizeObserver(() => { if (!months.length) return; renderHist(); renderFlow(); renderCaption(); renderWeek(visNow()); renderInterviews(); });
 for (const id of ["hist", "flw", "wk", "ivp"]) ro2.observe($(id));
+// Play each chart's entrance once, when it first scrolls into view
+if (!calm.matches && "IntersectionObserver" in window) {
+  const plan = {hist: ["hist", renderHist, 1600], wk: ["wk", () => renderWeek(visNow()), 1000], ivp: ["iv", renderInterviews, 1400]};
+  const io = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; const [k, fn, ms] = plan[e.target.id]; io.unobserve(e.target); ENTER[k] = true; fn(); setTimeout(() => { ENTER[k] = false; }, ms); } }, {threshold: .25});
+  for (const id of Object.keys(plan)) io.observe($(id));
+}
 new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (simGo()) sim.restart(); else sim.stop(); }).observe(stage);
 document.fonts?.ready.then(() => { draw(); renderFlow(); });
 readColors(); stage.dataset.view = view; size();
