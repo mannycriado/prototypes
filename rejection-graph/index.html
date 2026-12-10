@@ -223,7 +223,6 @@ svg text{font-family:var(--txt)}
   </div>
   <div class="wkb">
     <h3>No's by weekday</h3>
-    <p class="cap" id="wkcap"></p>
     <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
   </div>
 </section>
@@ -798,7 +797,6 @@ function renderWeek(vis) {
   const D = ["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"], cnt = [0,0,0,0,0,0,0];
   for (const a of vis) { const [y,m,dd] = a.date.split("-").map(Number); cnt[new Date(Date.UTC(y, m-1, dd)).getUTCDay()]++; }
   const hi = cnt.indexOf(Math.max(...cnt)), lo = cnt.indexOf(Math.min(...cnt));
-  $("wkcap").textContent = vis.length > 20 ? `${D[hi]} bring the most no's (${cnt[hi]}), ${D[lo]} the fewest (${cnt[lo]})` : "";
   const svg = $("wksvg"), W2 = svg.clientWidth, H2 = svg.clientHeight; if (!W2) return;
   const order = [1,2,3,4,5,6,0], mx = Math.max(1, ...cnt), t = S[6], b = S[6], slot = W2 / 7, bw = Math.min(44, slot * .56);
   svg.innerHTML = `<line x1="0" x2="${W2}" y1="${H2 - b}" y2="${H2 - b}" stroke="var(--rule)"/>` + order.map((d, i) => {
