@@ -81,7 +81,7 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .sw{display:inline-block;width:18px;height:2px;background:var(--ink);vertical-align:middle;margin:0 var(--s-h) var(--s-h)}
 .band{padding:var(--section) 0 0}
 .ctop{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-5);align-items:end;justify-content:space-between;margin-bottom:var(--s-4)}
-.ctop .cap,.card .cap,.tl>.cap,.wkb .cap,.ivs .cap{margin:0}
+.ctop .cap,.card .cap,.tl>.cap,.wkb .cap,.ivb .cap{margin:0}
 .card .cap+.cap{margin-top:var(--s-2)}
 .tools{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-3);align-items:center}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:var(--r-group);padding:var(--s-h);gap:var(--s-h)}
@@ -140,22 +140,18 @@ svg text{font-family:var(--txt)}
 #rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:var(--r-dot);background:var(--gold);border:2px solid var(--bg)}
 #rng::-moz-range-thumb{width:14px;height:14px;border-radius:var(--r-dot);background:var(--gold);border:2px solid var(--bg)}
 #when{font:600 var(--fs-fig-sm) var(--disp);white-space:nowrap;min-width:10ch;text-align:right}
-.wkb{margin-top:var(--s-8);max-width:560px}
-.wkb h3{font-size:var(--fs-h3);margin-bottom:var(--s-1)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-8) var(--s-11);margin-top:var(--s-8);align-items:start}
+.duo h3{font-size:var(--fs-h3);margin-bottom:var(--s-1)}
+.ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
+.ivr:first-of-type{margin-top:var(--s-3)}
+.ivr .fig{margin:0;font:500 var(--fs-body)/1.3 var(--disp);color:var(--ink2)}
+.ivr .fig b{display:block;margin-bottom:var(--s-1);font:600 var(--fs-fig)/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.ivr svg{display:block;max-width:100%;height:auto}
 .wk{position:relative;height:152px;margin-top:var(--s-2)}
 .wk>svg{position:absolute;inset:0;width:100%;height:100%}
 .wk text{font-size:var(--fs-meta);fill:var(--ink3)}
 .wk .n{font:600 var(--fs-body) var(--disp);fill:var(--ink2);font-variant-numeric:tabular-nums}
 .wk .hi{fill:var(--ink)}
-.ivl{list-style:none;margin:var(--s-4) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--s-2) var(--s-5)}
-.ivl button,.ivl .pd{display:grid;gap:var(--s-h);width:100%;background:none;border:0;border-top:1px solid var(--rule2);padding:var(--s-3) 0 var(--s-2);color:var(--ink2);font:var(--fs-cap) var(--txt);text-align:left;cursor:pointer}
-.ivl .pd{cursor:default}
-.ivl b{font:600 var(--fs-h3)/1.15 var(--disp);color:var(--ink);display:flex;align-items:center;gap:var(--s-2)}
-.ivl b::before{content:"";width:var(--dot);height:var(--dot);border-radius:var(--r-dot);background:var(--k);flex:none}
-.ivl .pd b{color:var(--ink2)}
-.ivl em{font-size:var(--fs-meta);color:var(--ink3);font-style:normal}
-.ivl button:hover b{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
-.ivst{margin-top:var(--s-3)}
 .end{padding:var(--s-11) 0 var(--s-2);max-width:640px}
 .end p{font:500 var(--fs-close)/1.3 var(--disp);margin:0 0 var(--s-3);text-wrap:pretty}
 .end .go{font:500 var(--fs-body) var(--txt)}
@@ -163,10 +159,10 @@ svg text{font-family:var(--txt)}
 .foot h2{font-size:var(--fs-fig-sm);margin-bottom:var(--s-1)}
 .foot p{margin:0;font-size:var(--fs-cap);line-height:var(--lh-snug);color:var(--ink3);max-width:80ch}
 .sig{font:600 var(--fs-fig-sm) var(--disp);color:var(--ink2);margin:0}
-@media(max-width:760px){.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}.tlh span{display:none}
-  .stats b{font-size:28px}.stats span{margin-right:var(--s-3)}
+  .stats b,.ivr .fig b{font-size:28px}.ivr{grid-template-columns:minmax(0,1fr)}.stats span{margin-right:var(--s-3)}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
   .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.topbar{justify-content:flex-start}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   #rng{flex:1 1 100%;order:3}#when{text-align:left;min-width:0}
@@ -208,12 +204,14 @@ svg text{font-family:var(--txt)}
     <input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month">
     <span id="when"></span>
   </div>
-  <div class="wkb">
-    <h3>No's by weekday</h3>
-    <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
+  <div class="duo">
+    <div class="wkb">
+      <h3>No's by weekday</h3>
+      <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
+    </div>
+    <section class="ivb" id="ivp" aria-labelledby="ih"></section>
   </div>
 </section>
-<section class="band ivs" id="ivp" aria-labelledby="ih"></section>
 <section class="end" aria-label="Closing note">
   <p id="endl">307 no's is a lot of no's. I'm still designing, and still applying.</p>
   <p class="go" id="port" hidden><a id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com</a></p>
@@ -854,10 +852,16 @@ function renderPanel() {
 }
 
 function renderInterviews() {
-  const iv = intsNow(), nr = visNow().length, ni = iv.length;
-  $("ivp").innerHTML = `<h2 id="ih">Made it to interviews</h2>` + (ni
-    ? `<p class="stats ivst"><span><b>${ni}</b> interviews</span> <span><b>${(ni / (ni + nr) * 100).toFixed(1)}%</b> of answered applications</span></p>`
-    : `<p class="cap">None yet in this range.</p>`);
+  // Each figure gets a companion: one ring per interview, and every answered application as a dot with the interviews in gold
+  const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
+  if (!ni) { $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3><p class="cap">None yet in this range</p>`; return; }
+  const P = 20, rings = `<svg width="${ni * P}" height="${P}" viewBox="0 0 ${ni * P} ${P}" role="img" aria-label="${plural(ni, "interview")}">${iv.map((a, i) => `<circle cx="${i * P + P / 2}" cy="${P / 2}" r="6" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`).join("")}</svg>`;
+  const all = [...vis.map(a => [a.date, 0]), ...iv.map(a => [a.date, 1])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
+  const C = phoneW() ? 25 : 30, Q = S[2], rows = Math.ceil(all.length / C);
+  const waffle = `<svg width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${all.map(([, k], i) => `<circle cx="${(i % C) * Q + Q / 2}" cy="${Math.floor(i / C) * Q + Q / 2}" r="${k ? 3 : 2.4}" fill="${k ? "var(--gold)" : "var(--ink3)"}"${k ? "" : ' opacity=".45"'}/>`).join("")}</svg>`;
+  $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
+    <div class="ivr"><p class="fig"><b>${ni}</b>interviews</p>${rings}</div>
+    <div class="ivr"><p class="fig"><b>${(ni / tot * 100).toFixed(1)}%</b>of answered applications</p>${waffle}</div>`;
 }
 
 // ---------- flow ----------
