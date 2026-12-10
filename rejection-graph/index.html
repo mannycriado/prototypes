@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Data of My Job Search · 307 no's, 7 interviews</title>
+<title>307 No's, 7 Yeses-ish · My job search, in data</title>
 <meta name="description" content="Every job application I sent from Jul 2025 on that got an answer: 307 no's and 7 interviews, drawn as a flow by role type, a web of companies and a month-by-month line.">
 <meta name="claude:search" content="An editorial data poster of one designer's job search: 307 rejections and 7 interviews. A flow chart sends each application by date to its role type, a switchable network web ties companies to role types, and a month-by-month line chart plays back the search. Search, filters, light and dark.">
-<meta property="og:title" content="Data of My Job Search: 307 no's, 7 interviews">
+<meta property="og:title" content="307 No's, 7 Yeses-ish">
 <meta property="og:description" content="Every application that got an answer since Jul 2025, drawn as a flow, a web and a timeline.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://manny-job-search.netlify.app/og.png">
@@ -198,7 +198,7 @@ svg text{font-family:var(--txt)}
 <main class="sheet">
 <div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn" id="refresh" type="button" title="Pull the latest rows from the Application Pipeline sheet" hidden>Refresh</button><button class="btn" id="theme" type="button" aria-label="Switch to light mode">Light</button></div>
 <header class="mast">
-  <h1>Data of<br>My Job Search</h1>
+  <h1 id="ttl">307 No's,<br>7 Yeses-ish</h1>
   <div class="intro">
     <p class="stats" id="stats"></p>
     <p id="intro">Every application that got an answer since Jul 2025. Silence counts as a no.</p>
@@ -1056,7 +1056,8 @@ function load(rows, label) {
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
   needFit = true; const rng = $("rng"); rng.max = months.length - 1; cut = months.length - 1; rng.value = cut;
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
-  document.title = `Data of My Job Search · ${APPS.length} no's, ${INTS.length} interviews`;
+  document.title = `${APPS.length} No's, ${INTS.length} Yeses-ish · My job search, in data`;
+  $("ttl").innerHTML = `${APPS.length} No's,<br>${INTS.length} Yeses-ish`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span>`;
   build();
 }
