@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data of My Job Search · 307 no's, 7 interviews</title>
+<meta name="description" content="Every job application I sent from Jul 2025 on that got an answer: 307 no's and 7 interviews, drawn as a flow by role type, a web of companies and a month-by-month line.">
+<meta name="claude:search" content="An editorial data poster of one designer's job search: 307 rejections and 7 interviews. A flow chart sends each application by date to its role type, a switchable network web ties companies to role types, and a month-by-month line chart plays back the search. Search, filters, light and dark.">
+<meta property="og:title" content="Data of My Job Search: 307 no's, 7 interviews">
+<meta property="og:description" content="Every application that got an answer since Jul 2025, drawn as a flow, a web and a timeline.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* VOICE editorial data poster, quiet and exact
+   IDEA a printed personal-data infographic: near-black sheet, fine bone rules, serif figures, one earthy colour per role type
+   PICTURE one stage that switches between a flow (applications by date to role type) and a web (companies tied to role types)
+   COLOUR near-black ground, bone ink; rust / mustard / teal / plum / olive / bone / grey per role type; ivory print in light
+   TYPE Fraunces 500-700 for titles and figures + Inter text
+   LAYOUT masthead with headline numbers; flow/web stage; month-by-month line with Play; interviews; closing note; about the data */
+:root{color-scheme:light dark;
+--bg:light-dark(#F2EEE5,#0B0B0A);--ink:light-dark(#1B1814,#ECE6DA);--ink2:light-dark(#4F4940,#B9B2A5);--ink3:light-dark(#6C655B,#8C8579);
+--rule:light-dark(rgba(27,24,20,.32),rgba(236,230,218,.34));--rule2:light-dark(rgba(27,24,20,.12),rgba(236,230,218,.12));--fill:light-dark(rgba(27,24,20,.05),rgba(236,230,218,.05));
+--c-brand:light-dark(#A34D12,#E0823A);--c-gfx:light-dark(#7A5D08,#C9A33C);--c-vis:light-dark(#1F6460,#56A7A4);--c-lead:light-dark(#8A3F73,#C67FB0);
+--c-gen:light-dark(#56611C,#9DAA55);--c-other:light-dark(#6B5233,#D6C7AA);--c-unk:light-dark(#696660,#8E8A83);
+--gold:var(--c-gfx);--errc:light-dark(#9A2A1A,#E07A62);--disp:"Fraunces",Georgia,"Times New Roman",serif;--txt:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-mc=light]{color-scheme:light}:root[data-mc=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--txt);overflow-x:clip}
+::selection{background:color-mix(in srgb,var(--gold) 40%,transparent);color:var(--ink)}
+a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;text-wrap:balance}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.sheet{max-width:1320px;margin:0 auto;padding:0 max(2.6vw,16px) 28px;display:block}
+.mast{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 48px;align-items:end;padding:28px 0 22px;border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(38px,4.6vw,60px);line-height:1;font-weight:700;letter-spacing:-.02em}
+.intro{justify-self:end;max-width:62ch}
+.stats{margin:0 0 6px;font:500 19px/1.35 var(--disp);color:var(--ink2)}
+.stats b{font:700 34px/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums}
+.stats span{white-space:nowrap;margin-right:18px}
+.stats span:last-child{margin-right:0}
+.ivg{font-family:var(--txt);font-style:normal;font-weight:600;color:var(--ink)}
+#intro{margin:0;font-size:14.5px;color:var(--ink2)}
+.src{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
+.src .lbl{font-size:14px;color:var(--ink3)}
+.btn{min-height:40px;padding:0 16px;border:1px solid var(--rule);border-radius:2px;background:transparent;color:var(--ink);font:500 14px var(--txt);letter-spacing:.01em;cursor:pointer}
+.btn:hover{border-color:var(--ink);background:var(--fill)}
+:focus-visible{outline:1.5px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:progress}
+.err{color:var(--errc)}
+[hidden]{display:none!important}
+h2{font-size:26px;line-height:1.15;margin-bottom:6px}
+.cap{font-size:13.5px;color:var(--ink2);margin:0 0 10px;max-width:62ch}
+.sw{display:inline-block;width:18px;height:2px;background:var(--ink);vertical-align:middle;margin:0 2px 2px}
+.band{padding:48px 0 4px}
+.ctop{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.ctop .cap{margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:2px;padding:2px;gap:2px}
+.seg button{min-height:36px;min-width:64px;padding:0 14px;border:0;border-radius:1px;background:transparent;color:var(--ink2);font:500 14px var(--txt);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.srch{position:relative;width:min(240px,100%)}
+#q{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:2px;background:transparent;color:var(--ink);font:16px var(--txt);caret-color:var(--gold)}
+#q::placeholder{color:var(--ink3)}
+#sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--rule);border-radius:2px;max-height:320px;overflow-y:auto}
+#sug li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:40px;padding:0 10px;cursor:pointer}
+#sug li[aria-selected=true],#sug li:hover{background:var(--fill)}
+#sug li b{font:600 17px var(--disp);color:var(--ink3)}
+#sug .none{color:var(--ink3);cursor:default;line-height:1.35;padding:8px 10px}
+.lgd{display:flex;flex-wrap:wrap;gap:0 18px;margin:14px 0 6px;padding:0;list-style:none}
+.lk{display:flex;align-items:center;gap:7px;min-height:32px;background:none;border:0;padding:0;color:var(--ink2);font:13.5px var(--txt);text-align:left;cursor:pointer}
+.lk i{width:10px;height:10px;flex:none;background:var(--k);border-radius:50%}
+.lk em{margin-left:1px;font:600 16px var(--disp);font-style:normal;color:var(--ink3);font-variant-numeric:lining-nums}
+.lk:hover{color:var(--ink)}
+.lk[aria-pressed=true]{color:var(--ink)}
+.lk[aria-pressed=true] i{outline:1px solid var(--ink);outline-offset:2px}
+.lk.tg{color:var(--ink3);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.lk.tg:hover{color:var(--ink)}
+.stage{position:relative}
+.view{position:relative;height:min(76vh,740px);min-height:440px;background:color-mix(in srgb,var(--ink) 2.5%,transparent);border-radius:16px}
+.view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage[data-view=flow] #fig,.stage[data-view=web] #flw{display:none}
+#fcv{cursor:crosshair;touch-action:pan-y}
+#cv{cursor:grab}
+.ftip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font:13px/1.35 var(--txt);color:var(--ink2);max-width:240px;z-index:3}
+.ftip b{display:block;font:600 16px/1.2 var(--disp);color:var(--ink)}
+.key{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--ink3);pointer-events:none}
+.flw .key{left:auto;right:16px;text-align:right}
+.zb{position:absolute;right:12px;bottom:10px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.zb .btn{min-width:44px;min-height:44px;padding:0 10px;background:var(--bg)}
+#zin,#zout{font:500 20px/1 var(--txt)}
+.pb{position:absolute;top:12px;right:12px;z-index:6;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;background:var(--bg);border:1px solid var(--rule);border-radius:2px}
+.pb span{font:600 18px var(--disp);white-space:nowrap}
+.card{position:absolute;top:12px;left:12px;z-index:5;width:min(320px,calc(100% - 24px));max-height:calc(100% - 72px);overflow:auto;background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:12px 18px 16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.card h3{font-size:30px;line-height:1.1;margin:2px 0 4px}
+.back{background:none;border:0;padding:0;min-height:32px;color:var(--ink3);font:14px var(--txt);cursor:pointer}
+.back:hover{color:var(--ink)}
+.apps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.apps li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:0 10px;align-items:baseline}
+.apps li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k);grid-row:1}
+.apps li>*{grid-column:2}
+.apps .d{color:var(--ink3);font-size:14px}
+.apps .t{font-size:13.5px;color:var(--ink)}
+.rlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.rk{display:grid;grid-template-columns:2.2ch minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:32px;background:none;border:0;padding:3px 0;color:var(--ink2);font:15px var(--txt);text-align:left;cursor:pointer}
+.rk b{font:600 22px/1 var(--disp);text-align:right;color:var(--k)}
+.rk:hover span{color:var(--ink)}
+.tlh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline}
+.hist{position:relative;height:190px;cursor:pointer;touch-action:pan-y}
+.hist>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:var(--txt)}
+.hist text{font-size:12px;fill:var(--ink3)}
+.hist .v{fill:var(--ink2)}
+.hist .hl{font:600 15px var(--disp);fill:var(--ink)}
+.hist .il{font-size:12px;fill:var(--ink2)}
+.tlrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:4px}
+#rng{flex:1;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:100%}
+#rng::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--gold) var(--p),var(--rule) var(--p))}
+#rng::-moz-range-track{height:2px;background:var(--rule)}
+#rng::-moz-range-progress{height:2px;background:var(--gold)}
+#rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:50%;background:var(--gold);border:2px solid var(--bg)}
+#rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid var(--bg)}
+#when{font:600 17px var(--disp);white-space:nowrap;min-width:10ch;text-align:right}
+#wkcap{margin-top:10px}
+.ivl{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 20px}
+.ivl button,.ivl .pd{display:grid;gap:2px;width:100%;background:none;border:0;border-top:1px solid var(--rule2);padding:10px 0 8px;color:var(--ink2);font:13.5px var(--txt);text-align:left;cursor:pointer}
+.ivl .pd{cursor:default}
+.ivl b{font:600 21px/1.15 var(--disp);color:var(--ink);display:flex;align-items:center;gap:8px}
+.ivl b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--k);flex:none}
+.ivl .pd b{color:var(--ink2)}
+.ivl em{font-size:13px;color:var(--ink3);font-style:normal}
+.ivl button:hover b{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.end{padding:64px 0 8px;max-width:640px}
+.end p{font:500 clamp(22px,2.4vw,30px)/1.3 var(--disp);margin:0 0 12px;text-wrap:pretty}
+.end .go{font:500 15px var(--txt)}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end;margin-top:56px;padding-top:18px;border-top:1px solid var(--rule2)}
+.foot h2{font-size:17px;margin-bottom:4px}
+.foot p{margin:0;font-size:13px;color:var(--ink3);max-width:80ch}
+.sig{font:600 17px var(--disp);color:var(--ink2);margin:0}
+@media(max-width:760px){.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .key{left:12px;bottom:10px;font-size:12.5px}.flw .key{left:auto;right:12px}.tlh span{display:none}.srch{flex:1;width:auto}.tools{width:100%}
+  .stats b{font-size:28px}.stats span{margin-right:12px}
+  .card{position:static;width:auto;max-height:60svh;margin-top:10px;box-shadow:none}
+  .btn,.seg button,#q{min-height:44px}.lk,.rk,.back{min-height:44px}#sug li{min-height:44px}
+  #rng{flex:1 1 100%;order:3}#when{text-align:left;min-width:0}
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+<header class="mast">
+  <h1>Data of<br>My Job Search</h1>
+  <div class="intro">
+    <p class="stats" id="stats"></p>
+    <p id="intro">Every application that got an answer since Jul 2025. Silence counts as a no.</p>
+    <div class="src"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn" id="refresh" type="button" title="Pull the latest rows from the Application Pipeline sheet" hidden>Refresh</button><button class="btn" id="theme" type="button" aria-label="Switch to light mode">Light</button></div>
+  </div>
+</header>
+<section class="band viz" aria-labelledby="vh">
+  <div class="ctop">
+    <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Chart layout"><button type="button" data-v="flow" aria-pressed="true">Flow</button><button type="button" data-v="web" aria-pressed="false">Web</button></div>
+      <div class="srch">
+        <input id="q" type="search" placeholder="Find a company" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Find a company">
+        <ul id="sug" role="listbox" aria-label="Matching companies" hidden></ul>
+      </div>
+    </div>
+  </div>
+  <ul class="lgd" id="lgd" aria-label="Role types: press one to highlight it"></ul>
+  <div class="stage" id="stage" data-view="flow">
+    <div class="view flw" id="flw"><canvas id="fcv" role="img" aria-label="Flow chart of applications by date to role type"></canvas><div class="ftip" id="ftip" hidden></div><span class="key" id="fkey"></span></div>
+    <div class="view graph" id="fig"><canvas id="cv" role="img" aria-label="Network of companies tied to role types"></canvas><span class="key" id="wkey"></span>
+      <div class="zb" role="group" aria-label="Zoom"><button class="btn" id="zin" type="button" aria-label="Zoom in">+</button><button class="btn" id="zout" type="button" aria-label="Zoom out">−</button><button class="btn" id="fitb" type="button" aria-label="Fit everything in view">Fit</button></div></div>
+    <div class="pb" id="pb" hidden><span id="pbm"></span><button class="btn" id="pbx" type="button">Pause</button></div>
+    <aside class="card" id="panel" hidden aria-live="polite"></aside>
+  </div>
+  <table class="sr-only" id="srt"></table>
+</section>
+<section class="band tl" aria-labelledby="th">
+  <div class="tlh"><h2 id="th">Month by month</h2><span>Press Play to watch the search build up</span></div>
+  <p class="cap" style="margin:0">The line counts no's per month. <span class="ivg">◌</span> marks an interview.</p>
+  <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg></div>
+  <div class="tlrow">
+    <button class="btn" id="play" type="button" aria-label="Play the timeline" aria-pressed="false">Play</button>
+    <input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month">
+    <span id="when"></span>
+  </div>
+  <p class="cap" id="wkcap"></p>
+</section>
+<section class="band ivs" id="ivp" aria-labelledby="ih"></section>
+<section class="end" aria-label="Closing note">
+  <p id="endl">307 no's is a lot of no's. I'm still designing, and still applying.</p>
+  <p class="go" id="port" hidden><a id="portl" href="#">See my work</a></p>
+</section>
+<footer class="foot">
+  <div>
+    <h2>About the data</h2>
+    <p>From my own Application Pipeline sheet. A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Pending. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p>
+  </div>
+  <p class="sig">Manny Criado</p>
+</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const SHEET_ID = "14EchsnEO7gVeAqrX0FvcPiJGnw_EIMfusFF8K11Y1q4";
+const RANGE = "Sheet1!A1:Z3000";
+const LS = "rejgraph-rows-v1";
+const PORTFOLIO = "";
+// Snapshot, Dec 10, 2026: date|company|role|kind (e = rejection email, g = 14-day rule, f = filled, i = interview). Interviews still waiting on an answer are stored as Pending.
+const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
+2026-11-04|College Board|Senior Visual Designer|
+2026-11-12|Thatch|Role unknown|
+2026-11-12|Iterable|Lead Brand Designer|
+2026-11-11|TRUFF|Graphic Designer|
+2026-11-11|tarte cosmetics|Freelance Graphic Designer|
+2026-11-11|Frida|Senior Graphic Designer|
+2026-11-11|L-Nutra|Art Director / Senior Brand Designer|
+2026-11-11|Toast|Role unknown|
+2026-11-11|Culture Amp|Role unknown|
+2026-11-11|Atari|Role unknown|
+2026-11-11|On Board Experiential|Role unknown|
+2026-11-11|UMS|Senior Graphic Designer|
+2026-11-11|Keeper Security|Role unknown|
+2026-11-11|Deepgram|Role unknown|
+2026-10-31|Evolve|Creative Designer, Growth|
+2026-11-10|Flagship Pioneering|Role unknown|
+2026-11-19|Databento|Visual Designer|g
+2026-11-09|RR Donnelley|Senior Designer|
+2026-11-08|AllTrails|Creative Lead, Brand Design|
+2026-11-06|BioRender|Creative Director|
+2026-11-05|Element451|Brand & Marketing Designer|
+2026-11-02|Brex|Role unknown|
+2026-10-31|Yondr|Senior Brand Designer|
+2026-11-24|Splice|Designer, Brand & Marketing|f
+2026-12-01|SimplePractice|Sr. Designer, Creative Systems|e
+2026-11-06|Indeed|UX Designer|
+2026-11-23|Nex|Senior Graphic Designer|g
+2026-11-05|DataCore Software|Senior Design & Brand Lead|
+2026-11-06|Monster Energy|Senior Graphic Designer, Americas|
+2026-11-06|Shutterfly|Role unknown|
+2026-11-06|LiveKit|Senior Brand Designer|
+2026-10-29|Prochant US|Graphic Designer (B2B Marketing)|
+2026-10-28|TE Connectivity|Global Brand, Lead Designer|
+2026-10-28|Lumanity|Senior Art Director|
+2026-10-27|Qdrant|Marketing Designer|
+2026-10-27|Thyme Care|Visual Designer, Marketing|
+2026-10-26|Suno|Senior Designer, Creative Studio & Brand Campaigns (Contract)|
+2026-10-26|Golden1|Service Designer|
+2026-10-23|Pinger|Senior Graphic Designer|
+2026-10-15|PagerDuty|Designer, Motion & Brand|
+2026-10-15|Zwift|Senior Designer, Creative|
+2026-10-14|College Board|Associate Director, AP Graphics|
+2026-10-12|Lambda|Senior Brand Designer|
+2026-10-08|Ford Motor Company|Employer Brand Creative Lead|
+2026-10-06|Fetch|Sr. Graphic Designer|
+2026-10-05|Turquoise|Brand Designer|
+2026-10-01|Gallo (E. & J. Gallo Winery)|Associate Creative Director|
+2026-10-01|Salesforce|Communications Designer (Professional Services)|
+2026-10-01|Spring Education Group|Senior Creative Lead|
+2026-09-28|Underdog|Senior Graphic Designer|
+2026-09-28|SentiLink|Creative Designer (B2B)|
+2026-09-28|Cadence|Senior Brand Designer|
+2026-09-24|Aquent|Senior Designer - Retail|
+2026-09-24|VGW USA|Graphic Designer - Games|
+2026-09-21|A-LIGN|Brand & Multimedia Designer|
+2026-09-21|Real Chemistry|Senior Art Director, Promotional Medical Education|
+2026-09-21|LegalZoom|Visual Designer|
+2026-09-19|Roblox|Associate Product Designer, Early Career (2027)|
+2026-09-19|Aquent|Sr Digital / Visual Designer|
+2026-09-18|AmeriHealth Caritas|Proposal Graphics Manager|
+2026-09-17|Mudflap|Senior Marketing Designer|
+2026-09-16|Tailscale|Brand Designer|
+2026-09-15|Stripe|Senior Brand Designer, Link|
+2026-09-14|Netcombase|Graphic Designer|
+2026-09-14|Moxie|Design Senior Manager|
+2026-09-12|Greptile|Brand Designer|
+2026-09-11|Shield AI|Creative Production Lead|
+2026-09-11|LightSprint|Motion Graphics Designer & Videographer|
+2026-09-11|Janie and Jack|Sr. Digital Designer|
+2026-09-11|Axonius|Senior Brand Designer|
+2026-09-11|Abbott|Senior Designer, Brand Experience|
+2026-09-10|Kitsch|Creative Project Manager|
+2026-09-10|Gallo|Associate Creative Project Manager|
+2026-09-10|Mindbody / Playlist|Product Designer, Consumer Web|
+2026-09-10|Kyndryl|UI Design Associate|
+2026-09-09|Facet|Staff Brand Designer|
+2026-09-09|SmartAsset|Product Designer|
+2026-09-09|Poshmark|Digital Designer|
+2026-09-09|Abaxx Technologies|Manager, Brand Design & Experience|
+2026-09-09|W. L. Gore & Associates|Graphic Designer (2017)|
+2026-09-09|Curana Health|Senior Graphic Designer (2026-3666)|
+2026-09-09|Carrum Health|Lead Marketing Designer|
+2026-09-07|Terra.com|Senior Graphic Designer|
+2026-09-07|Harvey|Senior Designer / Senior Brand Designer|
+2026-09-05|Foundant (SmartSimple)|Senior Brand Graphic Designer|
+2026-09-04|Brex|Role unknown|
+2026-09-04|SimplePractice|Role unknown|
+2026-09-04|OneSpan|Lead Brand Designer|
+2026-09-03|Frida|Senior Graphic Designer|
+2026-09-03|Circle|Senior Brand Designer|
+2026-09-01|Cooley|Senior Design Specialist|
+2026-09-01|Okta|Senior Designer, Digital|
+2026-11-20|Okta|Brand Art Director|e
+2026-09-01|PolyAI|Senior Web Designer|
+2026-08-31|Carhartt|Brand Creative Lead III - Women's|
+2026-08-29|LINK|Senior Information Designer|
+2026-08-29|Collectivus|Senior Brand & Communications Designer|
+2026-08-28|Securitize|Lead Brand Designer|
+2026-08-26|HappyRobot|Brand Designer|
+2026-08-26|ClickUp|Lead Brand Designer|
+2026-08-26|Figma|Brand Designer, Product Launches|
+2026-08-24|Marvell|Senior Graphic Designer|
+2026-08-23|Cato Networks|Senior Brand Designer|
+2026-08-22|EVERSANA|Senior Brand & Communications Designer|
+2026-08-21|Step|Role unknown|
+2026-08-19|McAfee|Senior Brand Designer (2026-1477)|
+2026-08-19|Assort Health|Brand Designer|
+2026-08-17|HYVE Solutions|Senior Graphic Designer Lead (Indeed)|
+2026-08-17|Tekmetric|Visual Designer|
+2026-08-14|InStride Health|Brand and Creative Manager|
+2026-08-08|Commure|Brand Design Lead|
+2026-08-07|LTK|Associate Design Director|
+2026-08-05|Ondo Finance|Senior Brand Designer|
+2026-08-05|Ramp|Senior Brand Designer, Growth|
+2026-08-04|Gen Digital|Role unknown|
+2026-07-28|Abnormal|Designer, Creative Services|
+2026-07-27|Global Star Design|Product Developer Graphic Designer (ZipRecruiter)|
+2026-07-26|Kinder's|Graphic Designer|
+2026-07-24|Pirate Ship|Graphic Designer|
+2026-07-24|Nectar Social|Brand Designer|
+2026-07-24|FedEx|Digital Marketing / Sr Digital Designer|
+2026-07-23|DuckDuckGo|Creative Design Lead (Marketing Campaigns)|
+2026-07-22|Wealthfront|Role unknown|
+2026-07-22|Salesforce|Sr. Specialist, Creative Lead|
+2026-07-22|Harbor Freight Tools|Graphic Designer, Sr Temp (Remote)|
+2026-07-20|Humana|Senior Designer|
+2026-07-19|Outform Group|Senior Designer, Consumer Electronics (Indeed)|
+2026-07-17|City of Dublin (CA)|Digital Engagement Specialist (Graphic Designer) (Indeed)|
+2026-07-11|GE HealthCare|Graphic Designer (PowerPoint/Presentations)|
+2026-07-09|Bonusly|Visual Designer|
+2026-07-08|Yahoo|Senior Designer, Yahoo Finance|
+2026-07-07|Rythm Health|Senior Brand Designer (Workable)|
+2026-07-06|DLA Piper|Graphic Designer II|
+2026-07-06|Girl Scouts of the USA|Manager, Graphic Design (iCIMS)|
+2026-07-06|Baseten|Brand Designer|
+2026-07-05|Vail Resorts|Senior Creative, Brand Designer (ZipRecruiter)|
+2026-07-04|LastPass|Staff Graphic Designer|
+2026-07-02|BILL|Senior Graphic Designer|
+2026-07-02|Keyfactor|Role unknown|
+2026-07-01|Mercury|Staff Brand Designer|
+2026-06-30|REE Medical|Manager, Multimedia Design & Content|
+2026-06-30|Barnes (careers@onebarnes.com)|Graphic Designer|
+2026-06-29|Pearl|Senior Visual Designer|
+2026-06-26|SteerBridge|Senior Digital Content Designer (Indeed)|
+2026-06-26|Yahoo|Lead Visual Designer|
+2026-06-26|Courtyard Inc.|Role unknown|
+2026-06-26|Worker's Compensation Insurance Rating Bureau|Visual Communications Designer (Hybrid) (Indeed)|
+2026-06-26|Parafin|Senior Brand Designer|
+2026-06-24|Stripe|Staff Brand Designer, Link|
+2026-06-03|Cleo AI|Lead Brand Designer|
+2026-06-02|Blink Health|Senior Brand Designer|
+2026-05-26|Life360|Senior Brand Designer|
+2026-04-30|General Motors|Staff Designer - Visual Identity and Design System|
+2026-04-27|Flex|Staff Brand Designer|
+2026-04-23|JustFoodForDogs|Senior / Graphic Designer|
+2026-04-23|Tactacam|Graphic Designer|
+2026-04-23|Edelman Financial Engines|Designer|
+2026-04-22|RadiantSecurity|Role unknown|
+2026-04-22|Strada|Senior Designer - Remote|
+2026-04-22|Plaid|Role unknown|
+2026-04-21|TRON DAO|Senior Brand Designer|
+2026-04-19|Jasper|Senior Brand Designer|
+2026-04-17|Pinterest|Sr. Designer, Brand & Marketing|
+2026-04-16|Branch Basics|Senior Designer|
+2026-04-03|Roblox|Brand Designer|
+2026-04-01|Zoom|Senior Designer|
+2026-03-29|Articulate|Sr. Brand Designer II|
+2026-03-18|Assured|Role unknown|
+2026-03-14|Roblox|Role unknown|
+2026-03-13|ngrok|Senior Brand Designer|
+2026-03-11|Givebutter|Brand Designer|
+2026-03-11|Willow Health|Senior Brand Designer|
+2026-03-09|Fieldguide|Brand Designer|
+2026-03-09|Aspen Dental|Senior Graphic & Digital Designer|
+2026-03-08|Sundays for Dogs|Graphic Designer (Brand, UI & Marketing)|
+2026-03-08|VulcanForms|Visual Design Lead|
+2026-03-08|Jobgether|Senior Designer, Marketing Brand and Creative|
+2026-03-06|Virta Health|Brand Designer|
+2026-03-06|Bio-Rad|Role unknown|
+2026-02-22|Quantum Metric|Brand Designer|
+2026-02-14|Reltio|Role unknown|
+2026-02-13|Luma Health|Production Brand Designer|
+2026-02-13|Ripple|Senior Brand Designer|
+2026-01-11|InVision Communications|Senior Designer|
+2026-01-05|General Motors|Sr Designer - Visual Identity and Design System|
+2025-12-07|Abridge|Senior Brand Designer|
+2025-11-14|Unreal Snacks|Designer|
+2025-11-13|Lightmatter|Sr Graphic Designer|
+2025-11-12|Yerba Madre|Role unknown|
+2025-11-07|Bluetext|Senior Brand Designer|
+2025-11-06|Galileo|Role unknown|
+2025-11-06|Jobgether|Digital Designer|
+2025-11-06|Galileo|Senior Visual Designer|
+2025-11-06|McAfee|Brand Designer|
+2025-11-06|Grammarly|Senior Visual Designer|
+2025-10-20|Cobalt|Senior Graphic Designer|
+2025-10-20|Atticus|Role unknown|
+2025-10-20|Outreach|Graphic Designer|
+2025-10-20|Atticus|GRaphic Designer|
+2025-10-20|Randiant|Sr. Brand & Marketing Designer|
+2025-10-20|Cobalt|Sr. Graphic Designer|
+2025-10-20|Premier Nutriotion|Graphic Designer|
+2025-10-17|Yelp|Designer (Remote)|
+2025-10-17|Extra Mile|Senior Visual Designer|
+2025-10-17|Yelp|Graphic Designer (Remote)|
+2025-10-15|SMUD|Senior Graphic Designer (2421)|
+2025-10-14|Instacart|Senior Brand Designer I|
+2025-10-14|Fable Security|Brand Designer|
+2025-10-08|Armstrong World Industries|Senior Graphic Designer|
+2025-10-07|Talent|Senior Brand Designer|
+2025-10-07|Ford|Visual Design Lead|
+2025-10-06|Salesforce|Senior Designer - 3 Month Contract|
+2025-10-06|Citizen Health|Growth Marketing Designer|
+2025-10-06|Ascendion|Graphic Designer|
+2025-10-05|LNLL|Graphic Designer Team Lead|
+2025-10-03|Figma|Brand Designer, Campaigns|
+2025-10-03|Electronic Arts|Senior Brand Designer|
+2025-10-03|Artiuclate|Sr. Brand Designer II|
+2025-10-02|Mondoo|Senior Graphic Designer|
+2025-10-02|CitizenHealth|Growth Marketing Designer|
+2025-09-30|Drata|Role unknown|
+2025-09-29|poppi|Senior Graphic Designer|
+2025-09-24|Haus|Sr. Brand Designer|
+2025-09-24|Motion Recruitment|Sr Visual Designer|
+2025-09-24|Rec Technologies|Creative Designer|
+2025-09-21|Veeva|Associate Creative Director|
+2025-09-21|April|Senior Brand Designer|
+2025-09-19|Jack Henry|Graphic Designer III|
+2025-09-19|SMUD|Senior Graphic Designer|
+2025-09-16|Guidewire|Graphic Designer- Shockwave|
+2025-09-15|Included Health|Senior Visual Designer|
+2025-09-15|Unreal|Designer|
+2025-09-12|AlchemistX|Marketing & Design Coordinator|
+2025-09-12|EA Sports|Visual Designer|
+2025-09-12|Zoom Communications|Visual Designer|
+2025-09-12|Vercel|Senior Brand Designer|
+2025-09-08|Affirm|Visual Designer|
+2025-09-08|Dutch|Senior Designer|
+2025-09-03|Dutchie|Senior Brand and Growth Designer|
+2025-08-29|Ramp|Senior Designer|
+2025-08-25|Surfside|Senior Graphic Designer|
+2025-08-19|California Dental Association|Visual Designer|
+2025-08-19|US Mobile|Staff Brand Designer|
+2025-08-18|Solventum|Brand Designer|
+2025-08-15|Stable|Brand Designer|
+2025-08-08|Drata|Visual Designer|
+2025-08-07|Confluent|Sr. Creative Designer|
+2025-08-07|Pump.co|Visual Designer|
+2025-08-06|Babylist|Sr. Visual Designer|
+2025-08-03|Included Health|Sr. Visual Designer|
+2025-08-01|Mondo|Senior Brand Designer (Growth)|
+2025-08-01|DroneDeploy|Brand Designer (USA)|
+2025-07-28|Cribl|Brand Designer|
+2025-07-24|Hims/Hers|Sr.. Brand Designer|
+2025-07-23|Mindbody|Senior Visual Designer|
+2025-07-22|ThoughtSpot|Integrated Visual Designer|
+2025-07-21|Lambda|Senior Brand Designer|
+2025-07-18|Plaid|Experienced Creative Designer|
+2025-07-18|Rithum|Lead Brand Designer|
+2025-07-17|ClickHouse|Marketing Designer|
+2025-07-15|Herewith|Brand Designer|
+2025-07-15|Jack|Visual Designer|
+2025-07-15|Figma|Brand Designer, Communications|
+2025-07-14|Precision AQ|Senior Graphic Designer|
+2025-07-14|Bio-Rad (referral)|Motion Designer II|
+2025-07-14|Cresta|Brand Designer|
+2025-07-13|Johnson & Johnson|Graphic Designer- Shockwave|
+2025-07-13|Lucile Packard Foundation for Children's Health|Visual Designer, Creative Services|
+2025-07-10|Seed Health|Growth Brand Designer|
+2025-07-08|Dollar Shave Club|Brand Designer|
+2025-07-07|Patreon|Senior Visual Designer|
+2025-07-07|Scout Lab|Senior Brand Designer|
+2025-07-03|Mercury|Brand Designer|
+2025-07-03|Cadence|Brand Designer (Fixed-term)|
+2025-07-03|HMA Mortgage|Senior Graphic Designer|
+2025-07-03|Jobtogether|Brand/Graphic Designer|
+2025-07-03|EarnIn|Senior Designer|
+2025-07-03|Eudia|Visual Designer|
+2025-07-03|Persona|Senior Brand Designer|
+2025-07-01|Gladly|Senior Brand Designer|
+2025-07-01|Honeycomb.io|Brand/Visual Designer|
+2025-07-01|Snowflake|Brand Production Graphics Designer|
+2025-07-01|Tremendous|Senior Brand Designer|
+2026-10-31|Step|Lead Visual Designer, Brand and Product|
+2026-11-18|Nava PBC|Senior Communications Design Manager|
+2026-11-15|Stampli|Multimedia Designer|
+2026-11-17|OpenAI|Role unknown|
+2026-11-02|Lucile Packard Foundation for Children's Health|Creative Content & Design Specialist, Transformational and Principal Gifts|
+2026-11-23|Genentech|Graphic Designer, Content Suite (ROCGJP00044032)|g
+2026-11-21|Telestream|Creative Graphic Designer & Brand Manager (Marketing)|g
+2026-11-10|PrePass|Art Director, Motion and Brand|
+2026-11-09|Eko Health|Creative Designer|
+2026-11-23|GovCIO LLC|UX/UI Designer (Remote)|g
+2026-11-12|Render|Brand Designer|g
+2026-11-16|Plaid|Role unknown|
+2026-11-13|GALLO|Senior Designer|g
+2026-11-16|MCC Brands, LLC|Senior Graphic Designer|g
+2026-11-17|GHD|Creative Services Specialist|e
+2026-11-20|Primer|Creative Lead|e
+2026-11-19|Stord|Lead Brand Designer|g
+2026-11-20|Fitness Refined|Junior UI/UX Web Designer|g
+2026-11-22|Topicals|Graphic Designer, Brand & Experience|g
+2026-11-30|Goodway Group|Senior Multi-Media Designer|e
+2026-11-23|Agility Robotics|Brand Designer III|g
+2026-11-25|Fleetworthy|Sr. Graphic Designer|g
+2026-12-01|Allen Matkins|Senior Designer, Creative & Brand|e
+2026-12-07|Badge|Designer, Brand and Growth|e
+2026-12-08|Deepscribe|Product Designer|e
+2026-12-07|Rythm Health|Senior Brand & Web Designer|e
+2026-10-28|Pending#1|Graphic Designer|i
+2026-10-22|Zest Health|Role unknown|i
+2026-12-01|Pending#2|Brand Designer|i
+2026-11-10|Pending#3|Graphic Designer|i
+2026-11-23|Pending#4|Designer|i
+2026-12-01|Pending#5|Brand Designer|i`;
+
+const KIND_TXT = {e:"rejection email", g:"14-day rule", f:"position filled", "":"Closed"};
+const snapRows = () => [["Company","Role","Stage","Last touch","Next move"], ...SNAP.split("\n").map(l => { const [d,c,r,k] = l.split("|"); return [c,r,k === "i" ? "Interviewed" : "Rejected",d,k === "i" ? "" : KIND_TXT[k||""]]; })];
+const ALIAS = {"gallo (e. & j. gallo winery)":"Gallo","gallo":"Gallo","ford motor company":"Ford","artiuclate":"Articulate","citizenhealth":"Citizen Health","jobtogether":"Jobgether","bio-rad (referral)":"Bio-Rad","zoom communications":"Zoom","unreal":"Unreal Snacks","premier nutriotion":"Premier Nutrition","mindbody / playlist":"Mindbody","ea sports":"Electronic Arts","barnes (careers@onebarnes.com)":"Barnes","govcio llc":"GovCIO","mcc brands, llc":"MCC Brands"};
+const coName = c => { const t = c.trim(); return ALIAS[t.toLowerCase()] || t; };
+const cleanRole = r => (r||"Role unknown").replace(/GRaphic/g,"Graphic").replace(/\bSr\.{0,2}\s*/g,"Senior ").replace(/\s*\((Indeed|ZipRecruiter|Workable|iCIMS|Remote|USA|Hybrid|R-?\d[^)]*|ROC[^)]*|\d[\d-]*)\)/gi,"").replace(/\s+/g," ").trim() || "Role unknown";
+// Role types: checked in this order, first match wins. Product, motion and ops roles share "other".
+const FAMR = [
+  ["unk",/^role unknown$/],
+  ["other",/project manager|coordinator/],
+  ["lead",/creative director|art director|design director|associate director|creative lead|design lead|production lead|brand lead|team lead|\bmanager\b|head of/],
+  ["other",/motion|multimedia|multi-media|video|\b3d\b/],
+  ["brand",/brand/],
+  ["other",/product designer|\bux\b|ui design|service designer|web designer/],
+  ["gfx",/graphic/],
+  ["vis",/visual|digital|communication|information|marketing designer|creative designer|content designer|growth/],
+  ["gen",/./]
+];
+const FAMS = {brand:"Brand design", gfx:"Graphic design", vis:"Visual & digital", lead:"Creative leadership", gen:"Generalist designer", other:"Product, motion & ops", unk:"Role unknown"};
+const SHORT = {brand:"Brand", gfx:"Graphic", vis:"Visual", lead:"Leadership", gen:"Generalist", other:"Other", unk:"Unknown"};
+const famOf = r => FAMR.find(f => f[1].test(r.toLowerCase()))[0];
+const famName = k => FAMS[k];
+const kv = k => `var(--c-${k})`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtD = d => { const [y,m,dd] = d.split("-").map(Number); return `${MON[m-1]} ${dd}, ${y}`; };
+const fmtM = k => { const [y,m] = k.split("-").map(Number); return `${MON[m-1]} ${y}`; };
+const ageDays = d => { const [y,m,dd] = d.split("-").map(Number); return (Date.now() - Date.UTC(y, m-1, dd)) / 864e5; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+// An interview is Pending (no company, no role) while it's under 45 days old, or when the snapshot stores it that way
+function parse(rows) {
+  const head = rows[0].map(h => String(h).trim().toLowerCase());
+  const ix = n => head.indexOf(n);
+  const iC = ix("company"), iR = ix("role"), iS = ix("stage"), iD = ix("last touch");
+  if (iC < 0 || iS < 0 || iD < 0) throw new Error("The sheet's header row changed: expected Company, Role, Stage, Last touch.");
+  let apps = [];
+  rows.slice(1).forEach((r, ri) => {
+    const st = String(r[iS]||"").trim().toLowerCase(), iv = /interview|shortlist|offer|final round/.test(st);
+    if (st !== "rejected" && !iv) return;
+    const d = String(r[iD]||"").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !r[iC]) return;
+    const raw = coName(String(r[iC])), role = cleanRole(r[iR]);
+    const pend = iv && (/^pending\b/i.test(raw) || ageDays(d) <= 45);
+    apps.push({co: pend ? "Pending" : raw, ck: pend ? "p:" + ri : raw, role, date: d, fam: famOf(role), iv, pend,
+      stage: iv ? (st.includes("shortlist") ? "Shortlisted" : st.includes("offer") ? "Offer" : "Interviewed") : ""});
+  });
+  const seen = new Set(), named = new Set(apps.filter(a => a.fam !== "unk" && !a.iv).map(a => a.ck + "|" + a.date));
+  apps = apps.filter(a => { const k = a.ck + "|" + a.role.toLowerCase() + "|" + a.date + "|" + a.iv; if (seen.has(k) || (a.fam === "unk" && !a.iv && named.has(a.ck + "|" + a.date))) return false; seen.add(k); return true; });
+  return apps.sort((a, b) => a.date < b.date ? -1 : 1);
+}
+const ivNote = a => a.pend ? "Interview, waiting to hear back" : `${a.stage}, no word since`;
+
+let APPS = [], INTS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map(), tr = d3.zoomIdentity;
+let hideUnk = false; try { hideUnk = localStorage.getItem("rejgraph-hide-unk") === "1"; } catch {}
+let view = "flow"; try { const v = localStorage.getItem("rejgraph-view"); if (v === "web" || v === "flow") view = v; } catch {}
+const pos = new Map();
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d"), fig = $("fig"), stage = $("stage");
+let W = 0, H = 0, dpr = 1, colors = {};
+const visNow = () => APPS.filter(a => a.date.slice(0,7) <= months[cut]);
+const intsNow = () => INTS.filter(a => a.date.slice(0,7) <= months[cut]);
+const allNow = () => { const a = [...visNow(), ...intsNow()]; return hideUnk ? a.filter(x => x.fam !== "unk") : a; };
+const webOn = () => view === "web";
+const phoneW = () => stage.clientWidth < 600;
+
+function readColors() { const probe = document.createElement("i"); stage.appendChild(probe); const res = {}; for (const n of ["--ink","--ink2","--ink3","--bg","--rule","--gold", ...Object.keys(FAMS).map(k => "--c-" + k)]) { probe.style.color = `var(${n})`; res[n] = getComputedStyle(probe).color; } probe.remove(); colors = res; }
+const fc = k => colors["--c-" + k];
+
+// ---------- web (force graph) ----------
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const dur = ms => calm.matches ? 0 : ms;
+let t0 = 0, needFit = true, settled = false, onScreen = true;
+const simGo = () => webOn() && onScreen;
+function drift() { if (calm.matches) return; t0 += 0.016; for (const n of nodes) { if (n.fx != null || n.hub) continue; n.ph ??= Math.random() * 6.283; n.vx += Math.cos(t0 * 0.35 + n.ph) * 0.016; n.vy += Math.sin(t0 * 0.3 + n.ph * 1.3) * 0.016; } }
+const B = {l:8, r:8, t:18, b:48};
+function clampAll() { for (const n of nodes) { const m = n.r + 2; const x0 = B.l + m, x1 = W - B.r - m, y0 = B.t + m, y1 = H - B.b - m - (n.hub ? 14 : 0); if (x1 <= x0 || y1 <= y0) continue; if (n.x < x0) { n.x = x0; n.vx = Math.abs(n.vx) * .3; } else if (n.x > x1) { n.x = x1; n.vx = -Math.abs(n.vx) * .3; } if (n.y < y0) { n.y = y0; n.vy = Math.abs(n.vy) * .3; } else if (n.y > y1) { n.y = y1; n.vy = -Math.abs(n.vy) * .3; } } }
+const scaleF = () => Math.max(.5, Math.min(1.15, Math.sqrt(W * H) / 760));
+function applyForces() { if (!sim.nodes().length) return; const f = scaleF(); sim.force("link")?.distance(l => (46 + (l.target.n||0)*.12) * f); sim.force("charge")?.strength(d => (d.hub ? -260 : -30) * f * f).distanceMax(300 * f); }
+const sim = d3.forceSimulation().alphaDecay(0.03).velocityDecay(0.35).on("tick", () => { clampAll(); draw(); if (needFit && sim.alpha() < 0.12) { needFit = false; settled = true; fit(); } });
+calm.addEventListener?.("change", () => { sim.alphaTarget(calm.matches ? 0 : 0.008); if (simGo()) sim.restart(); });
+const zoom = d3.zoom().scaleExtent([1, 6]).translateExtent([[0,0],[1,1]]).filter(e => {
+  if (e.type === "wheel") return false;
+  if (e.type === "touchstart") return e.touches.length >= 2;
+  if (e.type === "mousedown") { const p = d3.pointer(e, cv); return !e.button && !findAt(p[0], p[1]); }
+  return !e.button; }).on("zoom", e => { tr = e.transform; draw(); });
+function size() {
+  const r = fig.getBoundingClientRect(); W = r.width; H = r.height; dpr = window.devicePixelRatio || 1;
+  if (!W || !H) return;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const wide = W / H;
+  sim.force("x", d3.forceX(W/2).strength(0.04 * Math.min(1, 1.3 / wide))).force("y", d3.forceY((H + B.t - B.b)/2).strength(0.05 * Math.max(1, wide / 1.3)));
+  zoom.translateExtent([[0,0],[W,H]]); applyForces();
+  if (nodes.length && simGo()) sim.alpha(Math.max(sim.alpha(), .3)).restart();
+  draw();
+}
+function fit() { if (!nodes.length || !W || !webOn()) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const n of nodes) { x0=Math.min(x0,n.x-n.r); y0=Math.min(y0,n.y-n.r); x1=Math.max(x1,n.x+n.r); y1=Math.max(y1,n.y+n.r+18); } const k = Math.max(1, Math.min(2.2, (W-40)/(x1-x0), (H-B.t-B.b)/(y1-y0))); d3.select(cv).transition().duration(dur(700)).call(zoom.transform, d3.zoomIdentity.translate(W/2,(H + B.t - B.b)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)); }
+
+function build() {
+  const gv = allNow();
+  const fams = new Map(), cos = new Map();
+  for (const a of gv) {
+    if (!fams.has(a.fam)) fams.set(a.fam, {id:"f:"+a.fam, hub:true, fam:a.fam, label:famName(a.fam), n:0});
+    fams.get(a.fam).n++;
+    if (!cos.has(a.ck)) cos.set(a.ck, {id:"c:"+a.ck, ck:a.ck, hub:false, label:a.co, pend:a.pend, n:0, fc:{}});
+    const c = cos.get(a.ck); if (a.iv) c.iv = a.stage; else c.n++; c.fc[a.fam] = (c.fc[a.fam]||0) + 1;
+  }
+  for (const c of cos.values()) c.fam = Object.entries(c.fc).sort((a,b) => b[1]-a[1])[0][0];
+  nodes = [...fams.values(), ...cos.values()];
+  for (const n of nodes) { const p = pos.get(n.id); if (p) Object.assign(n, p); else { n.x = (W||800)/2 + (Math.random()-.5)*(W||800)*.6; n.y = (H||600)/2 + (Math.random()-.5)*(H||600)*.6; } n.r = n.hub ? 8 + Math.sqrt(n.n)*1.6 : n.iv ? 5.5 + n.n*2.2 : 2.8 + (n.n-1)*2.2; }
+  const lm = new Map();
+  for (const a of gv) { const k = a.ck + "|" + a.fam; if (!lm.has(k)) lm.set(k, {source:"c:"+a.ck, target:"f:"+a.fam, fam:a.fam, w:0}); lm.get(k).w++; }
+  links = [...lm.values()];
+  adj = new Map(nodes.map(n => [n.id, new Set()]));
+  for (const l of links) { adj.get(l.source).add(l.target); adj.get(l.target).add(l.source); }
+  sim.force("link", null);
+  sim.nodes(nodes)
+    .force("link", d3.forceLink(links).id(d => d.id).strength(l => 0.5 / Math.min(adj.get(l.source.id||l.source)?.size || 1, 3)))
+    .force("charge", d3.forceManyBody())
+    .force("coll", d3.forceCollide(d => d.r + 2)).force("drift", drift);
+  applyForces();
+  sim.alphaTarget(calm.matches ? 0 : 0.008);
+  sim.alpha(settled ? 0.35 : 1);
+  if (simGo()) sim.restart(); else sim.stop();
+  if (sel) sel = nodes.find(n => n.id === sel.id) || null;
+  renderAll();
+}
+function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); renderWeek(vis); renderLegend(); renderPanel(); renderInterviews(); renderHist(); renderFlow(); renderSR(); renderCaption(); draw(); }
+
+function lit(id) { const f = hover || sel; if (!f) return 1; if (id === f.id || adj.get(f.id)?.has(id)) return 1; return 0.1; }
+function draw() {
+  for (const n of nodes) pos.set(n.id, {x:n.x, y:n.y});
+  if (!W || !webOn()) return;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  ctx.translate(tr.x, tr.y); ctx.scale(tr.k, tr.k);
+  const f = hover || sel;
+  for (const l of links) {
+    const on = f && (l.source.id === f.id || l.target.id === f.id);
+    ctx.globalAlpha = f ? (on ? 0.95 : 0.04) : 0.42;
+    ctx.strokeStyle = fc(l.fam);
+    ctx.lineWidth = (on ? 1.3 : 0.7 + (l.w-1)*0.4) / Math.sqrt(tr.k);
+    ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
+  }
+  for (const n of nodes) {
+    ctx.globalAlpha = lit(n.id);
+    ctx.fillStyle = fc(n.fam);
+    ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fill();
+    if (n.hub) { ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r - 3/tr.k, 0, 7); ctx.stroke(); }
+    else if (n.iv) { ctx.fillStyle = colors["--ink"]; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * .45, 0, 7); ctx.fill(); ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.4/tr.k; ctx.setLineDash([2/tr.k, 2.5/tr.k]); ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    else if (n.n > 1) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 2/tr.k, 0, 7); ctx.stroke(); }
+    if (n === f) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.5/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 5/tr.k, 0, 7); ctx.stroke(); }
+  }
+  ctx.textAlign = "center"; ctx.lineJoin = "round";
+  const cand = [];
+  for (const n of nodes) {
+    const a = lit(n.id); if (f && a !== 1) continue;
+    const show = n.hub || n.iv || (f && a === 1) || (n.n > 2 && tr.k > 1.5) || (n.n > 1 && tr.k > 2) || tr.k > 2.8;
+    if (show) cand.push(n);
+  }
+  cand.sort((a, b) => (b.hub - a.hub) || (!!b.iv - !!a.iv) || (b === f) - (a === f) || b.r - a.r);
+  const ph = W < 600, boxes = [], hit = (x0, y0, x1, y1) => boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
+  for (const n of cand) {
+    const scr = n.hub ? (ph ? 13 : 16) : n.iv ? (ph ? 12.5 : 14.5) : (ph ? 12.5 : 13.5), fs = scr / tr.k;
+    ctx.font = `${n.hub || n.iv ? 600 : 500} ${fs}px "Fraunces", Georgia, serif`;
+    const hw = ctx.measureText(n.label).width / 2 + 2/tr.k, lx = Math.max(tr.invertX(6) + hw, Math.min(tr.invertX(W - 6) - hw, n.x));
+    const ys = [n.y + n.r + fs + 1, n.y - n.r - 4/tr.k];
+    if (n.hub) for (let i = 1; i < 5; i++) ys.push(ys[0] + i * fs * 1.05, ys[1] - i * fs * 1.05);
+    let y = null;
+    for (const t of ys) if (!hit(lx - hw, t - fs, lx + hw, t + fs * .25)) { y = t; break; }
+    if (y === null) { if (!n.hub && n !== f) continue; y = ys[0]; }
+    boxes.push([lx - hw, y - fs, lx + hw, y + fs * .25]);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 4/tr.k; ctx.strokeText(n.label, lx, y);
+    ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lx, y);
+  }
+  ctx.globalAlpha = 1;
+}
+function findAt(px, py) { const [x, y] = tr.invert([px, py]); let best = null, bd = 1e9; for (const n of nodes) { const d = Math.hypot(n.x - x, n.y - y); if (d < n.r + 6/tr.k && d < bd) { bd = d; best = n; } } return best; }
+d3.select(cv).call(zoom).on("dblclick.zoom", null);
+d3.select(cv).call(d3.drag().container(cv).subject(e => findAt(e.x, e.y))
+  .on("start", e => { if (!e.active && simGo()) sim.alphaTarget(0.25).restart(); e.subject.fx = e.subject.x; e.subject.fy = e.subject.y; cv.style.cursor = "grabbing"; })
+  .on("drag", e => { const [x, y] = tr.invert([e.x, e.y]); const m = e.subject.r + 2; e.subject.fx = Math.max(B.l + m, Math.min(W - B.r - m, x)); e.subject.fy = Math.max(B.t + m, Math.min(H - B.b - m, y)); })
+  .on("end", e => { if (!e.active) sim.alphaTarget(calm.matches ? 0 : 0.008); e.subject.fx = null; e.subject.fy = null; cv.style.cursor = "grab"; }));
+cv.style.touchAction = "pan-y"; // one finger scrolls the page, two fingers pinch the web
+cv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n !== hover) { hover = n; cv.style.cursor = n ? "pointer" : "grab"; draw(); } });
+cv.addEventListener("pointerleave", () => { hover = null; draw(); });
+function zoomTo(n) {
+  if (!webOn() || !W) return;
+  const grp = [n, ...nodes.filter(m => adj.get(n.id)?.has(m.id))];
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const m of grp) { x0=Math.min(x0,m.x-m.r); y0=Math.min(y0,m.y-m.r); x1=Math.max(x1,m.x+m.r); y1=Math.max(y1,m.y+m.r+18); }
+  const k = Math.max(1, Math.min(4, (W-96)/(x1-x0), (H-96)/(y1-y0)));
+  d3.select(cv).transition().duration(dur(650)).call(zoom.transform, d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
+}
+cv.addEventListener("dblclick", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n) { if (sel !== n) select(n); zoomTo(n); } else fit(); });
+cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); select(findAt(e.clientX - r.left, e.clientY - r.top)); });
+function select(n, center) {
+  sel = n || null; hover = null; draw(); renderPanel(); renderLegend(); renderFlow();
+  if (n && center) zoomTo(n);
+  if (n && phoneW()) $("panel").scrollIntoView({block: "nearest", behavior: calm.matches ? "auto" : "smooth"});
+}
+const pickHub = k => { const n = nodes.find(n => n.id === "f:" + k); if (n) select(sel === n ? null : n, sel !== n); };
+const pickCo = ck => { const n = nodes.find(n => n.id === "c:" + ck); if (n) select(n, true); return n; };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sel && $("sug").hidden) { select(null); } });
+
+// ---------- words around the charts ----------
+function renderStats(vis) {
+  const iv = intsNow(), cos = new Set([...vis, ...iv].map(a => a.ck));
+  $("stats").innerHTML = `<span><b>${vis.length}</b> no's</span> <span><b>${iv.length}</b> <i class="ivg">◌</i> interviews</span> <span><b>${cos.size}</b> companies</span> <span><b>${cut + 1}</b> months</span>`;
+}
+function renderIntro() {
+  const last = cut === months.length - 1;
+  $("intro").textContent = months.length ? `Every application that got an answer ${last ? "since " + fmtM(months[0]) : "from " + fmtM(months[0]) + " through " + fmtM(months[cut])}. Silence counts as a no.` : "";
+}
+function renderWeek(vis) {
+  const D = ["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"], cnt = [0,0,0,0,0,0,0];
+  for (const a of vis) { const [y,m,dd] = a.date.split("-").map(Number); cnt[new Date(Date.UTC(y, m-1, dd)).getUTCDay()]++; }
+  const hi = cnt.indexOf(Math.max(...cnt)), lo = cnt.indexOf(Math.min(...cnt));
+  $("wkcap").textContent = vis.length > 20 ? `${D[hi]} bring the most no's (${cnt[hi]}), ${D[lo]} the fewest (${cnt[lo]}).` : "";
+}
+function renderCaption() {
+  const ph = phoneW(), cos = new Map(); for (const a of visNow()) cos.set(a.ck, (cos.get(a.ck)||0) + 1);
+  const rep = [...cos.values()].filter(v => v > 1).length;
+  $("vh").textContent = webOn() ? "The web of no's" : "Where they went";
+  $("vcap").innerHTML = webOn()
+    ? `Each company is tied to the role type I applied for. A ring means they said no more than once (${rep} companies); <span class="ivg">◌</span> means an interview.`
+    : `Each dot is an application, placed by date, with a strand to the kind of role it was. <span class="sw"></span> Bright strands made it to an interview.`;
+  $("fkey").textContent = ph ? "Tap a dot or a role for details" : "Hover a dot for details · click a role to highlight it";
+  $("wkey").textContent = ph ? "Tap a dot for details · pinch to zoom" : "Click a dot for details · drag to move · double-click to zoom";
+}
+const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
+function renderLegend() {
+  const c = famCount([...visNow(), ...intsNow()]);
+  const ks = ORDER.filter(k => c[k] || FINAL[k]);
+  $("lgd").innerHTML = ks.map(k => { const off = hideUnk && k === "unk", on = !!(sel?.hub && sel.fam === k);
+    return `<li><button class="lk" type="button" style="--k:${kv(k)}${off ? ";opacity:.4" : ""}" data-k="${k}" aria-pressed="${on}"${off ? " disabled" : ""}><i></i>${esc(famName(k))}<em>${c[k]||0}</em></button></li>`; }).join("")
+    + (ks.includes("unk") ? `<li><button class="lk tg" type="button" id="unk">${hideUnk ? "Show" : "Hide"} unknown roles</button></li>` : "");
+}
+$("lgd").addEventListener("click", e => {
+  if (e.target.closest("#unk")) { hideUnk = !hideUnk; try { localStorage.setItem("rejgraph-hide-unk", hideUnk ? "1" : "0"); } catch {} if (sel?.id === "f:unk") sel = null; build(); $("unk")?.focus(); return; }
+  const b = e.target.closest("[data-k]"); if (b) { pickHub(b.dataset.k); $("lgd").querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); }
+});
+function renderSR() {
+  const c = {}, iv = {}; for (const a of visNow()) c[a.fam] = (c[a.fam]||0) + 1; for (const a of intsNow()) iv[a.fam] = (iv[a.fam]||0) + 1;
+  const ks = ORDER.filter(k => c[k] || iv[k]), top = ks[0];
+  $("srt").innerHTML = `<caption>Applications by role type through ${esc(fmtM(months[cut]))}</caption><tr><th scope="col">Role type</th><th scope="col">No's</th><th scope="col">Interviews</th></tr>` + ks.map(k => `<tr><th scope="row">${esc(famName(k))}</th><td>${c[k]||0}</td><td>${iv[k]||0}</td></tr>`).join("");
+  const nCo = new Set(allNow().map(a => a.ck)).size;
+  const tail = top ? ` The most applications went to ${famName(top)} (${(c[top]||0) + (iv[top]||0)}). Full numbers are in the table after this chart.` : "";
+  cv.setAttribute("aria-label", `Network of ${nCo} companies tied to ${ks.length} role types.${tail}`);
+  $("fcv").setAttribute("aria-label", `Flow chart: ${visNow().length + intsNow().length} applications from ${fmtM(months[0])} to ${fmtM(months[cut])}, each flowing to its role type.${tail}`);
+}
+
+function renderPanel() {
+  const p = $("panel"), close = `<button class="back" type="button" id="bk" aria-label="Close details">Close</button>`;
+  const inCut = a => a.date.slice(0,7) <= months[cut];
+  if (sel && !sel.hub) {
+    const apps = [...APPS, ...INTS].filter(a => a.ck === sel.ck && inCut(a)).sort((a,b) => a.date < b.date ? 1 : -1);
+    if (sel.pend) {
+      const a = apps[0];
+      p.innerHTML = `${close}<h3>Pending</h3><p class="cap" style="margin:0">Interview, waiting to hear back${a ? " · " + esc(fmtM(a.date.slice(0,7))) : ""}</p><p class="cap" style="margin:8px 0 0">The company and role stay private until I hear back.</p>`;
+    } else {
+      const nr = apps.filter(a => !a.iv).length, ni = apps.length - nr;
+      const cap = [ni ? plural(ni, "interview") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
+      p.innerHTML = `${close}<h3>${esc(sel.label)}</h3><p class="cap" style="margin:0">${cap}</p><ul class="apps">${apps.map(a => `<li style="--k:${kv(a.fam)}"><div>${esc(a.fam === "unk" ? "Role not named" : a.role)}</div><span class="d">${esc(fmtD(a.date))}</span>${a.iv ? `<span class="t">◌ ${esc(ivNote(a))}</span>` : ""}</li>`).join("")}</ul>`;
+    }
+  } else if (sel && sel.hub) {
+    const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
+    const cos = new Map(); for (const a of apps) { const c = cos.get(a.ck) || {label: a.co, n: 0}; c.n++; cos.set(a.ck, c); }
+    p.innerHTML = `${close}<h3 style="color:${kv(sel.fam)}">${esc(sel.label)}</h3><p class="cap" style="margin:0">${plural(apps.length, "application")} · ${plural(cos.size, "company").replace("companys", "companies")}${ni ? " · " + plural(ni, "interview") : ""}</p><ul class="rlist">${[...cos].sort((a,b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)).map(([ck, c]) => `<li><button class="rk" type="button" style="--k:${c.n > 1 ? kv(sel.fam) : "var(--ink3)"}" data-ck="${esc(ck)}"><b>${c.n}</b><span>${esc(c.label)}</span></button></li>`).join("")}</ul>`;
+  }
+  p.hidden = !sel; if (!sel) p.innerHTML = "";
+  p.querySelector("#bk")?.addEventListener("click", () => select(null));
+  p.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); pickCo(b.dataset.ck); }));
+}
+
+function renderInterviews() {
+  const q = $("ivp"), iv = intsNow().sort((a,b) => a.date < b.date ? 1 : -1), nr = visNow().length, ni = iv.length;
+  const cap = ni ? `${ni} of ${ni + nr} answered applications turned into a conversation (${(ni / (ni + nr) * 100).toFixed(1)}%). Pending ones stay private until I hear back.` : "None yet in this range.";
+  q.innerHTML = `<h2 id="ih">Made it to interviews</h2><p class="cap" style="margin:0">${cap}</p>${ni ? `<ul class="ivl">${iv.map(a => a.pend
+      ? `<li><div class="pd" style="--k:var(--ink3)"><b>Pending</b><em>${esc(fmtM(a.date.slice(0,7)))} · waiting to hear back</em></div></li>`
+      : `<li><button type="button" style="--k:${kv(a.fam)}" data-ck="${esc(a.ck)}"><b>${esc(a.co)}</b><span>${a.fam === "unk" ? "Role not named" : esc(a.role)}</span><em>${esc(fmtD(a.date))} · no word since</em></button></li>`).join("")}</ul>` : ""}`;
+  q.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", () => { if (pickCo(b.dataset.ck)) stage.scrollIntoView({block: "center", behavior: calm.matches ? "auto" : "smooth"}); }));
+}
+
+// ---------- flow ----------
+const hsh = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return ((x >>> 0) % 10000) / 10000; };
+const fcv = $("fcv"), fctx = fcv.getContext("2d"), ftip = $("ftip");
+let fpts = [], fhov = null, fends = [];
+function renderFlow() {
+  const W2 = fcv.clientWidth, H2 = fcv.clientHeight; if (!W2 || !months.length) return;
+  const d = window.devicePixelRatio || 1; if (fcv.width !== Math.round(W2 * d) || fcv.height !== Math.round(H2 * d)) { fcv.width = Math.round(W2 * d); fcv.height = Math.round(H2 * d); }
+  const c = fctx; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W2, H2);
+  const data = allNow();
+  const phone = W2 < 600, T = 14, Bm = 28, L0 = 10, L1 = W2 * .5, NX = W2 - (phone ? 122 : 210), ih = H2 - T - Bm;
+  const mi = new Map(months.map((m, i) => [m, i])), span = Math.max(1, months.length);
+  const X = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return L0 + (i + (dd - .5) / 31) / span * (L1 - L0); };
+  const cnt = {}, ivc = {}; for (const a of data) { cnt[a.fam] = (cnt[a.fam]||0) + 1; if (a.iv) ivc[a.fam] = (ivc[a.fam]||0) + 1; }
+  // end nodes keep their final ranking, so nothing reshuffles while the timeline plays
+  const fams = ORDER.filter(k => FINAL[k] && !(hideUnk && k === "unk")), nf = Math.max(1, fams.length), gap = ih / nf;
+  const fi = new Map(fams.map((k, i) => [k, i]));
+  const mx = Math.max(1, ...fams.map(k => FINAL[k])), nr = k => 3 + Math.sqrt((cnt[k]||0) / mx) * (phone ? 9 : 13);
+  fends = fams.map((k, i) => ({k, x: NX, y: T + gap * (i + .5), r: nr(k)})); const ey = new Map(fends.map(e => [e.k, e]));
+  fpts = data.map(a => ({a, x: X(a), y: T + 4 + ((fi.get(a.fam) + .5) / nf * .55 + hsh(a.ck + "|" + a.role + "|" + a.date) * .45) * (ih - 8)}));
+  const focus = fhov ? (p => p === fhov) : sel ? (sel.hub ? (p => p.a.fam === sel.fam) : (p => p.a.ck === sel.ck)) : null;
+  const dark = isDark(); c.lineCap = "round";
+  c.strokeStyle = colors["--rule"]; c.lineWidth = 1; c.beginPath(); c.moveTo(L0, H2 - Bm + 4); c.lineTo(L1, H2 - Bm + 4); c.stroke();
+  c.font = `12px "Inter", system-ui, sans-serif`; c.fillStyle = colors["--ink3"]; c.textAlign = "center";
+  const step = phone ? 6 : 3;
+  months.forEach((m, i) => { if (i % step) return; const x = L0 + (i + .5) / span * (L1 - L0); const t = MON[+m.slice(5)-1] + (i === 0 || m.endsWith("-01") ? " '" + m.slice(2,4) : ""); c.fillText(t, Math.max(c.measureText(t).width / 2 + 1, x), H2 - 8); c.fillRect(x - .5, H2 - Bm + 4, 1, 4); });
+  const strand = (p, al, lw, col) => { const e = ey.get(p.a.fam); if (!e) return; const tx = e.x - e.r, ty = e.y, mxp = p.x + (tx - p.x) * .55; c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(p.x, p.y); c.bezierCurveTo(mxp, p.y, mxp, ty, tx, ty); c.stroke(); };
+  c.globalCompositeOperation = dark ? "lighter" : "source-over";
+  for (const p of fpts) if (!p.a.iv && !(focus && focus(p))) strand(p, focus ? .03 : (dark ? .17 : .2), .8, fc(p.a.fam));
+  c.globalCompositeOperation = "source-over";
+  if (focus) for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, .9, 1.3, fc(p.a.fam));
+  for (const p of fpts) if (p.a.iv) strand(p, focus && !focus(p) ? .2 : .85, 1.5, colors["--ink"]);
+  for (const p of fpts) { const on = !focus || focus(p); c.globalAlpha = on ? 1 : .2; c.fillStyle = fc(p.a.fam); c.beginPath(); c.arc(p.x, p.y, p.a.iv ? 4.5 : 2.4, 0, 7); c.fill();
+    if (p.a.iv) { c.globalAlpha = on ? 1 : .4; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.3; c.setLineDash([2, 2.5]); c.beginPath(); c.arc(p.x, p.y, 7.5, 0, 7); c.stroke(); c.setLineDash([]); } }
+  const hl = fhov || (sel && !sel.hub && fpts.filter(focus).length === 1 ? fpts.find(focus) : null);
+  if (hl) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.5; c.beginPath(); c.arc(hl.x, hl.y, 6, 0, 7); c.stroke(); }
+  c.globalAlpha = 1; c.textAlign = "left";
+  const sk = sel?.hub ? sel.fam : null;
+  for (const e of fends) { const cc = fc(e.k), n = cnt[e.k] || 0, iv = ivc[e.k] || 0; c.globalAlpha = (sk && sk !== e.k) || !n ? .35 : 1;
+    c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill(); c.strokeStyle = colors["--bg"]; c.lineWidth = 2; c.beginPath(); c.arc(e.x, e.y, Math.max(1, e.r - 3), 0, 7); c.stroke();
+    const tx = e.x + e.r + (phone ? 7 : 11);
+    c.fillStyle = cc; c.font = `${phone ? 700 : 600} ${phone ? 19 : 24}px "Fraunces", Georgia, serif`; c.fillText(n, tx, e.y + (phone ? 2 : 5));
+    const nw = c.measureText(String(n)).width + (phone ? 5 : 8);
+    c.fillStyle = colors["--ink2"]; c.font = `${phone ? 12 : 13.5}px "Inter", system-ui, sans-serif`;
+    c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 1 : 1));
+    if (iv) { c.fillStyle = colors["--ink"]; c.font = `${phone ? 11.5 : 12.5}px "Inter", system-ui, sans-serif`; c.fillText(`◌ ${plural(iv, "interview")}`, phone ? tx : tx + nw, e.y + (phone ? 17 : 16)); }
+  }
+  c.globalAlpha = 1;
+}
+const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + 8 || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y) < 16));
+const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = e.pointerType === "touch" ? 18 : 9; for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = p; } } return [best, x, y]; };
+const tipHTML = a => a.pend ? `<b>Pending</b>Interview, waiting to hear back<br>${esc(fmtM(a.date.slice(0,7)))}` : `<b>${esc(a.co)}</b>${esc(a.fam === "unk" ? "Role not named" : a.role)}<br>${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}`;
+fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p === fhov) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
+const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
+fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
+fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top); if (en) return pickHub(en.k); const p = fhov && e.pointerType !== "touch" ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
+
+// ---------- month by month ----------
+const HM = {l:30, r:14, t:30, b:54};
+function renderHist() {
+  $("when").textContent = "Through " + fmtM(months[cut]);
+  $("pbm").textContent = "Through " + fmtM(months[cut]);
+  $("rng").style.setProperty("--p", (months.length > 1 ? cut / (months.length - 1) * 100 : 100) + "%");
+  const svg = $("hsvg"), W2 = svg.clientWidth, H2 = svg.clientHeight;
+  if (!W2 || !months.length) return;
+  const cnt = months.map(m => APPS.filter(a => a.date.startsWith(m)).length), mx = Math.max(1, ...cnt);
+  const top = Math.ceil(mx / 10) * 10, iw = W2 - HM.l - HM.r, ih = H2 - HM.t - HM.b;
+  const X = i => HM.l + (months.length > 1 ? i / (months.length - 1) : .5) * iw, Y = v => HM.t + ih - v / top * ih;
+  const pts = cnt.map((c, i) => [X(i), Y(c)]);
+  const line = a => a.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  const last = months.length - 1, now = new Date();
+  const part = last > 0 && months[last] === `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+  const past = pts.slice(0, cut + 1);
+  const solidAll = part ? pts.slice(0, last) : pts, dashAll = part ? pts.slice(last - 1) : null;
+  const pastSolid = part && cut === last ? pts.slice(0, last) : past, pastDash = part && cut === last ? pts.slice(last - 1) : null;
+  const step = W2 < 520 ? 6 : 3, sy = Y(0) + 22;
+  const ticks = months.map((m, i) => (i % step === 0) ? `<text x="${X(i)}" y="${H2 - 4}" text-anchor="middle">${esc(MON[+m.slice(5)-1] + (m.endsWith("-01") || i === 0 ? " '" + m.slice(2,4) : ""))}</text>` : "").join("") + (last % step ? `<text x="${X(last)}" y="${H2 - 4}" text-anchor="end">${esc(MON[+months[last].slice(5)-1])}</text>` : "");
+  const vals = W2 >= 520 ? pts.map((p, i) => i < cut ? `<text class="v" x="${p[0]}" y="${p[1] - 7}" text-anchor="middle">${cnt[i]}</text>` : "").join("") : "";
+  const cx = X(cut), cy = Y(cnt[cut]), lab = part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${fmtM(months[cut])}`;
+  const anchor = cx > W2 - 110 ? "end" : cx < HM.l + 70 ? "start" : "middle";
+  const ivm = months.map((m, i) => { const n = INTS.filter(a => a.date.startsWith(m)).length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${Array.from({length:n}, (_, j) => `<circle cx="${X(i) + (j - (n-1)/2) * 9}" cy="${sy}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="2 1.6"/>`).join("")}<title>${plural(n, "interview")} in ${fmtM(m)}</title></g>` : ""; }).join("");
+  svg.innerHTML = `
+    <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top)}" y2="${Y(top)}" stroke="var(--rule2)"/>
+    <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top/2)}" y2="${Y(top/2)}" stroke="var(--rule2)"/>
+    <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--rule)"/>
+    <text x="${HM.l-6}" y="${Y(top)+4}" text-anchor="end">${top}</text><text x="${HM.l-6}" y="${Y(top/2)+4}" text-anchor="end">${top/2}</text><text x="${HM.l-6}" y="${Y(0)+4}" text-anchor="end">0</text>
+    <path d="${line(solidAll)}" fill="none" stroke="var(--ink3)" stroke-width="1" opacity=".55"/>
+    ${dashAll ? `<path d="${line(dashAll)}" fill="none" stroke="var(--ink3)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>` : ""}
+    <path d="${line(pastSolid)}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linejoin="round"/>
+    ${pastDash ? `<path d="${line(pastDash)}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="4 5"/>` : ""}
+    ${past.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--gold)"/>`).join("")}
+    ${vals}
+    <line x1="${cx}" x2="${cx}" y1="${HM.t}" y2="${sy + 6}" stroke="var(--gold)" stroke-dasharray="2 3" opacity=".8"/>
+    <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="var(--gold)" stroke-width="2"/>
+    <text class="il" x="${HM.l}" y="${sy + 4}">Interviews</text>${ivm}
+    <text class="hl" x="${cx + (anchor === "end" ? -8 : anchor === "start" ? 8 : 0)}" y="${HM.t - 12}" text-anchor="${anchor}">${esc(lab)}</text>${ticks}`;
+}
+{ const h = $("hist"); let down = false;
+  const pick = e => { const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { cut = i; $("rng").value = i; build(); } };
+  h.addEventListener("pointerdown", e => { if (e.pointerType === "touch") return; down = true; h.setPointerCapture(e.pointerId); pick(e); });
+  h.addEventListener("click", e => { if (e.pointerType === "touch") pick(e); });
+  h.addEventListener("pointermove", e => { if (down) pick(e); });
+  h.addEventListener("pointerup", () => { down = false; }); }
+
+// Interviews logged outside the sheet (from email); skipped if the sheet ever lists the same company as an interview
+const EXTRA = [["Health Plan of San Joaquin","Creative Services Specialist, Graphics Design","Interviewed","2026-06-02",""]];
+const withExtra = rows => { const h = rows[0].map(x => String(x).trim().toLowerCase()), iC = h.indexOf("company"), iS = h.indexOf("stage");
+  const have = new Set(rows.slice(1).filter(r => /interview/i.test(r[iS]||"")).map(r => String(r[iC]||"").trim().toLowerCase()));
+  return [...rows, ...EXTRA.filter(e => !have.has(e[0].toLowerCase())).map(e => h.map(k => ({company:e[0], role:e[1], stage:e[2], "last touch":e[3], "next move":e[4]})[k] ?? ""))]; };
+function load(rows, label) {
+  const parsed = parse(withExtra(rows)); APPS = parsed.filter(a => !a.iv); INTS = parsed.filter(a => a.iv);
+  if (!APPS.length) throw new Error("No rows with Stage = Rejected were found.");
+  FINAL = famCount(parsed); ORDER = Object.keys(FAMS).filter(k => FINAL[k]).sort((a, b) => (a === "unk") - (b === "unk") || FINAL[b] - FINAL[a]);
+  const first = parsed[0].date.slice(0,7), lastM = parsed[parsed.length-1].date.slice(0,7);
+  months = []; let [y, m] = first.split("-").map(Number);
+  while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
+  needFit = true; const rng = $("rng"); rng.max = months.length - 1; cut = months.length - 1; rng.value = cut;
+  const fr = $("fresh"); fr.textContent = label; fr.className = "";
+  document.title = `Data of My Job Search · ${APPS.length} no's, ${INTS.length} interviews`;
+  $("endl").textContent = `${APPS.length} no's is a lot of no's. I'm still designing, and still applying.`;
+  build();
+}
+
+// ---------- controls ----------
+function setView(v, save) {
+  view = v; stage.dataset.view = v;
+  document.querySelectorAll(".seg [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  if (save) try { localStorage.setItem("rejgraph-view", v); } catch {}
+  hover = null; fhov = null; ftip.hidden = true;
+  if (v === "web") { size(); if (!settled) { sim.alpha(1); needFit = true; } if (simGo()) sim.restart(); draw(); }
+  else { sim.stop(); renderFlow(); }
+  renderCaption();
+}
+document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && b.dataset.v !== view) setView(b.dataset.v, true); });
+$("fitb").addEventListener("click", () => fit());
+const zstep = f => d3.select(cv).transition().duration(dur(350)).call(zoom.scaleBy, f, [W/2, (H + B.t - B.b)/2]);
+$("zin").addEventListener("click", () => zstep(1.6));
+$("zout").addEventListener("click", () => zstep(1/1.6));
+const tb = $("theme"), root = document.documentElement;
+const isDark = () => { const cs = getComputedStyle(root).colorScheme.trim(); return cs === "dark" || (cs.includes("light") && cs.includes("dark") && matchMedia("(prefers-color-scheme: dark)").matches); };
+const syncTB = () => { const d = isDark(); tb.textContent = d ? "Light" : "Dark"; tb.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); };
+try { const md = localStorage.getItem("mc-theme"); if (md === "light" || md === "dark") root.dataset.mc = md; } catch {}
+syncTB();
+tb.addEventListener("click", e => { e.preventDefault(); const next = isDark() ? "light" : "dark"; root.dataset.mc = next; try { localStorage.setItem("mc-theme", next); } catch {} syncTB(); });
+const restyle = () => { readColors(); draw(); syncTB(); if (months.length) { renderHist(); renderFlow(); } };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", restyle);
+new MutationObserver(restyle).observe(root, {attributes:true, attributeFilter:["data-mc"]});
+
+const rng = $("rng"), playB = $("play"), pb = $("pb");
+rng.addEventListener("input", () => { cut = +rng.value; build(); });
+let timer = null;
+const setPlay = on => { playB.textContent = on ? "Pause" : "Play"; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); pb.hidden = !on; };
+const stop = () => { clearInterval(timer); timer = null; setPlay(false); };
+const play = () => {
+  if (timer) return stop();
+  sel = null; hover = null;
+  if (cut >= months.length - 1) { cut = 0; rng.value = 0; }
+  build(); setPlay(true);
+  stage.scrollIntoView({block: "center", behavior: calm.matches ? "auto" : "smooth"});
+  timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
+};
+playB.addEventListener("click", play);
+$("pbx").addEventListener("click", () => { stop(); playB.focus({preventScroll: true}); });
+
+{ const q = $("q"), sug = $("sug"); let opts = [], ai = -1;
+  const hide = () => { sug.hidden = true; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); ai = -1; };
+  const paint = () => { sug.querySelectorAll("li[role=option]").forEach((li, i) => li.setAttribute("aria-selected", i === ai)); if (ai >= 0) q.setAttribute("aria-activedescendant", "sug-" + ai); };
+  const choose = ck => { const o = opts.find(o => o.ck === ck); q.value = o ? o.co : q.value; hide(); if (!nodes.find(n => n.id === "c:" + ck) || (hideUnk && !nodes.find(n => n.id === "c:" + ck))) { cut = months.length - 1; rng.value = cut; build(); } pickCo(ck); };
+  const show = () => {
+    const v = q.value.trim().toLowerCase(); if (!v) return hide();
+    const tot = new Map(); for (const a of [...APPS, ...INTS]) { if (a.pend) continue; const t = tot.get(a.ck) || {ck: a.ck, co: a.co, n: 0, iv: 0}; t.n++; if (a.iv) t.iv++; tot.set(a.ck, t); }
+    opts = [...tot.values()].filter(t => t.co.toLowerCase().includes(v)).sort((a, b) => (b.co.toLowerCase().startsWith(v) - a.co.toLowerCase().startsWith(v)) || a.co.localeCompare(b.co)).slice(0, 8);
+    ai = opts.length ? 0 : -1;
+    sug.innerHTML = opts.length ? opts.map((t, i) => `<li role="option" id="sug-${i}" data-i="${i}"><span>${esc(t.co)}${t.iv ? ' <i class="ivg">◌</i>' : ""}</span><b>${t.n}</b></li>`).join("") : `<li class="none">No company matches “${esc(q.value.trim())}”. Try fewer letters, or pick a role type below.</li>`;
+    sug.hidden = false; q.setAttribute("aria-expanded", "true"); paint();
+  };
+  q.addEventListener("input", show);
+  q.addEventListener("focus", () => { if (q.value.trim()) show(); });
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" && opts.length) { e.preventDefault(); if (sug.hidden) show(); ai = (ai + 1) % opts.length; paint(); }
+    else if (e.key === "ArrowUp" && opts.length) { e.preventDefault(); ai = (ai - 1 + opts.length) % opts.length; paint(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (!sug.hidden && opts[ai >= 0 ? ai : 0]) choose(opts[ai >= 0 ? ai : 0].ck); }
+    else if (e.key === "Escape") hide();
+  });
+  sug.addEventListener("pointerdown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); choose(opts[+li.dataset.i].ck); } });
+  q.addEventListener("blur", () => setTimeout(hide, 120)); }
+
+function payloadRows(res) {
+  let p = res?.payload ?? res;
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch { p = null; } }
+  if (p && Array.isArray(p.content)) { const t = p.content.find(c => c.type === "text")?.text; try { p = JSON.parse(t); } catch { p = null; } }
+  if (p?.structuredContent) p = p.structuredContent;
+  if (p?.values) return p.values;
+  if (p?.valueRange?.values) return p.valueRange.values;
+  throw new Error("The connector answered, but not with sheet rows.");
+}
+const stamp = () => { const d = new Date(); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`; };
+const fresh = $("fresh"), rb = $("refresh");
+if (typeof window.claude?.use === "function") rb.hidden = false; // Refresh only works inside Claude, where the Sheets connector lives
+rb.addEventListener("click", async () => {
+  rb.disabled = true; fresh.className = ""; fresh.textContent = "Pulling the latest rows…";
+  try {
+    const mcp = await window.claude?.use?.("mcp");
+    if (!mcp) throw new Error("Refresh needs the Google Sheets connector. Open this page in Claude with Google Sheets connected.");
+    const res = await mcp.callTool("Google Sheets", "get_values", {spreadsheetId: SHEET_ID, range: RANGE});
+    const rows = payloadRows(res), label = "Refreshed " + stamp();
+    load(rows, label);
+    try { localStorage.setItem(LS, JSON.stringify({rows, label})); } catch {}
+  } catch (err) {
+    fresh.className = "err";
+    fresh.textContent = err?.code === "tool_error" || /permission|access|not found|403|404/i.test(err?.message||"") ? "Couldn't read the sheet. Check the connected Google account can open it." : (err?.message || "Refresh failed. Try again.");
+  } finally { rb.disabled = false; }
+});
+if (PORTFOLIO) { $("portl").href = PORTFOLIO; $("port").hidden = false; }
+
+let rt = null;
+const ro = new ResizeObserver(() => { if (!webOn()) return; readColors(); size(); clearTimeout(rt); rt = setTimeout(fit, 250); }); ro.observe(fig);
+const ro2 = new ResizeObserver(() => { if (!months.length) return; renderHist(); renderFlow(); renderCaption(); });
+for (const id of ["hist", "flw"]) ro2.observe($(id));
+new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (simGo()) sim.restart(); else sim.stop(); }).observe(stage);
+document.fonts?.ready.then(() => { draw(); renderFlow(); });
+readColors(); stage.dataset.view = view; size();
+let saved = null; try { saved = JSON.parse(localStorage.getItem(LS)); } catch {}
+try { if (saved?.rows) load(saved.rows, saved.label?.replace(/^refreshed/, "Refreshed")); else load(snapRows(), "Updated Dec 10"); }
+catch { load(snapRows(), "Updated Dec 10"); }
+setView(view, false);
+}
+</script>
+</body>
+</html>
