@@ -41,7 +41,7 @@ a:hover{text-decoration-color:var(--ink)}
 h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;text-wrap:balance}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .sheet{max-width:1320px;margin:0 auto;padding:0 max(2.6vw,16px) 28px;display:block}
-.mast{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 48px;align-items:end;padding:28px 0 22px;border-bottom:1px solid var(--rule)}
+.mast{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 48px;align-items:end;padding:10px 0 22px;border-bottom:1px solid var(--rule)}
 h1{font-size:clamp(38px,4.6vw,60px);line-height:1;font-weight:700;letter-spacing:-.02em}
 .intro{justify-self:end;max-width:62ch}
 .stats{margin:0 0 6px;font:500 19px/1.35 var(--disp);color:var(--ink2)}
@@ -50,8 +50,9 @@ h1{font-size:clamp(38px,4.6vw,60px);line-height:1;font-weight:700;letter-spacing
 .stats span:last-child{margin-right:0}
 .ivg{font-family:var(--txt);font-style:normal;font-weight:600;color:var(--ink)}
 #intro{margin:0;font-size:14.5px;color:var(--ink2)}
-.src{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
-.src .lbl{font-size:14px;color:var(--ink3)}
+.topbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 10px;padding-top:14px}
+.topbar .lbl{font-size:13px;color:var(--ink3);margin-right:4px}
+.topbar .btn{min-height:34px;padding:0 12px;font-size:13px}
 .btn{min-height:40px;padding:0 16px;border:1px solid var(--rule);border-radius:2px;background:transparent;color:var(--ink);font:500 14px var(--txt);letter-spacing:.01em;cursor:pointer}
 .btn:hover{border-color:var(--ink);background:var(--fill)}
 :focus-visible{outline:1.5px solid var(--gold);outline-offset:2px}
@@ -131,7 +132,14 @@ svg text{font-family:var(--txt)}
 #rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:50%;background:var(--gold);border:2px solid var(--bg)}
 #rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid var(--bg)}
 #when{font:600 17px var(--disp);white-space:nowrap;min-width:10ch;text-align:right}
-#wkcap{margin-top:10px}
+.wkb{margin-top:36px;max-width:560px}
+.wkb h3{font-size:20px;margin-bottom:4px}
+.wkb .cap{margin:0}
+.wk{position:relative;height:150px;margin-top:6px}
+.wk>svg{position:absolute;inset:0;width:100%;height:100%}
+.wk text{font-size:12px;fill:var(--ink3)}
+.wk .n{font:600 15px var(--disp);fill:var(--ink2)}
+.wk .hi{fill:var(--ink)}
 .ivl{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 20px}
 .ivl button,.ivl .pd{display:grid;gap:2px;width:100%;background:none;border:0;border-top:1px solid var(--rule2);padding:10px 0 8px;color:var(--ink2);font:13.5px var(--txt);text-align:left;cursor:pointer}
 .ivl .pd{cursor:default}
@@ -140,6 +148,7 @@ svg text{font-family:var(--txt)}
 .ivl .pd b{color:var(--ink2)}
 .ivl em{font-size:13px;color:var(--ink3);font-style:normal}
 .ivl button:hover b{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.ivst{margin-top:10px}
 .end{padding:64px 0 8px;max-width:640px}
 .end p{font:500 clamp(22px,2.4vw,30px)/1.3 var(--disp);margin:0 0 12px;text-wrap:pretty}
 .end .go{font:500 15px var(--txt)}
@@ -152,19 +161,19 @@ svg text{font-family:var(--txt)}
   .key{left:12px;bottom:10px;font-size:12.5px}.flw .key{left:auto;right:12px}.tlh span{display:none}.srch{flex:1;width:auto}.tools{width:100%}
   .stats b{font-size:28px}.stats span{margin-right:12px}
   .card{position:static;width:auto;max-height:60svh;margin-top:10px;box-shadow:none}
-  .btn,.seg button,#q{min-height:44px}.lk,.rk,.back{min-height:44px}#sug li{min-height:44px}
+  .end .go a{display:inline-flex;align-items:center;min-height:44px}.btn,.topbar .btn,.seg button,#q{min-height:44px}.topbar{justify-content:flex-start}.lk,.rk,.back{min-height:44px}#sug li{min-height:44px}
   #rng{flex:1 1 100%;order:3}#when{text-align:left;min-width:0}
 }
 </style>
 </head>
 <body>
 <main class="sheet">
+<div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn" id="refresh" type="button" title="Pull the latest rows from the Application Pipeline sheet" hidden>Refresh</button><button class="btn" id="theme" type="button" aria-label="Switch to light mode">Light</button></div>
 <header class="mast">
   <h1>Data of<br>My Job Search</h1>
   <div class="intro">
     <p class="stats" id="stats"></p>
     <p id="intro">Every application that got an answer since Jul 2025. Silence counts as a no.</p>
-    <div class="src"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn" id="refresh" type="button" title="Pull the latest rows from the Application Pipeline sheet" hidden>Refresh</button><button class="btn" id="theme" type="button" aria-label="Switch to light mode">Light</button></div>
   </div>
 </header>
 <section class="band viz" aria-labelledby="vh">
@@ -178,7 +187,6 @@ svg text{font-family:var(--txt)}
       </div>
     </div>
   </div>
-  <ul class="lgd" id="lgd" aria-label="Role types: press one to highlight it"></ul>
   <div class="stage" id="stage" data-view="flow">
     <div class="view flw" id="flw"><canvas id="fcv" role="img" aria-label="Flow chart of applications by date to role type"></canvas><div class="ftip" id="ftip" hidden></div><span class="key" id="fkey"></span></div>
     <div class="view graph" id="fig"><canvas id="cv" role="img" aria-label="Network of companies tied to role types"></canvas><span class="key" id="wkey"></span>
@@ -190,14 +198,18 @@ svg text{font-family:var(--txt)}
 </section>
 <section class="band tl" aria-labelledby="th">
   <div class="tlh"><h2 id="th">Month by month</h2><span>Press Play to watch the search build up</span></div>
-  <p class="cap" style="margin:0">The line counts no's per month. <span class="ivg">◌</span> marks an interview.</p>
+  <p class="cap" style="margin:0">The line counts no's per month. <span class="ivg">○</span> marks an interview.</p>
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg></div>
   <div class="tlrow">
     <button class="btn" id="play" type="button" aria-label="Play the timeline" aria-pressed="false">Play</button>
     <input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month">
     <span id="when"></span>
   </div>
-  <p class="cap" id="wkcap"></p>
+  <div class="wkb">
+    <h3>No's by weekday</h3>
+    <p class="cap" id="wkcap"></p>
+    <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
+  </div>
 </section>
 <section class="band ivs" id="ivp" aria-labelledby="ih"></section>
 <section class="end" aria-label="Closing note">
@@ -590,7 +602,7 @@ function parse(rows) {
 const ivNote = a => a.pend ? "Interview, waiting to hear back" : `${a.stage}, no word since`;
 
 let APPS = [], INTS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map(), tr = d3.zoomIdentity;
-let hideUnk = false; try { hideUnk = localStorage.getItem("rejgraph-hide-unk") === "1"; } catch {}
+let hideUnk = false; // the legend (and its unknown-roles toggle) was cut; every role type shows
 let view = "flow"; try { const v = localStorage.getItem("rejgraph-view"); if (v === "web" || v === "flow") view = v; } catch {}
 const pos = new Map();
 const $ = id => document.getElementById(id);
@@ -613,7 +625,20 @@ const simGo = () => webOn() && onScreen;
 function drift() { if (calm.matches) return; t0 += 0.016; for (const n of nodes) { if (n.fx != null || n.hub) continue; n.ph ??= Math.random() * 6.283; n.vx += Math.cos(t0 * 0.35 + n.ph) * 0.016; n.vy += Math.sin(t0 * 0.3 + n.ph * 1.3) * 0.016; } }
 const B = {l:8, r:8, t:18, b:48};
 function clampAll() { for (const n of nodes) { const m = n.r + 2; const x0 = B.l + m, x1 = W - B.r - m, y0 = B.t + m, y1 = H - B.b - m - (n.hub ? 14 : 0); if (x1 <= x0 || y1 <= y0) continue; if (n.x < x0) { n.x = x0; n.vx = Math.abs(n.vx) * .3; } else if (n.x > x1) { n.x = x1; n.vx = -Math.abs(n.vx) * .3; } if (n.y < y0) { n.y = y0; n.vy = Math.abs(n.vy) * .3; } else if (n.y > y1) { n.y = y1; n.vy = -Math.abs(n.vy) * .3; } } }
-const scaleF = () => Math.max(.5, Math.min(1.15, Math.sqrt(W * H) / 760));
+// Each role type gets its own spot on an ellipse shaped like the container, so the clusters fill the box
+let A = {}, spread = 90;
+function setAnchors() {
+  if (!W || !H) return;
+  const ks = ORDER.filter(k => FINAL[k] && !(hideUnk && k === "unk")), ar = []; // all role types, so spots stay put while the timeline plays
+  for (let i = 0, j = ks.length - 1; i <= j; i++, j--) { ar.push(ks[i]); if (i !== j) ar.push(ks[j]); } // big, small, big… so the two largest never touch
+  const n = ar.length, sh = n <= 4 ? .45 + n * .12 : 1, pad = 40, cx = W / 2, cy = (H + B.t - B.b) / 2;
+  const rx = (W - 2 * pad) / 2 * .70 * sh, ry = (H - B.t - B.b) / 2 * .70 * sh;
+  A = {}; ar.forEach((k, i) => { const a = -Math.PI / 2 + i / n * 2 * Math.PI; A[k] = n === 1 ? {x: cx, y: cy} : {x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry}; });
+  spread = Math.max(36, Math.min(rx, ry) * (n > 1 ? Math.sin(Math.PI / n) : 1));
+  const ak = d => A[d.fam] || {x: cx, y: cy};
+  sim.force("x", d3.forceX(d => ak(d).x).strength(d => d.hub ? .18 : .05)).force("y", d3.forceY(d => ak(d).y).strength(d => d.hub ? .18 : .05));
+}
+const scaleF = () => Math.max(.55, Math.min(1.25, spread / 95));
 function applyForces() { if (!sim.nodes().length) return; const f = scaleF(); sim.force("link")?.distance(l => (46 + (l.target.n||0)*.12) * f); sim.force("charge")?.strength(d => (d.hub ? -260 : -30) * f * f).distanceMax(300 * f); }
 const sim = d3.forceSimulation().alphaDecay(0.03).velocityDecay(0.35).on("tick", () => { clampAll(); draw(); if (needFit && sim.alpha() < 0.12) { needFit = false; settled = true; fit(); } });
 calm.addEventListener?.("change", () => { sim.alphaTarget(calm.matches ? 0 : 0.008); if (simGo()) sim.restart(); });
@@ -626,8 +651,7 @@ function size() {
   const r = fig.getBoundingClientRect(); W = r.width; H = r.height; dpr = window.devicePixelRatio || 1;
   if (!W || !H) return;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const wide = W / H;
-  sim.force("x", d3.forceX(W/2).strength(0.04 * Math.min(1, 1.3 / wide))).force("y", d3.forceY((H + B.t - B.b)/2).strength(0.05 * Math.max(1, wide / 1.3)));
+  setAnchors();
   zoom.translateExtent([[0,0],[W,H]]); applyForces();
   if (nodes.length && simGo()) sim.alpha(Math.max(sim.alpha(), .3)).restart();
   draw();
@@ -645,7 +669,8 @@ function build() {
   }
   for (const c of cos.values()) c.fam = Object.entries(c.fc).sort((a,b) => b[1]-a[1])[0][0];
   nodes = [...fams.values(), ...cos.values()];
-  for (const n of nodes) { const p = pos.get(n.id); if (p) Object.assign(n, p); else { n.x = (W||800)/2 + (Math.random()-.5)*(W||800)*.6; n.y = (H||600)/2 + (Math.random()-.5)*(H||600)*.6; } n.r = n.hub ? 8 + Math.sqrt(n.n)*1.6 : n.iv ? 5.5 + n.n*2.2 : 2.8 + (n.n-1)*2.2; }
+  setAnchors();
+  for (const n of nodes) { const p = pos.get(n.id), a = A[n.fam]; if (p) Object.assign(n, p); else if (a) { const j = n.hub ? 0 : 50; n.x = a.x + (Math.random()-.5)*j; n.y = a.y + (Math.random()-.5)*j; } else { n.x = (W||800)/2 + (Math.random()-.5)*(W||800)*.6; n.y = (H||600)/2 + (Math.random()-.5)*(H||600)*.6; } n.r = n.hub ? 8 + Math.sqrt(n.n)*1.6 : n.iv ? 5.5 + n.n*2.2 : 2.8 + (n.n-1)*2.2; }
   const lm = new Map();
   for (const a of gv) { const k = a.ck + "|" + a.fam; if (!lm.has(k)) lm.set(k, {source:"c:"+a.ck, target:"f:"+a.fam, fam:a.fam, w:0}); lm.get(k).w++; }
   links = [...lm.values()];
@@ -683,10 +708,9 @@ function draw() {
     ctx.globalAlpha = lit(n.id);
     ctx.fillStyle = fc(n.fam);
     ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fill();
-    if (n.hub) { ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r - 3/tr.k, 0, 7); ctx.stroke(); }
-    else if (n.iv) { ctx.fillStyle = colors["--ink"]; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * .45, 0, 7); ctx.fill(); ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.4/tr.k; ctx.setLineDash([2/tr.k, 2.5/tr.k]); ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
-    else if (n.n > 1) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 2/tr.k, 0, 7); ctx.stroke(); }
-    if (n === f) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.5/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 5/tr.k, 0, 7); ctx.stroke(); }
+    // one mark only: a thin ink ring means an interview; size alone shows repeat no's
+    if (n.iv && n !== f) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 3/tr.k, 0, 7); ctx.stroke(); }
+    if (n === f) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
   }
   ctx.textAlign = "center"; ctx.lineJoin = "round";
   const cand = [];
@@ -743,7 +767,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && sel && $("
 // ---------- words around the charts ----------
 function renderStats(vis) {
   const iv = intsNow(), cos = new Set([...vis, ...iv].map(a => a.ck));
-  $("stats").innerHTML = `<span><b>${vis.length}</b> no's</span> <span><b>${iv.length}</b> <i class="ivg">◌</i> interviews</span> <span><b>${cos.size}</b> companies</span> <span><b>${cut + 1}</b> months</span>`;
+  $("stats").innerHTML = `<span><b>${vis.length}</b> no's</span> <span><b>${iv.length}</b> <i class="ivg">○</i> interviews</span> <span><b>${cos.size}</b> companies</span> <span><b>${cut + 1}</b> months</span>`;
 }
 function renderIntro() {
   const last = cut === months.length - 1;
@@ -754,26 +778,34 @@ function renderWeek(vis) {
   for (const a of vis) { const [y,m,dd] = a.date.split("-").map(Number); cnt[new Date(Date.UTC(y, m-1, dd)).getUTCDay()]++; }
   const hi = cnt.indexOf(Math.max(...cnt)), lo = cnt.indexOf(Math.min(...cnt));
   $("wkcap").textContent = vis.length > 20 ? `${D[hi]} bring the most no's (${cnt[hi]}), ${D[lo]} the fewest (${cnt[lo]}).` : "";
+  const svg = $("wksvg"), W2 = svg.clientWidth, H2 = svg.clientHeight; if (!W2) return;
+  const order = [1,2,3,4,5,6,0], mx = Math.max(1, ...cnt), t = 22, b = 22, slot = W2 / 7, bw = Math.min(44, slot * .56);
+  svg.innerHTML = `<line x1="0" x2="${W2}" y1="${H2 - b}" y2="${H2 - b}" stroke="var(--rule)"/>` + order.map((d, i) => {
+    const h = cnt[d] / mx * (H2 - t - b), x = slot * (i + .5), top = H2 - b - h, on = d === hi;
+    return `<rect x="${x - bw/2}" y="${top}" width="${bw}" height="${h}" rx="2" fill="${on ? "var(--gold)" : "var(--ink3)"}" opacity="${on ? 1 : .55}"/><text class="n${on ? " hi" : ""}" x="${x}" y="${top - 6}" text-anchor="middle">${cnt[d]}</text><text x="${x}" y="${H2 - 5}" text-anchor="middle">${D[d].slice(0,3)}</text>`;
+  }).join("");
+  svg.setAttribute("aria-label", "Rejections by weekday: " + order.map(d => `${D[d].slice(0, -1)} ${cnt[d]}`).join(", "));
 }
 function renderCaption() {
   const ph = phoneW(), cos = new Map(); for (const a of visNow()) cos.set(a.ck, (cos.get(a.ck)||0) + 1);
   const rep = [...cos.values()].filter(v => v > 1).length;
   $("vh").textContent = webOn() ? "The web of no's" : "Where they went";
   $("vcap").innerHTML = webOn()
-    ? `Each company is tied to the role type I applied for. A ring means they said no more than once (${rep} companies); <span class="ivg">◌</span> means an interview.`
+    ? `Each company is tied to the role type I applied for. Bigger dots said no more than once (${rep} companies); a thin ring <span class="ivg">○</span> means an interview.`
     : `Each dot is an application, placed by date, with a strand to the kind of role it was. <span class="sw"></span> Bright strands made it to an interview.`;
   $("fkey").textContent = ph ? "Tap a dot or a role for details" : "Hover a dot for details · click a role to highlight it";
   $("wkey").textContent = ph ? "Tap a dot for details · pinch to zoom" : "Click a dot for details · drag to move · double-click to zoom";
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
 function renderLegend() {
+  if (!$("lgd")) return;
   const c = famCount([...visNow(), ...intsNow()]);
   const ks = ORDER.filter(k => c[k] || FINAL[k]);
   $("lgd").innerHTML = ks.map(k => { const off = hideUnk && k === "unk", on = !!(sel?.hub && sel.fam === k);
     return `<li><button class="lk" type="button" style="--k:${kv(k)}${off ? ";opacity:.4" : ""}" data-k="${k}" aria-pressed="${on}"${off ? " disabled" : ""}><i></i>${esc(famName(k))}<em>${c[k]||0}</em></button></li>`; }).join("")
     + (ks.includes("unk") ? `<li><button class="lk tg" type="button" id="unk">${hideUnk ? "Show" : "Hide"} unknown roles</button></li>` : "");
 }
-$("lgd").addEventListener("click", e => {
+$("lgd")?.addEventListener("click", e => {
   if (e.target.closest("#unk")) { hideUnk = !hideUnk; try { localStorage.setItem("rejgraph-hide-unk", hideUnk ? "1" : "0"); } catch {} if (sel?.id === "f:unk") sel = null; build(); $("unk")?.focus(); return; }
   const b = e.target.closest("[data-k]"); if (b) { pickHub(b.dataset.k); $("lgd").querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); }
 });
@@ -798,7 +830,7 @@ function renderPanel() {
     } else {
       const nr = apps.filter(a => !a.iv).length, ni = apps.length - nr;
       const cap = [ni ? plural(ni, "interview") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
-      p.innerHTML = `${close}<h3>${esc(sel.label)}</h3><p class="cap" style="margin:0">${cap}</p><ul class="apps">${apps.map(a => `<li style="--k:${kv(a.fam)}"><div>${esc(a.fam === "unk" ? "Role not named" : a.role)}</div><span class="d">${esc(fmtD(a.date))}</span>${a.iv ? `<span class="t">◌ ${esc(ivNote(a))}</span>` : ""}</li>`).join("")}</ul>`;
+      p.innerHTML = `${close}<h3>${esc(sel.label)}</h3><p class="cap" style="margin:0">${cap}</p><ul class="apps">${apps.map(a => `<li style="--k:${kv(a.fam)}"><div>${esc(a.fam === "unk" ? "Role not named" : a.role)}</div><span class="d">${esc(fmtD(a.date))}</span>${a.iv ? `<span class="t">○ ${esc(ivNote(a))}</span>` : ""}</li>`).join("")}</ul>`;
     }
   } else if (sel && sel.hub) {
     const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
@@ -811,12 +843,10 @@ function renderPanel() {
 }
 
 function renderInterviews() {
-  const q = $("ivp"), iv = intsNow().sort((a,b) => a.date < b.date ? 1 : -1), nr = visNow().length, ni = iv.length;
-  const cap = ni ? `${ni} of ${ni + nr} answered applications turned into a conversation (${(ni / (ni + nr) * 100).toFixed(1)}%). Pending ones stay private until I hear back.` : "None yet in this range.";
-  q.innerHTML = `<h2 id="ih">Made it to interviews</h2><p class="cap" style="margin:0">${cap}</p>${ni ? `<ul class="ivl">${iv.map(a => a.pend
-      ? `<li><div class="pd" style="--k:var(--ink3)"><b>Pending</b><em>${esc(fmtM(a.date.slice(0,7)))} · waiting to hear back</em></div></li>`
-      : `<li><button type="button" style="--k:${kv(a.fam)}" data-ck="${esc(a.ck)}"><b>${esc(a.co)}</b><span>${a.fam === "unk" ? "Role not named" : esc(a.role)}</span><em>${esc(fmtD(a.date))} · no word since</em></button></li>`).join("")}</ul>` : ""}`;
-  q.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", () => { if (pickCo(b.dataset.ck)) stage.scrollIntoView({block: "center", behavior: calm.matches ? "auto" : "smooth"}); }));
+  const iv = intsNow(), nr = visNow().length, ni = iv.length, np = iv.filter(a => a.pend).length;
+  $("ivp").innerHTML = `<h2 id="ih">Made it to interviews</h2>` + (ni
+    ? `<p class="stats ivst"><span><b>${ni}</b> interviews</span> <span><b>${(ni / (ni + nr) * 100).toFixed(1)}%</b> of answered applications</span>${np ? ` <span><b>${np}</b> still waiting to hear back</span>` : ""}</p>`
+    : `<p class="cap" style="margin:0">None yet in this range.</p>`);
 }
 
 // ---------- flow ----------
@@ -851,19 +881,19 @@ function renderFlow() {
   if (focus) for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, .9, 1.3, fc(p.a.fam));
   for (const p of fpts) if (p.a.iv) strand(p, focus && !focus(p) ? .2 : .85, 1.5, colors["--ink"]);
   for (const p of fpts) { const on = !focus || focus(p); c.globalAlpha = on ? 1 : .2; c.fillStyle = fc(p.a.fam); c.beginPath(); c.arc(p.x, p.y, p.a.iv ? 4.5 : 2.4, 0, 7); c.fill();
-    if (p.a.iv) { c.globalAlpha = on ? 1 : .4; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.3; c.setLineDash([2, 2.5]); c.beginPath(); c.arc(p.x, p.y, 7.5, 0, 7); c.stroke(); c.setLineDash([]); } }
+    if (p.a.iv) { c.globalAlpha = on ? 1 : .4; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.2; c.beginPath(); c.arc(p.x, p.y, 7, 0, 7); c.stroke(); } }
   const hl = fhov || (sel && !sel.hub && fpts.filter(focus).length === 1 ? fpts.find(focus) : null);
   if (hl) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.5; c.beginPath(); c.arc(hl.x, hl.y, 6, 0, 7); c.stroke(); }
   c.globalAlpha = 1; c.textAlign = "left";
   const sk = sel?.hub ? sel.fam : null;
   for (const e of fends) { const cc = fc(e.k), n = cnt[e.k] || 0, iv = ivc[e.k] || 0; c.globalAlpha = (sk && sk !== e.k) || !n ? .35 : 1;
-    c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill(); c.strokeStyle = colors["--bg"]; c.lineWidth = 2; c.beginPath(); c.arc(e.x, e.y, Math.max(1, e.r - 3), 0, 7); c.stroke();
+    c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
     const tx = e.x + e.r + (phone ? 7 : 11);
     c.fillStyle = cc; c.font = `${phone ? 700 : 600} ${phone ? 19 : 24}px "Fraunces", Georgia, serif`; c.fillText(n, tx, e.y + (phone ? 2 : 5));
     const nw = c.measureText(String(n)).width + (phone ? 5 : 8);
     c.fillStyle = colors["--ink2"]; c.font = `${phone ? 12 : 13.5}px "Inter", system-ui, sans-serif`;
     c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 1 : 1));
-    if (iv) { c.fillStyle = colors["--ink"]; c.font = `${phone ? 11.5 : 12.5}px "Inter", system-ui, sans-serif`; c.fillText(`◌ ${plural(iv, "interview")}`, phone ? tx : tx + nw, e.y + (phone ? 17 : 16)); }
+    if (iv) { c.fillStyle = colors["--ink"]; c.font = `${phone ? 11.5 : 12.5}px "Inter", system-ui, sans-serif`; c.fillText(plural(iv, "interview"), phone ? tx : tx + nw, e.y + (phone ? 17 : 16)); }
   }
   c.globalAlpha = 1;
 }
@@ -898,7 +928,7 @@ function renderHist() {
   const vals = W2 >= 520 ? pts.map((p, i) => i < cut ? `<text class="v" x="${p[0]}" y="${p[1] - 7}" text-anchor="middle">${cnt[i]}</text>` : "").join("") : "";
   const cx = X(cut), cy = Y(cnt[cut]), lab = part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${fmtM(months[cut])}`;
   const anchor = cx > W2 - 110 ? "end" : cx < HM.l + 70 ? "start" : "middle";
-  const ivm = months.map((m, i) => { const n = INTS.filter(a => a.date.startsWith(m)).length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${Array.from({length:n}, (_, j) => `<circle cx="${X(i) + (j - (n-1)/2) * 9}" cy="${sy}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="2 1.6"/>`).join("")}<title>${plural(n, "interview")} in ${fmtM(m)}</title></g>` : ""; }).join("");
+  const ivm = months.map((m, i) => { const n = INTS.filter(a => a.date.startsWith(m)).length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${Array.from({length:n}, (_, j) => `<circle cx="${X(i) + (j - (n-1)/2) * 9}" cy="${sy}" r="3.2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>`).join("")}<title>${plural(n, "interview")} in ${fmtM(m)}</title></g>` : ""; }).join("");
   svg.innerHTML = `
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top)}" y2="${Y(top)}" stroke="var(--rule2)"/>
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top/2)}" y2="${Y(top/2)}" stroke="var(--rule2)"/>
@@ -991,7 +1021,7 @@ $("pbx").addEventListener("click", () => { stop(); playB.focus({preventScroll: t
     const tot = new Map(); for (const a of [...APPS, ...INTS]) { if (a.pend) continue; const t = tot.get(a.ck) || {ck: a.ck, co: a.co, n: 0, iv: 0}; t.n++; if (a.iv) t.iv++; tot.set(a.ck, t); }
     opts = [...tot.values()].filter(t => t.co.toLowerCase().includes(v)).sort((a, b) => (b.co.toLowerCase().startsWith(v) - a.co.toLowerCase().startsWith(v)) || a.co.localeCompare(b.co)).slice(0, 8);
     ai = opts.length ? 0 : -1;
-    sug.innerHTML = opts.length ? opts.map((t, i) => `<li role="option" id="sug-${i}" data-i="${i}"><span>${esc(t.co)}${t.iv ? ' <i class="ivg">◌</i>' : ""}</span><b>${t.n}</b></li>`).join("") : `<li class="none">No company matches “${esc(q.value.trim())}”. Try fewer letters, or pick a role type below.</li>`;
+    sug.innerHTML = opts.length ? opts.map((t, i) => `<li role="option" id="sug-${i}" data-i="${i}"><span>${esc(t.co)}${t.iv ? ' <i class="ivg">○</i>' : ""}</span><b>${t.n}</b></li>`).join("") : `<li class="none">No company matches “${esc(q.value.trim())}”. Try fewer letters, or click a role in the chart.</li>`;
     sug.hidden = false; q.setAttribute("aria-expanded", "true"); paint();
   };
   q.addEventListener("input", show);
@@ -1035,8 +1065,8 @@ if (PORTFOLIO) { $("portl").href = PORTFOLIO; $("port").hidden = false; }
 
 let rt = null;
 const ro = new ResizeObserver(() => { if (!webOn()) return; readColors(); size(); clearTimeout(rt); rt = setTimeout(fit, 250); }); ro.observe(fig);
-const ro2 = new ResizeObserver(() => { if (!months.length) return; renderHist(); renderFlow(); renderCaption(); });
-for (const id of ["hist", "flw"]) ro2.observe($(id));
+const ro2 = new ResizeObserver(() => { if (!months.length) return; renderHist(); renderFlow(); renderCaption(); renderWeek(visNow()); });
+for (const id of ["hist", "flw", "wk"]) ro2.observe($(id));
 new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (simGo()) sim.restart(); else sim.stop(); }).observe(stage);
 document.fonts?.ready.then(() => { draw(); renderFlow(); });
 readColors(); stage.dataset.view = view; size();
