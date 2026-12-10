@@ -47,7 +47,7 @@
 --dot:8px;
 /* type: one size scale, three text roles (--ink primary, --ink2 secondary, --ink3 muted), weights 400/500/600 */
 --fs-meta:12px;--fs-cap:13px;--fs-ui:14px;--fs-body:15px;--fs-fig-sm:17px;--fs-h3:20px;--fs-h2:26px;--fs-fig:34px;
---btn:light-dark(#DCDFE3,#2C333B);--btn-h:light-dark(#CDD2D8,#38414B);--btn-line:light-dark(rgba(44,51,59,.14),rgba(236,240,245,.08));
+--btn:light-dark(#DCDFE3,#2C333B);--btn-h:light-dark(#CDD2D8,#38414B);--btn-line:light-dark(rgba(44,51,59,.14),rgba(236,240,245,.08));--btn-on:light-dark(#FFFFFF,#4A5461);
 --fs-h1:clamp(38px,4.6vw,60px);--fs-close:clamp(22px,2.4vw,30px);
 --lh-tight:1.1;--lh-snug:1.35;--lh-body:1.55}
 :root[data-mc=light]{color-scheme:light}:root[data-mc=dark]{color-scheme:dark}
@@ -89,11 +89,11 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .ctop .cap,.card .cap,.tl>.cap,.wkb .cap,.ivb .cap{margin:0}
 .card .cap+.cap{margin-top:var(--s-2)}
 .tools{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-3);align-items:center}
-.seg{display:inline-flex;border:1px solid var(--rule);border-radius:var(--r-group);padding:var(--s-h);gap:var(--s-h)}
+.seg{display:inline-flex;border:1px solid var(--btn-line);border-radius:var(--r-group);padding:var(--s-h);gap:var(--s-h);background:var(--btn)}
 .seg button{min-height:var(--h-ctl-sm);min-width:64px;padding:0 var(--s-4);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font:500 var(--fs-ui) var(--txt);cursor:pointer}
 .seg button{transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:hover{color:var(--ink);background:var(--btn-h)}
+.seg button[aria-pressed=true]{background:var(--btn-on);color:var(--ink);box-shadow:0 1px 2px light-dark(rgba(27,24,20,.12),rgba(0,0,0,.3))}
 .stage{position:relative}
 .view{position:relative;height:min(76vh,740px);min-height:440px;background:color-mix(in srgb,var(--ink) 2.5%,transparent);border-radius:var(--r-stage)}
 .view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -110,7 +110,9 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .zb .btn{min-width:var(--h-tap);min-height:var(--h-tap);padding:0}
 #zin,#zout{display:grid;place-items:center}
 #zin svg,#zout svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
-.pb{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-h) var(--s-h) var(--s-h) var(--s-4);border:1px solid var(--rule);border-radius:var(--r-group)}
+.pb{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-h) var(--s-h) var(--s-h) var(--s-4);border:1px solid var(--btn-line);border-radius:var(--r-group);background:var(--btn)}
+.pb .btn{border-color:transparent;background:var(--btn-on);box-shadow:0 1px 2px light-dark(rgba(27,24,20,.12),rgba(0,0,0,.3))}
+.pb .btn:hover{background:var(--btn-h)}
 .pb[hidden]{display:none}
 @media(max-width:760px){.tools.playing .seg{display:none}}
 .pb span{font:600 var(--fs-fig-sm) var(--disp);white-space:nowrap}
@@ -176,6 +178,8 @@ svg text{font-family:var(--txt)}
   @keyframes ptpop{from{opacity:0;transform:scale(.4)}}
   .view{animation:fadein var(--d-base) var(--ease)}
   .card,.pb{animation:pop var(--d-base) var(--ease)}
+@keyframes swapin{from{opacity:0;transform:translateY(var(--s-1))}}
+.card.swap>*{animation:swapin var(--d-base) var(--ease) both}
   .ftip{animation:fadein var(--d-fast) var(--ease)}
   .hist .dr{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 900ms var(--ease) both}
   .hist .fd{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i,0) * 30ms + 500ms)}
@@ -850,16 +854,27 @@ function renderIntro() {
   const last = cut === months.length - 1;
   $("intro").textContent = months.length ? `Every application that got an answer ${last ? "since " + fmtM(months[0]) : "from " + fmtM(months[0]) + " through " + fmtM(months[cut])}. Silence counts as a no.` : "";
 }
+let wkPrev = null; // last bar tops, so a scrub eases bars to their new height
 function renderWeek(vis) {
   const D = ["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"], cnt = [0,0,0,0,0,0,0];
   for (const a of vis) { const [y,m,dd] = a.date.split("-").map(Number); cnt[new Date(Date.UTC(y, m-1, dd)).getUTCDay()]++; }
   const hi = cnt.indexOf(Math.max(...cnt)), lo = cnt.indexOf(Math.min(...cnt));
   const svg = $("wksvg"), W2 = svg.clientWidth, H2 = svg.clientHeight; if (!W2) return;
   const order = [1,2,3,4,5,6,0], mx = Math.max(1, ...cnt), t = S[6], b = S[6], slot = W2 / 7, bw = Math.min(44, slot * .56);
+  const tops = order.map(d => H2 - b - cnt[d] / mx * (H2 - t - b));
+  // nothing changed (a repeat render in the same frame): keep the bars, and any easing already under way
+  if (wkPrev && !ENTER.wk && wkPrev.H2 === H2 && wkPrev.W2 === W2 && wkPrev.cnt === cnt.join() && svg.childElementCount) return;
   svg.innerHTML = `<line x1="0" x2="${W2}" y1="${H2 - b}" y2="${H2 - b}" stroke="var(--rule)"/>` + order.map((d, i) => {
     const h = cnt[d] / mx * (H2 - t - b), x = slot * (i + .5), top = H2 - b - h, on = d === hi;
     return `<rect${ENTER.wk ? ` class="gr" style="--i:${i}"` : ""} x="${x - bw/2}" y="${top}" width="${bw}" height="${h}" rx="${R_BAR}" fill="${on ? "var(--gold)" : "var(--ink3)"}" opacity="${on ? 1 : .55}"/><text class="n${on ? " hi" : ""}${ENTER.wk ? " gn" : ""}"${ENTER.wk ? ` style="--i:${i}"` : ""} x="${x}" y="${top - S[2]}" text-anchor="middle">${cnt[d]}</text><text x="${x}" y="${H2 - S[1]}" text-anchor="middle">${slot < 36 ? D[d][0] : D[d].slice(0,3)}</text>`;
   }).join("");
+  if (wkPrev && wkPrev.H2 === H2 && wkPrev.W2 === W2 && !ENTER.wk && !calm.matches) {
+    const rs = svg.querySelectorAll("rect"), ns = svg.querySelectorAll("text.n"), base = H2 - b, o = {duration: 260, easing: "cubic-bezier(.2,.7,.2,1)"};
+    tops.forEach((y, i) => { const h0 = base - wkPrev.tops[i], h1 = base - y; if (Math.abs(h0 - h1) < .5) return;
+      if (h1 > .5) rs[i].animate([{transform: `scaleY(${h0 / h1})`}, {transform: "none"}], o);
+      ns[i].animate([{transform: `translateY(${wkPrev.tops[i] - y}px)`}, {transform: "none"}], o); });
+  }
+  wkPrev = {H2, W2, tops, cnt: cnt.join()};
   svg.setAttribute("aria-label", "Rejections by weekday: " + order.map(d => `${D[d].slice(0, -1)} ${cnt[d]}`).join(", "));
 }
 function renderCaption() {
@@ -895,8 +910,9 @@ function renderSR() {
   $("fcv").setAttribute("aria-label", `Flow chart: ${visNow().length + intsNow().length} applications from ${fmtM(months[0])} to ${fmtM(months[cut])}, each flowing to its role type.${tail}`);
 }
 
+let panelFor = null; // which selection the open panel shows, so switching between dots crossfades its content
 function renderPanel() {
-  const p = $("panel"), close = `<button class="x" type="button" id="bk" aria-label="Close details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`, eyb = t => `<p class="eyb">${esc(t)}</p>`;
+  const p = $("panel"), wasOpen = !p.hidden, close = `<button class="x" type="button" id="bk" aria-label="Close details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`, eyb = t => `<p class="eyb">${esc(t)}</p>`;
   const inCut = a => a.date.slice(0,7) <= months[cut];
   if (sel && !sel.hub) {
     const apps = [...APPS, ...INTS].filter(a => a.ck === sel.ck && inCut(a)).sort((a,b) => a.date < b.date ? 1 : -1);
@@ -914,6 +930,8 @@ function renderPanel() {
     p.innerHTML = `${close}${eyb("Role type", kv(sel.fam))}<h3 style="color:${kv(sel.fam)}">${esc(sel.label)}</h3><p class="cap">${plural(apps.length, "application")} · ${plural(cos.size, "company").replace("companys", "companies")}${ni ? " · " + plural(ni, "interview") : ""}</p><ul class="rlist">${[...cos].sort((a,b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)).map(([ck, c]) => `<li><button class="rk" type="button" data-ck="${esc(ck)}"><span>${esc(c.label)}</span><b>${c.n}</b></button></li>`).join("")}</ul>`;
   }
   p.hidden = !sel; if (!sel) p.innerHTML = "";
+  if (sel && wasOpen && panelFor !== sel.id) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
+  panelFor = sel ? sel.id : null;
   p.querySelector("#bk")?.addEventListener("click", () => select(null));
   p.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); pickCo(b.dataset.ck); }));
 }
@@ -946,6 +964,9 @@ function renderInterviews() {
 const hsh = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return ((x >>> 0) % 10000) / 10000; };
 const fcv = $("fcv"), fctx = fcv.getContext("2d"), ftip = $("ftip");
 let fpts = [], fhov = null, fends = [];
+// flow motion: new dots grow in, hub counts roll, and focus dims ease in and out
+const fBorn = new Map(), fShow = {}; let fInit = false, fRaf = 0, ffk = 0, fLast = null, fLastSk = null;
+const lerp = (a, b, t) => a + (b - a) * t, easeOut = t => 1 - Math.pow(1 - t, 3);
 function renderFlow() {
   const W2 = fcv.clientWidth, H2 = fcv.clientHeight; if (!W2 || !months.length) return;
   const d = window.devicePixelRatio || 1; if (fcv.width !== Math.round(W2 * d) || fcv.height !== Math.round(H2 * d)) { fcv.width = Math.round(W2 * d); fcv.height = Math.round(H2 * d); }
@@ -961,7 +982,20 @@ function renderFlow() {
   const mx = Math.max(1, ...fams.map(k => FINAL[k])), nr = k => 3 + Math.sqrt((cnt[k]||0) / mx) * (phone ? 9 : 13);
   fends = fams.map((k, i) => ({k, x: NX, y: T + gap * (i + .5), r: nr(k)})); const ey = new Map(fends.map(e => [e.k, e]));
   fpts = data.map(a => ({a, x: X(a), y: T + 4 + ((fi.get(a.fam) + .5) / nf * .55 + hsh(a.ck + "|" + a.role + "|" + a.date) * .45) * (ih - 8)}));
-  const focus = fhov ? (p => p === fhov) : sel ? (sel.hub ? (p => p.a.fam === sel.fam) : (p => p.a.ck === sel.ck)) : null;
+  const now = performance.now(), still = calm.matches; let busy = false; const seen = new Set();
+  for (const p of fpts) { const k = p.a.ck + "|" + p.a.role + "|" + p.a.date + "|" + p.a.iv; seen.add(k);
+    if (!fBorn.has(k)) fBorn.set(k, fInit && !still ? now : -1e9);
+    const t = Math.min(1, (now - fBorn.get(k)) / 400); p.g = easeOut(t); if (t < 1) busy = true; }
+  for (const k of fBorn.keys()) if (!seen.has(k)) fBorn.delete(k);
+  for (const k of fams) { const tg = cnt[k] || 0; if (fShow[k] == null || still || !fInit) fShow[k] = tg; else { fShow[k] += (tg - fShow[k]) * .22; if (Math.abs(tg - fShow[k]) < .4) fShow[k] = tg; } if (fShow[k] !== tg) busy = true; }
+  fInit = true;
+  for (const e of fends) e.r = 3 + Math.sqrt(fShow[e.k] / mx) * (phone ? 9 : 13);
+  // each focus test captures its own values, so it still works while fading out after the selection clears
+  const fNow = fhov ? (ha => p => p.a === ha)(fhov.a) : sel ? (sel.hub ? (fm => p => p.a.fam === fm)(sel.fam) : (ck => p => p.a.ck === ck)(sel.ck)) : null;
+  const skNow = sel?.hub ? sel.fam : null, ftg = fNow ? 1 : 0;
+  if (fNow) { fLast = fNow; fLastSk = skNow; }
+  ffk = still ? ftg : ffk + (ftg - ffk) * .3; if (Math.abs(ftg - ffk) < .02) ffk = ftg; if (ffk !== ftg) busy = true;
+  const focus = fNow || (ffk > 0 ? fLast : null), f = ffk;
   const dark = isDark(); c.lineCap = "round";
   c.strokeStyle = colors["--rule"]; c.lineWidth = 1; c.beginPath(); c.moveTo(L0, H2 - Bm + 4); c.lineTo(L1, H2 - Bm + 4); c.stroke();
   c.font = `12px "Inter", system-ui, sans-serif`; c.fillStyle = colors["--ink3"]; c.textAlign = "center";
@@ -969,17 +1003,18 @@ function renderFlow() {
   months.forEach((m, i) => { if (i % step) return; const x = L0 + (i + .5) / span * (L1 - L0); const t = MON[+m.slice(5)-1] + (i === 0 || m.endsWith("-01") ? " '" + m.slice(2,4) : ""); c.fillText(t, Math.max(c.measureText(t).width / 2 + 1, x), H2 - 8); c.fillRect(x - .5, H2 - Bm + 4, 1, 4); });
   const strand = (p, al, lw, col) => { const e = ey.get(p.a.fam); if (!e) return; const tx = e.x - e.r, ty = e.y, mxp = p.x + (tx - p.x) * .55; c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(p.x, p.y); c.bezierCurveTo(mxp, p.y, mxp, ty, tx, ty); c.stroke(); };
   c.globalCompositeOperation = dark ? "lighter" : "source-over";
-  for (const p of fpts) if (!p.a.iv && !(focus && focus(p))) strand(p, focus ? .03 : (dark ? .17 : .2), .8, fc(p.a.fam));
+  const base = dark ? .17 : .2;
+  for (const p of fpts) if (!p.a.iv && !(focus && focus(p))) strand(p, (focus ? lerp(base, .03, f) : base) * p.g, .8, fc(p.a.fam));
   c.globalCompositeOperation = "source-over";
-  if (focus) for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, .9, 1.3, fc(p.a.fam));
-  for (const p of fpts) if (p.a.iv) strand(p, focus && !focus(p) ? .2 : .85, 1.5, colors["--ink"]);
-  for (const p of fpts) { const on = !focus || focus(p); c.globalAlpha = on ? 1 : .2; c.fillStyle = fc(p.a.fam); c.beginPath(); c.arc(p.x, p.y, p.a.iv ? 4.5 : 2.4, 0, 7); c.fill();
-    if (p.a.iv) { c.globalAlpha = on ? 1 : .4; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.2; c.beginPath(); c.arc(p.x, p.y, 7, 0, 7); c.stroke(); } }
-  const hl = fhov || (sel && !sel.hub && fpts.filter(focus).length === 1 ? fpts.find(focus) : null);
+  if (focus) for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, lerp(base, .9, f) * p.g, lerp(.8, 1.3, f), fc(p.a.fam));
+  for (const p of fpts) if (p.a.iv) strand(p, (focus && !focus(p) ? lerp(.85, .2, f) : .85) * p.g, 1.5, colors["--ink"]);
+  for (const p of fpts) { const on = !focus || focus(p); c.globalAlpha = (on ? 1 : lerp(1, .2, f)) * p.g; c.fillStyle = fc(p.a.fam); c.beginPath(); c.arc(p.x, p.y, (p.a.iv ? 4.5 : 2.4) * (.3 + .7 * p.g), 0, 7); c.fill();
+    if (p.a.iv) { c.globalAlpha = (on ? 1 : lerp(1, .4, f)) * p.g; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.2; c.beginPath(); c.arc(p.x, p.y, 7 * (.5 + .5 * p.g), 0, 7); c.stroke(); } }
+  const hl = fhov || (sel && !sel.hub && fNow && fpts.filter(fNow).length === 1 ? fpts.find(fNow) : null);
   if (hl) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.5; c.beginPath(); c.arc(hl.x, hl.y, 6, 0, 7); c.stroke(); }
   c.globalAlpha = 1; c.textAlign = "left";
-  const sk = sel?.hub ? sel.fam : null;
-  for (const e of fends) { const cc = fc(e.k), n = cnt[e.k] || 0; c.globalAlpha = (sk && sk !== e.k) || !n ? .35 : 1;
+  const sk = skNow || (ffk > 0 && !fNow ? fLastSk : null);
+  for (const e of fends) { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
     c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
     const tx = e.x + e.r + (phone ? S[2] : S[3]);
     c.fillStyle = cc; c.font = `600 ${phone ? 19 : 24}px "Fraunces", Georgia, serif`; c.fillText(n, tx, e.y + (phone ? 2 : 5));
@@ -988,12 +1023,13 @@ function renderFlow() {
     c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 1 : 1));
   }
   c.globalAlpha = 1;
+  if (busy && !fRaf) fRaf = requestAnimationFrame(() => { fRaf = 0; renderFlow(); });
 }
 const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + 8 || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y) < 16));
 const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = e.pointerType === "touch" ? 18 : 9; for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = p; } } return [best, x, y]; };
 const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not named" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
 const tipHTML = a => a.pend ? `<b>${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not named" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
-fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p === fhov) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
+fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
 fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top); if (en) return pickHub(en.k); const p = fhov && e.pointerType !== "touch" ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
