@@ -108,16 +108,13 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .pb span{font:600 var(--fs-fig-sm) var(--disp);white-space:nowrap}
 .card{position:absolute;top:var(--inset);left:var(--inset);z-index:5;width:min(320px,calc(100% - 2 * var(--inset)));max-height:calc(100% - 2 * var(--inset) - var(--s-9));overflow:auto;background:var(--bg);border:1px solid var(--rule);border-radius:var(--r-float);padding:var(--s-4) var(--s-5) var(--s-5);box-shadow:0 var(--s-1) var(--s-4) light-dark(rgba(27,24,20,.10),transparent)}
 .card .eyb{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-1);padding-right:var(--s-8);font-size:var(--fs-meta);color:var(--ink3)}
-.card .eyb i{width:var(--dot);height:var(--dot);border-radius:var(--r-dot);background:var(--k);flex:none}
 .card h3{font-size:var(--fs-h2);line-height:var(--lh-tight);margin:0 0 var(--s-1);padding-right:var(--s-7)}
 .card>.cap{font-size:var(--fs-cap);font-variant-numeric:tabular-nums}
 .card .x{position:absolute;top:var(--s-2);right:var(--s-2);display:grid;place-items:center;width:var(--h-row);height:var(--h-row);padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--ink3);cursor:pointer;transition:color .15s ease,background-color .15s ease}
 .card .x:hover{color:var(--ink);background:var(--fill)}
 .card .x svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
 .apps{list-style:none;margin:var(--s-4) 0 0;padding:var(--s-4) 0 0;border-top:1px solid var(--rule2);display:grid;gap:var(--s-3)}
-.apps li{font-size:var(--fs-ui);font-weight:500;color:var(--ink);display:grid;grid-template-columns:var(--dot) minmax(0,1fr);gap:0 var(--s-3);align-items:baseline}
-.apps li::before{content:"";width:var(--dot);height:var(--dot);border-radius:var(--r-dot);background:var(--k);grid-row:1}
-.apps li>*{grid-column:2}
+.apps li{font-size:var(--fs-ui);font-weight:500;color:var(--ink);display:grid;gap:var(--s-h)}
 .apps .d{color:var(--ink3);font-size:var(--fs-meta);font-weight:400;font-variant-numeric:tabular-nums}
 .apps .t{font-size:var(--fs-meta);font-weight:400;color:var(--ink2)}
 .rlist{list-style:none;margin:var(--s-4) 0 0;padding:var(--s-3) 0 0;border-top:1px solid var(--rule2);display:grid;gap:0}
@@ -167,8 +164,8 @@ svg text{font-family:var(--txt)}
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}.tlh span{display:none}
   .stats b,.ivr .fig b{font-size:28px}.stats span{margin-right:var(--s-3)}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
-  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.topbar{justify-content:flex-start}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
-  #rng{flex:1 1 100%;order:3}#when{text-align:left;min-width:0}
+  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.duo h3{font-size:var(--fs-body)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
+  #rng{flex:1 1 100%;order:-1}#when{text-align:left;min-width:0}
 }
 </style>
 </head>
@@ -850,7 +847,7 @@ function renderSR() {
 }
 
 function renderPanel() {
-  const p = $("panel"), close = `<button class="x" type="button" id="bk" aria-label="Close details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`, eyb = (t, k) => `<p class="eyb">${k ? `<i style="--k:${k}"></i>` : ""}${esc(t)}</p>`;
+  const p = $("panel"), close = `<button class="x" type="button" id="bk" aria-label="Close details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`, eyb = t => `<p class="eyb">${esc(t)}</p>`;
   const inCut = a => a.date.slice(0,7) <= months[cut];
   if (sel && !sel.hub) {
     const apps = [...APPS, ...INTS].filter(a => a.ck === sel.ck && inCut(a)).sort((a,b) => a.date < b.date ? 1 : -1);
@@ -979,7 +976,7 @@ function renderHist() {
   const cx = X(cut), cy = Y(cnt[cut]), lab = part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${fmtM(months[cut])}`;
   const anchor = cx > W2 - 110 ? "end" : cx < HM.l + 70 ? "start" : "middle";
   histGeo.rings = [];
-  const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i) + (j - (n-1)/2) * S[3], on = hring === a; histGeo.rings.push({x, y: sy, a}); return `<circle cx="${x}" cy="${sy}" r="${on ? 4.5 : 3.2}" fill="${on ? "var(--ink)" : "var(--bg)"}" stroke="var(--ink)" stroke-width="1.2"/>`; }).join("")}</g>` : ""; }).join("");
+  const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i), y = sy + j * (S[2] + 1), on = hring === a; histGeo.rings.push({x, y, a}); return `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="${on ? "var(--ink)" : "var(--bg)"}" stroke="var(--ink)" stroke-width="1.2"/>`; }).join("")}</g>` : ""; }).join("");
   svg.innerHTML = `
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top)}" y2="${Y(top)}" stroke="var(--rule2)"/>
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top/2)}" y2="${Y(top/2)}" stroke="var(--rule2)"/>
