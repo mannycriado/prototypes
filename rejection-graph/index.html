@@ -110,7 +110,9 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .zb .btn{min-width:var(--h-tap);min-height:var(--h-tap);padding:0}
 #zin,#zout{display:grid;place-items:center}
 #zin svg,#zout svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
-.pb{position:absolute;top:var(--inset);right:var(--inset);z-index:6;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-4);background:var(--bg);border:1px solid var(--rule);border-radius:calc(var(--r-ctl) + var(--s-1))}
+.pb{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-h) var(--s-h) var(--s-h) var(--s-4);border:1px solid var(--rule);border-radius:var(--r-group)}
+.pb[hidden]{display:none}
+@media(max-width:760px){.tools.playing .seg{display:none}}
 .pb span{font:600 var(--fs-fig-sm) var(--disp);white-space:nowrap}
 .card{position:absolute;top:var(--inset);left:var(--inset);z-index:5;width:min(320px,calc(100% - 2 * var(--inset)));max-height:calc(100% - 2 * var(--inset) - var(--s-9));overflow:auto;background:var(--bg);border:1px solid var(--rule);border-radius:var(--r-float);padding:var(--s-4) var(--s-5) var(--s-5);box-shadow:0 var(--s-1) var(--s-4) light-dark(rgba(27,24,20,.10),transparent)}
 .card .eyb{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-1);padding-right:var(--s-8);font-size:var(--fs-meta);color:var(--ink3)}
@@ -187,7 +189,7 @@ svg text{font-family:var(--txt)}
 @media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
-  .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}.tlh span{display:none}
+  .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}
   .stats b,.ivr .fig b{font-size:28px}.stats span{margin-right:var(--s-3)}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
   .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.duo{grid-template-columns:minmax(0,1fr)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
@@ -208,7 +210,7 @@ svg text{font-family:var(--txt)}
 <section class="band viz" aria-labelledby="vh">
   <div class="ctop">
     <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
-    <div class="tools">
+    <div class="tools"><div class="pb" id="pb" hidden><span id="pbm"></span><button class="btn" id="pbx" type="button">Pause</button></div>
       <div class="seg" role="group" aria-label="Chart layout"><button type="button" data-v="flow" aria-pressed="true">Flow</button><button type="button" data-v="web" aria-pressed="false">Web</button></div>
     </div>
   </div>
@@ -216,14 +218,13 @@ svg text{font-family:var(--txt)}
     <div class="view flw" id="flw"><canvas id="fcv" role="img" aria-label="Flow chart of applications by date to role type"></canvas><div class="ftip" id="ftip" hidden></div><span class="key" id="fkey"></span></div>
     <div class="view graph" id="fig"><canvas id="cv" role="img" aria-label="Network of companies tied to role types"></canvas><span class="key" id="wkey"></span>
       <div class="zb" role="group" aria-label="Zoom"><button class="btn" id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button class="btn" id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button><button class="btn" id="fitb" type="button" aria-label="Fit everything in view">Fit</button></div></div>
-    <div class="pb" id="pb" hidden><span id="pbm"></span><button class="btn" id="pbx" type="button">Pause</button></div>
+    
     <aside class="card" id="panel" hidden aria-live="polite"></aside>
   </div>
   <table class="sr-only" id="srt"></table>
 </section>
 <section class="band tl" aria-labelledby="th">
-  <div class="tlh"><h2 id="th">Month by month</h2><span>Press Play to watch the search build up</span></div>
-  <p class="cap">The line counts no's per month. A thin ring <svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg> marks an interview.</p>
+  <div class="tlh"><h2 id="th">No's by month</h2><span class="ikey"><svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg> = interview</span></div>
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg><div class="ftip" id="htip" hidden></div></div>
   <div class="tlrow">
     <button class="btn" id="play" type="button" aria-label="Play the timeline" aria-pressed="false">Play</button>
@@ -682,12 +683,30 @@ const zoom = d3.zoom().scaleExtent([1, 6]).translateExtent([[0,0],[1,1]]).filter
   if (e.type === "touchstart") return e.touches.length >= 2;
   if (e.type === "mousedown") { const p = d3.pointer(e, cv); return !e.button && !findAt(p[0], p[1]); }
   return !e.button; }).on("zoom", e => { if (e.sourceEvent?.type === "mousemove") { dragging = true; hover = null; } tr = e.transform; draw(); }).on("end", () => { dragging = false; });
+// room the open panel takes on the left of the web, so the graph can slide out from under it
+const panelRes = () => phoneW() ? 0 : Math.min(320, W - 2 * S[3]) + S[3] + S[4];
+const freeX = () => { const p = $("panel"); if (!p || p.hidden || getComputedStyle(p).position !== "absolute") return 0; return Math.max(0, p.getBoundingClientRect().right - cv.getBoundingClientRect().left + S[4]); };
+const grpBox = n => { const grp = [n, ...nodes.filter(m => adj.get(n.id)?.has(m.id))]; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const m of grp) { x0=Math.min(x0,m.x-m.r); y0=Math.min(y0,m.y-m.r); x1=Math.max(x1,m.x+m.r); y1=Math.max(y1,m.y+m.r+18); } return {x0,y0,x1,y1}; };
+// slide the selection right just enough to clear the panel (or center it in the free space when it's wider)
+function reveal(n) {
+  if (!webOn() || !W) return; const fx = freeX(); if (!fx) return;
+  // screen extent of the group, labels included (labels draw at a fixed screen size)
+  let sx0 = 1e9, sx1 = -1e9;
+  for (const m of [n, ...nodes.filter(m => adj.get(n.id)?.has(m.id))]) {
+    ctx.font = `600 ${m.hub ? 16 : 14.5}px "Fraunces", Georgia, serif`;
+    const half = Math.max(m.r * tr.k, ctx.measureText(m.label).width / 2 + 2), x = tr.applyX(m.x);
+    sx0 = Math.min(sx0, x - half); sx1 = Math.max(sx1, x + half);
+  }
+  if (sx0 >= fx) return;
+  const shift = sx1 - sx0 <= W - fx - S[4] ? fx - sx0 : fx + (W - fx) / 2 - (sx0 + sx1) / 2;
+  d3.select(cv).transition().duration(dur(500)).call(zoom.transform, tr.translate(shift / tr.k, 0));
+}
 function size() {
   const r = fig.getBoundingClientRect(); W = r.width; H = r.height; dpr = window.devicePixelRatio || 1;
   if (!W || !H) return;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   setAnchors();
-  zoom.translateExtent([[0,0],[W,H]]); applyForces();
+  zoom.translateExtent([[-panelRes(), 0], [W, H]]); applyForces();
   if (nodes.length && simGo()) sim.alpha(Math.max(sim.alpha(), .3)).restart();
   draw();
 }
@@ -807,16 +826,15 @@ cv.addEventListener("pointermove", e => { if (e.pointerType === "touch" || dragg
 cv.addEventListener("pointerleave", () => { if (dragging) return; hover = null; draw(); });
 function zoomTo(n) {
   if (!webOn() || !W) return;
-  const grp = [n, ...nodes.filter(m => adj.get(n.id)?.has(m.id))];
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const m of grp) { x0=Math.min(x0,m.x-m.r); y0=Math.min(y0,m.y-m.r); x1=Math.max(x1,m.x+m.r); y1=Math.max(y1,m.y+m.r+18); }
-  const k = Math.max(1, Math.min(4, (W-96)/(x1-x0), (H-96)/(y1-y0)));
-  d3.select(cv).transition().duration(dur(650)).call(zoom.transform, d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
+  const {x0, y0, x1, y1} = grpBox(n), fx = freeX(), fw = W - fx;
+  const k = Math.max(1, Math.min(4, (fw-96)/(x1-x0), (H-96)/(y1-y0)));
+  d3.select(cv).transition().duration(dur(650)).call(zoom.transform, d3.zoomIdentity.translate(fx + fw/2, H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
 }
 cv.addEventListener("dblclick", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n) { if (sel !== n) select(n); zoomTo(n); } else fit(); });
 cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); select(findAt(e.clientX - r.left, e.clientY - r.top)); });
 function select(n, center) {
   sel = n || null; hover = null; draw(); renderPanel(); renderLegend(); renderFlow();
-  if (n && center) zoomTo(n);
+  if (n && center) zoomTo(n); else if (n) reveal(n);
   if (n && phoneW()) $("panel").scrollIntoView({block: "nearest", behavior: calm.matches ? "auto" : "smooth"});
 }
 const pickHub = k => { const n = nodes.find(n => n.id === "f:" + k); if (n) select(sel === n ? null : n, sel !== n); };
@@ -1090,14 +1108,16 @@ new MutationObserver(restyle).observe(root, {attributes:true, attributeFilter:["
 const rng = $("rng"), playB = $("play"), pb = $("pb");
 rng.addEventListener("input", () => { cut = +rng.value; build(); });
 let timer = null;
-const setPlay = on => { playB.textContent = on ? "Pause" : "Play"; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); pb.hidden = !on; };
+const setPlay = on => { playB.textContent = on ? "Pause" : "Play"; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); pb.hidden = !on; pb.parentElement.classList.toggle("playing", on); };
 const stop = () => { clearInterval(timer); timer = null; setPlay(false); };
 const play = () => {
   if (timer) return stop();
   sel = null; hover = null;
   if (cut >= months.length - 1) { cut = 0; rng.value = 0; }
   build(); setPlay(true);
-  stage.scrollIntoView({block: "center", behavior: calm.matches ? "auto" : "smooth"});
+  // bring the heading row (where the Pause pill lives) and the chart into view together
+  { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
+    window.scrollTo({top: scrollY + top - Math.max(S[4], (innerHeight - h) / 2), behavior: calm.matches ? "auto" : "smooth"}); }
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
 };
 playB.addEventListener("click", play);
