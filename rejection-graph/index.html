@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mc="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -27,7 +27,7 @@
    LAYOUT masthead with headline numbers; flow/web stage; month-by-month line with Play; interviews; closing note; about the data
    TOKENS every margin, padding, gap, inset, control size and radius below comes from the scale in :root (4px grid).
    The canvas and SVG charts read the same --s-* values at load, so chart gutters follow the scale too. */
-:root{color-scheme:light dark;font-synthesis:none;
+:root{color-scheme:dark;font-synthesis:none;
 --bg:light-dark(#F2EEE5,#0B0B0A);--ink:light-dark(#1B1814,#ECE6DA);--ink2:light-dark(#4F4940,#B9B2A5);--ink3:light-dark(#6C655B,#8C8579);
 --rule:light-dark(rgba(27,24,20,.32),rgba(236,230,218,.34));--rule2:light-dark(rgba(27,24,20,.12),rgba(236,230,218,.12));--fill:light-dark(rgba(27,24,20,.05),rgba(236,230,218,.05));
 --c-brand:light-dark(#A34D12,#E0823A);--c-gfx:light-dark(#7A5D08,#C9A33C);--c-vis:light-dark(#1F6460,#56A7A4);--c-lead:light-dark(#8A3F73,#C67FB0);
@@ -50,8 +50,7 @@
 --btn:light-dark(#DCDFE3,#2C333B);--btn-h:light-dark(#CDD2D8,#38414B);--btn-line:light-dark(rgba(44,51,59,.14),rgba(236,240,245,.08));--btn-on:light-dark(#FFFFFF,#4A5461);--sh1:light-dark(#C23A8F,#FF9BD5);--sh2:light-dark(#6B4BD8,#B9A0FF);--sh3:light-dark(#0E857A,#7BE7D9);--sh4:light-dark(#A97200,#FFD88A);--chip-sh:0 1px 2px light-dark(rgba(27,24,20,.12),rgba(0,0,0,.3));--card-sh:0 var(--s-1) var(--s-4) light-dark(rgba(27,24,20,.10),transparent);
 --fs-h1:clamp(38px,4.6vw,60px);--fs-end:clamp(30px,3.6vw,46px);--fs-close:clamp(22px,2.4vw,30px);
 --lh-tight:1.1;--lh-snug:1.35;--lh-body:1.55}
-/* the theme button sets data-mc; spelling out both palettes keeps it working even where a host page forces color-scheme */
-:root[data-mc=light]{color-scheme:light;--sh1:#C23A8F;--sh2:#6B4BD8;--sh3:#0E857A;--sh4:#A97200;--bg:#F2EEE5;--ink:#1B1814;--ink2:#4F4940;--ink3:#6C655B;--rule:rgba(27,24,20,.32);--rule2:rgba(27,24,20,.12);--fill:rgba(27,24,20,.05);--c-brand:#A34D12;--c-gfx:#7A5D08;--c-vis:#1F6460;--c-lead:#8A3F73;--c-gen:#56611C;--c-other:#6B5233;--c-unk:#696660;--errc:#9A2A1A;--btn:#DCDFE3;--btn-h:#CDD2D8;--btn-line:rgba(44,51,59,.14);--btn-on:#FFFFFF;--chip-sh:0 1px 2px rgba(27,24,20,.12);--card-sh:0 var(--s-1) var(--s-4) rgba(27,24,20,.10)}
+/* locked to dark: the explicit palette wins even where a host page forces color-scheme */
 :root[data-mc=dark]{color-scheme:dark;--sh1:#FF9BD5;--sh2:#B9A0FF;--sh3:#7BE7D9;--sh4:#FFD88A;--bg:#0B0B0A;--ink:#ECE6DA;--ink2:#B9B2A5;--ink3:#8C8579;--rule:rgba(236,230,218,.34);--rule2:rgba(236,230,218,.12);--fill:rgba(236,230,218,.05);--c-brand:#E0823A;--c-gfx:#C9A33C;--c-vis:#56A7A4;--c-lead:#C67FB0;--c-gen:#9DAA55;--c-other:#D6C7AA;--c-unk:#8E8A83;--errc:#E07A62;--btn:#2C333B;--btn-h:#38414B;--btn-line:rgba(236,240,245,.08);--btn-on:#4A5461;--chip-sh:0 1px 2px rgba(0,0,0,.3);--card-sh:0 var(--s-1) var(--s-4) transparent}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -248,7 +247,7 @@ svg text{font-family:var(--txt)}
 <body>
 <svg class="shimdefs" id="shimdefs" aria-hidden="true" focusable="false"><defs><linearGradient id="shim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sh1)"/><stop offset=".33" style="stop-color:var(--sh2)"/><stop offset=".66" style="stop-color:var(--sh3)"/><stop offset="1" style="stop-color:var(--sh4)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient></defs></svg>
 <main class="sheet">
-<div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button><button class="btn ic" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
+<div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></div>
 <header class="mast">
   <h1 id="ttl">307 No's,<br><span class="shim">7 Yeses-ish</span></h1>
   <div class="intro">
@@ -717,6 +716,10 @@ const fc = k => colors["--c-" + k];
 let SH = [];
 const pal = u => { if (!SH.length) return colors["--ink"]; u = ((u % 1) + 1) % 1 * SH.length; const i = Math.floor(u), f = u - i, a = SH[i], z = SH[(i + 1) % SH.length]; return `rgb(${a.map((v, k) => Math.round(v + (z[k] - v) * f)).join(",")})`; };
 const shimT = () => calm.matches ? 0 : performance.now() / 4000;
+// interview pulse: w breathes 0..1 (~4s), q is a ripple that grows out and fades (~2.6s); both still under reduced motion
+const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / 650 + ph), ripple = ph => calm.matches ? 1 : ((performance.now() / 2600 + ph / 6.283) % 1);
+// a sheen across a circle: the palette laid along a diameter that turns with u
+const sheen = (c, x, y, r, u) => { const a = u * 6.283, g = c.createLinearGradient(x + Math.cos(a) * r, y + Math.sin(a) * r, x - Math.cos(a) * r, y - Math.sin(a) * r); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); return g; };
 
 // ---------- web (force graph) ----------
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -851,8 +854,10 @@ function draw() {
   for (const n of nodes) {
     ctx.globalAlpha = lit(n.id);
     if (n.hub) { globe(n, ctx.globalAlpha); if (n === cur) { ctx.globalAlpha = 1; ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 1/tr.k, 0, 7); ctx.stroke(); } continue; } // selected hub: outline sits flush on the globe, no gap
-    ctx.fillStyle = fc(n.fam);
-    ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fill();
+    const nr = n.iv ? n.r * (1 + .12 * breathe(n.ph || 0)) : n.r;
+    if (n.iv && n !== cur) { const q = ripple(n.ph || 0), ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - q) * .55; ctx.strokeStyle = sheen(ctx, n.x, n.y, n.r + 16/tr.k, shimT() + .25 + (n.ph || 0) / 6.283); ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (4 + 12 * q)/tr.k, 0, 7); ctx.stroke(); ctx.globalAlpha = ga; }
+    ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fc(n.fam); // interviewed companies wear the sheen and breathe
+    ctx.beginPath(); ctx.arc(n.x, n.y, nr, 0, 7); ctx.fill();
     // one mark only: a thin ink ring means an interview; size alone shows repeat no's
     if (n.iv && n !== cur) { const rr = n.r + 3/tr.k, u = shimT() + (n.ph || 0) / 6.283, a = u * 6.283, g = ctx.createLinearGradient(n.x + Math.cos(a) * rr, n.y + Math.sin(a) * rr, n.x - Math.cos(a) * rr, n.y - Math.sin(a) * rr); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); ctx.strokeStyle = g; ctx.lineWidth = 1.6/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.stroke(); }
     if (n === cur) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
@@ -1102,10 +1107,11 @@ function drawIv() {
     const u = t + i * .17, g = c.createLinearGradient(s.x, s.y, s.tx, s.ty);
     for (let k = 0; k <= 4; k++) g.addColorStop(k / 4, pal(u + k * .22));
     c.globalAlpha = s.sa; c.strokeStyle = g; c.lineWidth = 2; c.beginPath(); c.moveTo(s.x, s.y); c.bezierCurveTo(s.mxp, s.y, s.mxp, s.ty, s.tx, s.ty); c.stroke();
-    c.globalAlpha = s.da; c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, 4.5 * (.3 + .7 * s.g), 0, 7); c.fill();
+    const ph = i * 1.9, dr = 4.5 * (.3 + .7 * s.g) * (1 + .18 * breathe(ph)); c.globalAlpha = s.da; c.fillStyle = sheen(c, s.x, s.y, dr, u + .5); c.beginPath(); c.arc(s.x, s.y, dr, 0, 7); c.fill();
     const a = u * 6.283, rr = 7 * (.5 + .5 * s.g), rg = c.createLinearGradient(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr, s.x - Math.cos(a) * rr, s.y - Math.sin(a) * rr);
     rg.addColorStop(0, pal(u)); rg.addColorStop(.5, pal(u + .33)); rg.addColorStop(1, pal(u + .66));
     c.globalAlpha = s.ra; c.strokeStyle = rg; c.lineWidth = 1.6; c.beginPath(); c.arc(s.x, s.y, rr, 0, 7); c.stroke();
+    { const q = ripple(ph); c.globalAlpha = s.ra * (1 - q) * .6; c.lineWidth = 1.1; c.beginPath(); c.arc(s.x, s.y, rr + 9 * q, 0, 7); c.stroke(); }
   });
   c.globalAlpha = 1;
 }
@@ -1224,20 +1230,12 @@ $("fitb").addEventListener("click", () => fit());
 const zstep = f => d3.select(cv).transition().duration(dur(350)).call(zoom.scaleBy, f, [W/2, (H + B.t - B.b)/2]);
 $("zin").addEventListener("click", () => zstep(1.6));
 $("zout").addEventListener("click", () => zstep(1/1.6));
-const tb = $("theme"), root = document.documentElement;
-const isDark = () => { if (root.dataset.mc) return root.dataset.mc === "dark"; const cs = getComputedStyle(root).colorScheme.trim(); return cs === "dark" || (cs.includes("light") && cs.includes("dark") && matchMedia("(prefers-color-scheme: dark)").matches); };
-// icon shows the mode you'd switch to: a sun while dark, a moon while light
-const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>', MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-const syncTB = () => { const d = isDark(), l = d ? "Switch to light mode" : "Switch to dark mode"; tb.innerHTML = d ? SUN : MOON; tb.setAttribute("aria-label", l); tb.title = l; };
-try { const md = localStorage.getItem("rejgraph-theme"); if (md === "light" || md === "dark") root.dataset.mc = md; } catch {}
-syncTB();
-tb.addEventListener("click", e => { e.preventDefault(); const next = isDark() ? "light" : "dark"; root.dataset.mc = next; try { localStorage.setItem("rejgraph-theme", next); } catch {} syncTB(); });
-const restyle = () => { readColors(); draw(); syncTB(); if (months.length) { renderHist(); renderFlow(); } };
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", restyle);
+const root = document.documentElement;
+root.dataset.mc = "dark"; const isDark = () => true; // dark everywhere, whatever the system or host asks for
+const restyle = () => { readColors(); draw(); if (months.length) { renderHist(); renderFlow(); } };
 Promise.all([document.fonts.load(`600 24px ${DISP}`), document.fonts.load(`500 14px ${TXT}`)]).then(restyle, () => {}); // redraw canvases once the fonts arrive
 const shimDefs = $("shimdefs"), syncShim = () => { try { calm.matches ? shimDefs.pauseAnimations() : shimDefs.unpauseAnimations(); } catch {} };
 syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv(); });
-new MutationObserver(restyle).observe(root, {attributes:true, attributeFilter:["data-mc"]});
 
 const rng = $("rng"), playB = $("play"), pb = $("pb");
 rng.addEventListener("input", () => { cut = +rng.value; build(); });
