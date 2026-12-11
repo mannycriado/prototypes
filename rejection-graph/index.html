@@ -1045,6 +1045,7 @@ function build() {
   sim.alpha(settled ? 0.35 : 1);
   if (simGo()) sim.restart(); else sim.stop();
   if (sel) sel = nodes.find(n => n.id === sel.id) || null;
+  if (wPick) wPick = nodes.find(n => n.id === wPick.id) || null; /* the highlight survives each Play step */
   renderAll();
 }
 function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); renderWeek(vis); renderLegend(); renderPanel(); renderInterviews(); renderHist(); renderFlow(); renderSR(); renderCaption(); draw(); }
@@ -1169,7 +1170,7 @@ function zoomTo(n) {
 }
 cv.addEventListener("dblclick", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n) { if (sel !== n) select(n); zoomTo(n); } else fit(); });
 cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), n = findAt(e.clientX - r.left, e.clientY - r.top);
-  if (n?.hub && phoneW() && isTouch(e) && wPick !== n && sel !== n) { wPick = n; sel = null; hover = null; renderPanel(); renderCaption(); draw(); return; }
+  if (n?.hub && phoneW() && isTouch(e) && wPick?.id !== n.id && sel?.id !== n.id) { wPick = n; sel = null; hover = null; renderPanel(); renderCaption(); draw(); return; }
   select(n); });
 function select(n, center) {
   if (n) userTL = true; sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
