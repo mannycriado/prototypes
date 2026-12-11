@@ -431,7 +431,7 @@ svg text{font-family:var(--txt)}
   .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.src .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.src{justify-content:flex-start}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   /* phones: toggle, Play, scrubber and month share one row. The toggle drops to icons (names stay for screen readers), the month shortens */
   .tools{width:100%;flex-wrap:nowrap;gap:var(--s-2)}.seg{flex:none}.tlrow{flex:1 1 auto;gap:var(--s-2)}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
-  #when{min-width:0;flex:none}#rng{min-width:56px}
+  #when{min-width:0;flex:none;width:3.7em;text-align:right} /* fixed, so the slider keeps one length as month names change */#rng{min-width:56px}
   #vcap{min-height:calc(2em * var(--lh-snug))} /* the Web caption runs to two lines here, so both views reserve two */
 }
 @media(max-width:480px){
@@ -1495,7 +1495,6 @@ function renderHist() {
   histGeo = {pts, cnt};
   const hv = hhov != null && hhov !== cut && pts[hhov] ? `<circle cx="${pts[hhov][0]}" cy="${pts[hhov][1]}" r="3.5" fill="var(--no)"/><text class="v" x="${pts[hhov][0]}" y="${pts[hhov][1] - S[3]}" text-anchor="middle">${cnt[hhov]}</text>` : "";
   const on0 = cut >= 0, cx = X(Math.max(0, cut)), cy = Y(cnt[Math.max(0, cut)]), lab = !on0 ? "" : part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${fmtM(months[cut])}`;
-  const anchor = cx > W2 - 110 ? "end" : cx < HM.l + 70 ? "start" : "middle";
   const glide = !!histPrev && on0 && cut === histPrev.cut + 1 && !ENTER.hist && !calm.matches && hhov == null;
   histGeo.rings = [];
   const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g data-m="${i}" opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i), y = sy + j * (S[2] + 1), on = hring === a; histGeo.rings.push({x, y, a}); return life(x, y, on ? 4.5 : 3.2, histGeo.rings.length, `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="${on ? "url(#shim)" : "var(--bg)"}" stroke="url(#shim)" stroke-width="1.4"/>`); }).join("")}</g>` : ""; }).join("");
@@ -1514,16 +1513,18 @@ function renderHist() {
     ${on0 ? `<g class="hmk"><line x1="${cx}" x2="${cx}" y1="${HM.t}" y2="${sy + 6}" stroke="var(--no)" stroke-dasharray="2 3" opacity=".8"/>
     <circle class="hmr" cx="${cx}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="var(--no)" stroke-width="2"/></g>` : ""}
     ${ivm}
-    <text class="hl" x="${cx + (anchor === "end" ? -S[2] : anchor === "start" ? S[2] : 0)}" y="${HM.t - S[3]}" text-anchor="${anchor}">${esc(lab)}</text>${ticks}`;
+    <text class="hl" x="${cx}" y="${HM.t - S[3]}" text-anchor="middle">${esc(lab)}</text>${ticks}`;
+  // the month label stays centred on the marker and slides to a stop at either edge, instead of flipping its alignment
+  const hlE = svg.querySelector(".hl"), hw = hlE ? hlE.getComputedTextLength() / 2 : 0, lx = Math.max(hw, Math.min(W2 - hw, cx)); if (hlE) hlE.setAttribute("x", lx);
   // Play steps one month on: the new stretch of line draws in and the marker, its label and the month's rings glide over from last month
   if (glide) { const o = {duration: 480, easing: "cubic-bezier(.2,.7,.2,1)"}, dx = histPrev.cx - cx;
     svg.querySelector(".hseg")?.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {...o, fill: "forwards"});
     svg.querySelector(".hmk")?.animate([{transform: `translateX(${dx}px)`}, {transform: "none"}], o);
     svg.querySelector(".hmr")?.animate([{transform: `translateY(${histPrev.cy - cy}px)`}, {transform: "none"}], o);
-    svg.querySelector(".hl")?.animate([{transform: `translateX(${dx}px)`, opacity: .4}, {transform: "none", opacity: 1}], o);
+    hlE?.animate([{transform: `translateX(${histPrev.lx - lx}px)`, opacity: .4}, {transform: "none", opacity: 1}], o);
     svg.querySelector(`[data-m="${cut}"]`)?.animate([{opacity: .35}, {opacity: 1}], o);
     const dots = svg.querySelectorAll("circle.hp"); dots[dots.length - 1]?.animate([{opacity: 0}, {opacity: 0, offset: .6}, {opacity: 1}], o); }
-  histPrev = on0 ? {cut, cx, cy} : null;
+  histPrev = on0 ? {cut, cx, cy, lx} : null;
 }
 { const h = $("hist"); let down = false, lastPT = "", t0 = null, dragged = false;
   const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { cut = i; $("rng").value = i; build(); } };
@@ -1596,7 +1597,7 @@ rng.addEventListener("input", () => { const v = Math.round(+rng.value); if (v ==
 // Play: the thumb and the filled track slide from month to month instead of stepping
 let rngRaf = 0;
 const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches) return; const t0 = performance.now(), D = 560, n = months.length;
-  const f = t => { const k = Math.min(1, (t - t0) / D), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
+  const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / D)), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
 const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
