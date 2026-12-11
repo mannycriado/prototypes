@@ -461,10 +461,11 @@ svg text{font-family:var(--txt)}
 }
 /* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
 @media(max-width:600px){
-  .seg{padding:2px;gap:2px;border-radius:999px;border-color:var(--rule);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .seg button{min-height:30px;min-width:40px;border-radius:999px}
-  .seg button::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px} /* 30 + 14 = 44px to tap */
-  .seg .thumb{top:2px;bottom:2px;border-radius:999px;background:var(--glass-bg-on);box-shadow:none}
+  /* same radii as everywhere: the rail is --r-group, the buttons and thumb inside it --r-ctl (rail = ctl + its padding) */
+  .seg{--sb:calc(var(--h-ctl-sm) - 2 * var(--s-h) - 2px);border-color:var(--rule);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg button{min-height:var(--sb);min-width:40px}
+  .seg button::after{content:"";position:absolute;left:0;right:0;top:calc((var(--h-tap) - var(--sb)) / -2);bottom:calc((var(--h-tap) - var(--sb)) / -2)} /* 44px to tap */
+  .seg .thumb{background:var(--glass-bg-on);box-shadow:none}
   #play{--sq:var(--h-tap);margin:0 calc(-1 * var(--s-2));background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
   #play:hover{background:none;border-color:transparent}#play:active{background:var(--glass-bg)}
   #when{font:var(--t-cap);color:var(--ink2);width:3.4em}
