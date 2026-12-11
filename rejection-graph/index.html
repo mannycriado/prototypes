@@ -974,7 +974,7 @@ const scaleF = () => Math.max(.55, Math.min(1.25, spread / 95));
 function applyForces() { if (!sim.nodes().length) return; const f = scaleF(); sim.force("link")?.distance(l => (46 + (l.target.n||0)*.12) * f); sim.force("charge")?.strength(d => (d.hub ? -260 : -30) * f * f).distanceMax(300 * f); }
 const sim = d3.forceSimulation().alphaDecay(0.03).velocityDecay(0.35).on("tick", () => { clampAll(); draw(); if (needFit && sim.alpha() < 0.12) { needFit = false; settled = true; fit(); } });
 calm.addEventListener?.("change", () => { sim.alphaTarget(calm.matches ? 0 : 0.008); if (simGo()) sim.restart(); });
-const zoom = d3.zoom().scaleExtent([1, 6]).translateExtent([[0,0],[1,1]]).filter(e => {
+const zoom = d3.zoom().clickDistance(6).scaleExtent([1, 6]).translateExtent([[0,0],[1,1]]).filter(e => {
   if (e.type === "wheel") return false;
   if (e.type === "touchstart") return e.touches.length >= 2;
   if (e.type === "mousedown") { const p = d3.pointer(e, cv); return !e.button && !findAt(p[0], p[1]); }
@@ -1041,9 +1041,14 @@ function build() {
 function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); renderWeek(vis); renderLegend(); renderPanel(); renderInterviews(); renderHist(); renderFlow(); renderSR(); renderCaption(); draw(); }
 
 // Hover and selection fade the rest of the web down and back (fk runs 0 to 1), instead of snapping
-let fk = 0, lastF = null, fkRaf = 0;
-const focusNode = () => hover || sel || (fk > 0 ? lastF : null);
-function lit(id) { const f = focusNode(); if (!f) return 1; const k = (id === f.id || adj.get(f.id)?.has(id)) ? 1 : 0.1; return 1 - fk * (1 - k); }
+let fk = 0, lastF = null, fkRaf = 0, prevF = null, xf = 1; /* xf crossfades the old focus group into the new one */
+const want = () => sel || hover; /* while something is selected, hovering only rings the node under the pointer */
+const focusNode = () => (fk > 0 || want()) ? lastF : null;
+const inF = (f, id) => f && (id === f.id || adj.get(f.id)?.has(id)) ? 1 : 0;
+const mix = g => prevF && xf < 1 ? (1 - xf) * g(prevF) + xf * g(lastF) : g(lastF);
+const mem = id => mix(f => inF(f, id));
+const memL = l => mix(f => f && (l.source.id === f.id || l.target.id === f.id) ? 1 : 0);
+function lit(id) { const f = focusNode(); if (!f) return 1; if (hover && sel && id === hover.id) return 1; return 1 - fk * .9 * (1 - mem(id)); }
 // Role-type hubs: a solid disc in the role colour with its count inside, the same mark as the Flow dock
 function globe(n, al) {
   const {x, y, r} = n, fs = r * .62;
@@ -1057,22 +1062,25 @@ function draw() {
   if (!W || !webOn()) return;
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
   ctx.translate(tr.x, tr.y); ctx.scale(tr.k, tr.k);
-  { const tg = hover || sel ? 1 : 0; if (tg) lastF = hover || sel; fk = calm.matches ? tg : fk + (tg - fk) * .3; if (Math.abs(tg - fk) < .02) fk = tg;
-    if (fk !== tg && !fkRaf) fkRaf = requestAnimationFrame(() => { fkRaf = 0; draw(); }); }
-  const f = focusNode(), cur = hover || sel;
+  { const w = want();
+    if (w && w !== lastF) { prevF = fk > 0 && lastF && !calm.matches ? lastF : null; xf = prevF ? 0 : 1; lastF = w; }
+    const tg = w ? 1 : 0; fk = calm.matches ? tg : fk + (tg - fk) * .3; if (Math.abs(tg - fk) < .02) fk = tg;
+    if (prevF) { xf += (1 - xf) * .3; if (xf > .98) { xf = 1; prevF = null; } }
+    if ((fk !== tg || prevF) && !fkRaf) fkRaf = requestAnimationFrame(() => { fkRaf = 0; draw(); }); }
+  const f = focusNode(), ring = n => n === sel || n === hover;
   for (const l of links) {
-    const on = f && (l.source.id === f.id || l.target.id === f.id);
-    ctx.globalAlpha = f ? 0.42 + ((on ? 0.95 : 0.04) - 0.42) * fk : 0.42;
-    ctx.strokeStyle = fcm(l.fam, on ? 1 - fk : 1); // muted until its group is in focus
-    ctx.lineWidth = (on ? 1.3 : 0.7 + (l.w-1)*0.4) / Math.sqrt(tr.k);
+    const m = f ? memL(l) : 0;
+    ctx.globalAlpha = f ? 0.42 + (0.04 + 0.91 * m - 0.42) * fk : 0.42;
+    ctx.strokeStyle = fcm(l.fam, 1 - fk * m); // muted until its group is in focus
+    ctx.lineWidth = (1.3 * m + (0.7 + (l.w-1)*0.4) * (1 - m)) / Math.sqrt(tr.k);
     ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
   }
   // interviewed companies get fed: a thin sheen line with a glint running along it into the node
   for (const l of links) {
     const iv = l.target.iv ? l.target : l.source.iv ? l.source : null; if (!iv || iv.hub) continue;
-    const o = iv === l.target ? l.source : l.target, on = f && (o.id === f.id || iv.id === f.id), u = shimT() + (iv.ph || 0) / 6.283;
+    const o = iv === l.target ? l.source : l.target, m = f ? memL(l) : 0, u = shimT() + (iv.ph || 0) / 6.283;
     const g = ctx.createLinearGradient(o.x, o.y, iv.x, iv.y); g.addColorStop(0, fc(l.fam)); g.addColorStop(.25, fc(l.fam)); g.addColorStop(.7, pal(u)); g.addColorStop(1, pal(u + .33)); // hub color into the sheen
-    const al = f ? .7 + ((on ? 1 : .06) - .7) * fk : .7, gp = glintP(iv.ph || 0);
+    const al = f ? .7 + (.06 + .94 * m - .7) * fk : .7, gp = glintP(iv.ph || 0);
     ctx.globalAlpha = al * .7; ctx.strokeStyle = g; ctx.lineWidth = 1.2 / tr.k; ctx.lineCap = "round";
     ctx.save(); ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.arc(iv.x, iv.y, iv.r + 3 / tr.k, 0, 7, true); ctx.clip("evenodd"); // stop at the ring
     ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(iv.x, iv.y); ctx.stroke();
@@ -1081,19 +1089,19 @@ function draw() {
   }
   for (const n of nodes) {
     ctx.globalAlpha = lit(n.id);
-    if (n.hub) { globe(n, ctx.globalAlpha); if (n === cur) { ctx.globalAlpha = 1; ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 1/tr.k, 0, 7); ctx.stroke(); } continue; } // selected hub: outline sits flush on the globe, no gap
+    if (n.hub) { globe(n, ctx.globalAlpha); if (ring(n)) { ctx.globalAlpha = 1; ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 1/tr.k, 0, 7); ctx.stroke(); } continue; } // selected hub: outline sits flush on the globe, no gap
     const nr = n.iv ? n.r * (1 + .12 * breathe(n.ph || 0)) : n.r;
-    if (n.iv && n !== cur) { const q = ripple(n.ph || 0), ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - q) * .55; ctx.strokeStyle = sheen(ctx, n.x, n.y, n.r + 16/tr.k, shimT() + .25 + (n.ph || 0) / 6.283); ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (4 + 12 * q)/tr.k, 0, 7); ctx.stroke(); ctx.globalAlpha = ga; }
-    ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fcm(n.fam, f && (n.id === f.id || adj.get(f.id)?.has(n.id)) ? 1 - fk : 1); // interviewed companies wear the sheen and breathe
+    if (n.iv && !ring(n)) { const q = ripple(n.ph || 0), ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - q) * .55; ctx.strokeStyle = sheen(ctx, n.x, n.y, n.r + 16/tr.k, shimT() + .25 + (n.ph || 0) / 6.283); ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (4 + 12 * q)/tr.k, 0, 7); ctx.stroke(); ctx.globalAlpha = ga; }
+    ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fcm(n.fam, f ? 1 - fk * mem(n.id) : 1); // interviewed companies wear the sheen and breathe
     ctx.beginPath(); ctx.arc(n.x, n.y, nr, 0, 7); ctx.fill();
     // one mark only: a thin ink ring means an interview; size alone shows repeat no's
-    if (n.iv && n !== cur) { const rr = n.r + 3/tr.k, u = shimT() + (n.ph || 0) / 6.283, a = u * 6.283, g = ctx.createLinearGradient(n.x + Math.cos(a) * rr, n.y + Math.sin(a) * rr, n.x - Math.cos(a) * rr, n.y - Math.sin(a) * rr); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); ctx.strokeStyle = g; ctx.lineWidth = 1.6/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.stroke(); }
-    if (n === cur) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
+    if (n.iv && !ring(n)) { const rr = n.r + 3/tr.k, u = shimT() + (n.ph || 0) / 6.283, a = u * 6.283, g = ctx.createLinearGradient(n.x + Math.cos(a) * rr, n.y + Math.sin(a) * rr, n.x - Math.cos(a) * rr, n.y - Math.sin(a) * rr); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); ctx.strokeStyle = g; ctx.lineWidth = 1.6/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.stroke(); }
+    if (ring(n)) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
   }
   ctx.textAlign = "center"; ctx.lineJoin = "round";
   const cand = [];
   for (const n of nodes) {
-    const a = lit(n.id); if (f && a !== 1) continue;
+    const a = lit(n.id); if (f && a < .6) continue;
     const show = n.hub || n.iv || (f && a === 1) || (n.n > 2 && tr.k > 1.5) || (n.n > 1 && tr.k > 2) || tr.k > 2.8;
     if (show) cand.push(n);
   }
@@ -1102,7 +1110,7 @@ function draw() {
   const shownNow = new Set();
   const ph = W < 600, boxes = [], hit = (x0, y0, x1, y1) => boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
   // hub discs carry their count, so no label may cross one
-  for (const n of nodes) if (n.hub && (!f || lit(n.id) === 1)) boxes.push([n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]);
+  for (const n of nodes) if (n.hub && (!f || lit(n.id) >= .6)) boxes.push([n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]);
   for (const n of cand) {
     const scr = n.hub ? (ph ? 13 : 16) : n.iv ? (ph ? 12.5 : 14.5) : (ph ? 12.5 : 13.5), fs = scr / tr.k;
     ctx.font = `${n.hub || n.iv ? 600 : 500} ${fs}px ${DISP}`;
@@ -1117,7 +1125,7 @@ function draw() {
     if (at === null) { if (!n.hub && n !== f) continue; at = spots[0]; }
     const [lxx, y] = at;
     boxes.push([lxx - hw, y - fs, lxx + hw, y + fs * .25]); shownNow.add(n.id);
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = f ? Math.min(1, (lit(n.id) - .6) / .4) : 1; /* labels fade with their group */
     ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 4/tr.k; ctx.strokeText(n.label, lxx, y);
     ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lxx, y);
   }
@@ -1128,11 +1136,13 @@ function findAt(px, py) { const [x, y] = tr.invert([px, py]); let best = null, b
 d3.select(cv).call(zoom).on("dblclick.zoom", null);
 let shownPrev = new Set();
 let dragging = false; // while a node is dragged, hover tracking pauses and the dragged node stays in focus
-d3.select(cv).call(d3.drag().container(cv).subject(e => findAt(e.x, e.y))
-  .on("start", e => { if (!e.active && simGo()) sim.alphaTarget(0.25).restart(); e.subject.fx = e.subject.x; e.subject.fy = e.subject.y; cv.style.cursor = "grabbing"; if (hover !== e.subject) { hover = e.subject; draw(); } })
-  .on("drag", e => { dragging = true; // the dragged node keeps its highlight the whole way
+let dMoved = false, d0 = null; /* a press only becomes a drag past a few px, so a shaky click still selects and nothing jumps */
+d3.select(cv).call(d3.drag().container(cv).clickDistance(6).subject(e => findAt(e.x, e.y))
+  .on("start", e => { dMoved = false; d0 = [e.x, e.y]; cv.style.cursor = "grabbing"; })
+  .on("drag", e => { if (!dMoved) { if (Math.hypot(e.x - d0[0], e.y - d0[1]) < 6) return; dMoved = true; cv.style.cursor = "grabbing"; if (simGo()) sim.alphaTarget(0.25).restart(); if (hover !== e.subject) hover = e.subject; }
+    dragging = true; // the dragged node keeps its highlight the whole way
     const [x, y] = tr.invert([e.x, e.y]); const m = e.subject.r + 2; e.subject.fx = Math.max(B.l + m, Math.min(W - B.r - m, x)); e.subject.fy = Math.max(B.t + m, Math.min(H - B.b - m, y)); })
-  .on("end", e => { if (!e.active) sim.alphaTarget(calm.matches ? 0 : 0.008); e.subject.fx = null; e.subject.fy = null; dragging = false;
+  .on("end", e => { if (dMoved) sim.alphaTarget(calm.matches ? 0 : 0.008); e.subject.fx = null; e.subject.fy = null; dragging = false; dMoved = false;
     const se = e.sourceEvent, touch = !!se && (se.type?.startsWith("touch") || se.pointerType === "touch");
     const n = touch ? null : findAt(e.x, e.y); hover = n; cv.style.cursor = n ? "pointer" : "grab"; draw(); }));
 cv.style.touchAction = "pan-y"; // one finger scrolls the page, two fingers pinch the web
