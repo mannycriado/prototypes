@@ -326,6 +326,9 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .card .eyb{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-1);padding-right:var(--s-8);font:var(--t-meta);color:var(--ink3)}
 .card h3{font:var(--t-h2);margin:0 0 var(--s-1);padding-right:var(--s-7)}
 .card>.cap{font-variant-numeric:tabular-nums}
+.card .bkr{position:relative;display:inline-flex;align-items:center;gap:var(--s-1);margin:calc(-1 * var(--s-1)) 0 calc(-1 * var(--s-1)) calc(-1 * var(--s-2));padding:var(--s-1) var(--s-2);border:0;border-radius:var(--r-ctl);background:none;color:var(--ink2);font:var(--t-meta);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
+.card .bkr:hover{color:var(--ink);background:var(--glass-bg)}.card .bkr::after{content:"";position:absolute;inset:calc((var(--h-tap) - 100%) / -2) 0}
+.card .bkr svg{width:var(--i-sm);height:var(--i-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
 .card .x{position:absolute;top:var(--s-2);right:var(--s-2);display:grid;place-items:center;width:var(--h-row);height:var(--h-row);padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--ink3);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
 .card .x:hover{color:var(--ink);background:var(--glass-bg-h)}
 .card .x svg{width:var(--i);height:var(--i);stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;fill:none}
@@ -549,7 +552,7 @@ svg text{font-family:var(--txt)}
     
     <div class="kroles" id="kroles" role="group" aria-label="Role types: open one for its companies"></div>
     <div class="eplay" id="eplay"><button id="eplayb" type="button"><span class="eb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.52.85l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg></span><span class="el">Play the timeline</span><span class="ec" id="eplayc"></span></button></div>
-    <aside class="card" id="panel" hidden aria-live="polite"></aside>
+    <aside class="card" id="panel" hidden aria-label="Details"></aside>
   </div>
   <table class="sr-only" id="srt"></table>
   <p class="sr-only" id="say" aria-live="polite"></p>
@@ -1403,7 +1406,7 @@ function renderPanel() {
     } else {
       const nr = apps.filter(a => !a.iv).length, ni = apps.length - nr;
       const cap = [ni ? plural(ni, "interview") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
-      p.innerHTML = `${close}${eyb("Company · " + famName(sel.fam), kv(sel.fam))}<h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : "No"}</span><small>${esc(shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
+      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : "No"}</span><small>${esc(shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
     }
   } else if (sel && sel.hub) {
     const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
@@ -1412,8 +1415,10 @@ function renderPanel() {
   }
   p.hidden = !sel; if (!sel) p.innerHTML = ""; setFocus(!!sel);
   if (sel && wasOpen && panelFor !== sel.id) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
+  if (sel && panelFor !== sel.id) say([p.querySelector("h3")?.textContent, p.querySelector(".cap")?.textContent].filter(Boolean).join(". "));
   panelFor = sel ? sel.id : null;
   p.querySelector("#bk")?.addEventListener("click", () => select(null));
+  p.querySelector(".bkr")?.addEventListener("click", e => { const ck = sel?.ck; pickHub(e.currentTarget.dataset.hub); requestAnimationFrame(() => (p.querySelector(`[data-ck="${CSS.escape(ck || "")}"]`) || p.querySelector("h3"))?.focus({preventScroll: true})); });
   p.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); pickCo(b.dataset.ck); }));
 }
 
