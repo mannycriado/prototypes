@@ -65,20 +65,20 @@
 /* dots in lists */
 --dot:8px;
 /* type: one size scale, three text roles (--ink primary, --ink2 secondary, --ink3 muted), weights 400/500/600 */
---fs-meta:12px;--fs-cap:13px;--fs-ui:14px;--fs-body:15px;--fs-fig-sm:17px;--fs-h3:20px;--fs-h2:26px;--fs-fig:34px;
---fs-h1:clamp(38px,4.6vw,60px);--fs-end:clamp(30px,3.6vw,46px);--fs-close:clamp(22px,2.4vw,30px);
+--fs-meta:12px;--fs-cap:13px;--fs-ui:15px;--fs-body:16px;--fs-fig-sm:17px;--fs-h3:12px;--fs-h2:22px;--fs-fig:34px;
+--fs-h1:clamp(36px,4.4vw,56px);--fs-end:clamp(30px,3.6vw,46px);--fs-close:clamp(22px,2.4vw,30px);
 --lh-tight:1.1;--lh-snug:1.35;--lh-body:1.55;
 /* type styles: every text on the page reads one of these. Display face for titles and figures, Barlow for reading and UI */
---t-display:600 var(--fs-h1)/1 var(--disp);
---t-title:600 var(--fs-end)/var(--lh-tight) var(--disp);
---t-lead:500 var(--fs-close)/1.3 var(--disp);
---t-h2:600 var(--fs-h2)/1.15 var(--disp);
---t-h3:600 var(--fs-h3)/1.2 var(--disp);
---t-h4:600 var(--fs-fig-sm)/1.2 var(--disp);
---t-fig:600 var(--fs-fig)/1 var(--disp);
---t-fig-label:500 var(--fs-h3)/var(--lh-snug) var(--disp);
---t-fig-label-sm:500 var(--fs-body)/1.3 var(--disp);
---t-num:600 var(--fs-body)/1.2 var(--disp);
+--t-display:500 var(--fs-h1)/1 var(--disp);
+--t-title:500 var(--fs-end)/var(--lh-tight) var(--disp);
+--t-lead:400 var(--fs-close)/1.3 var(--disp);
+--t-h2:500 var(--fs-h2)/1.2 var(--disp);
+--t-h3:500 var(--fs-h3)/1.3 var(--disp); /* card label: small caps, tracked (see .eyb-caps) */
+--t-h4:500 var(--fs-fig-sm)/1.2 var(--disp);
+--t-fig:400 var(--fs-fig)/1 var(--disp);
+--t-fig-label:400 var(--fs-body)/var(--lh-snug) var(--txt);
+--t-fig-label-sm:400 var(--fs-body)/1.3 var(--txt);
+--t-num:500 var(--fs-body)/1.2 var(--disp);
 --t-body:400 var(--fs-body)/var(--lh-body) var(--txt);
 --t-body-sm:400 var(--fs-ui)/var(--lh-snug) var(--txt);
 --t-ui:500 var(--fs-ui)/1.3 var(--txt);
@@ -289,7 +289,7 @@ svg text{font-family:var(--txt)}
 #when .ws{display:none}
 #when{font:var(--t-num);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:8ch}
 .duo{display:grid;gap:var(--s-8) var(--gut);margin-top:var(--s-8);align-items:start}
-.duo h3{font:var(--t-h3);margin-bottom:var(--s-1)}
+.duo h3{font:var(--t-h3);text-transform:uppercase;letter-spacing:.18em;color:var(--ink2);margin-bottom:var(--s-1)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
 .ivr:first-of-type{margin-top:var(--s-3);padding-top:0;border-top:0}
 .ivr .fig{margin:0;font:var(--t-fig-label-sm);color:var(--ink2)}
@@ -919,7 +919,7 @@ function reveal(n) {
   // screen extent of the group, labels included (labels draw at a fixed screen size)
   let sx0 = 1e9, sx1 = -1e9;
   for (const m of [n, ...nodes.filter(m => adj.get(n.id)?.has(m.id))]) {
-    ctx.font = `600 ${m.hub ? 16 : 14.5}px ${DISP}`;
+    ctx.font = `500 ${m.hub ? 16 : 14.5}px ${DISP}`;
     const half = Math.max(m.r * tr.k, ctx.measureText(m.label).width / 2 + 2), x = tr.applyX(m.x);
     sx0 = Math.min(sx0, x - half); sx1 = Math.max(sx1, x + half);
   }
@@ -979,7 +979,7 @@ function globe(n, al) {
   const {x, y, r} = n, fs = r * .62;
   ctx.globalAlpha = al; ctx.fillStyle = fc(n.fam); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
   if (fs * tr.k < 9) return; // the count shows only where it can be read
-  ctx.save(); ctx.fillStyle = colors["--bg"]; ctx.font = `600 ${fs}px ${DISP}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.save(); ctx.fillStyle = colors["--bg"]; ctx.font = `500 ${fs}px ${DISP}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(n.n, x, y + fs * .05); ctx.restore();
 }
 function draw() {
@@ -1266,7 +1266,7 @@ function renderFlow() {
   const phone = W2 < 600, T = S[4], Bm = S[7], L0 = S[3], L1 = W2 * (phone ? .6 : .5), ih = H2 - T - Bm, HR = phone ? 7 : 13; // HR: how much a hub grows past its 3px core
   // the dock reserves exactly what it needs: biggest dot, the number slot, and the longest role name
   // on phones the count sits above the role name, so the dock is only as wide as the longer of the two
-  c.font = `600 ${phone ? 15 : 24}px ${DISP}`; const slotW = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width;
+  c.font = `500 ${phone ? 15 : 24}px ${DISP}`; const slotW = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width;
   c.font = `${phone ? 11 : 13.5}px ${TXT}`; const labW = Math.max(0, ...ORDER.map(k => c.measureText(phone ? SHORT[k] : famName(k)).width));
   const NX = W2 - (3 + HR + (phone ? S[2] : S[3]) + (phone ? Math.max(slotW, labW) : slotW + S[2] + labW) + (phone ? S[1] : S[3]));
   $("stage").style.setProperty("--dock", Math.round(W2 - NX + (phone ? S[1] : S[3])) + "px");
@@ -1316,12 +1316,12 @@ function renderFlow() {
   for (const e of fends) { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
     c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
     const tx = e.x + 3 + HR + (phone ? S[2] : S[3]); // one left edge for every role: past the largest possible dot, so labels never shift as dots grow
-    const fs = phone ? 15 : 24, by = e.y + (phone ? 0 : 5); c.fillStyle = cc; c.font = `600 ${fs}px ${DISP}`;
+    const fs = phone ? 15 : 24, by = e.y + (phone ? 0 : 5); c.fillStyle = cc; c.font = `500 ${fs}px ${DISP}`;
     // desktop: numbers right-align in a slot as wide as the biggest final count, so every role name starts on one line.
     // phones: number and name stack, both flush left
     const dw = c.measureText("0").width, slot = phone ? String(Math.round(fShow[e.k])).length * dw : String(Math.max(1, ...Object.values(FINAL))).length * dw;
     odoCanvas(c, fShow[e.k], tx + slot, by, fs, true); const nw = phone ? 0 : slot + S[2];
-    { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.fillStyle = pal(shimT() + hsh(e.k)); c.font = `600 ${phone ? 10 : 13}px ${DISP}`; c.fillText("+" + dl.n, phone ? tx + slot + S[1] : tx + nw - S[1], by - (phone ? fs * .35 : fs * .8) - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
+    { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.fillStyle = pal(shimT() + hsh(e.k)); c.font = `500 ${phone ? 10 : 13}px ${DISP}`; c.fillText("+" + dl.n, phone ? tx + slot + S[1] : tx + nw - S[1], by - (phone ? fs * .35 : fs * .8) - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
     c.fillStyle = colors["--ink2"]; c.font = `${phone ? 11 : 13.5}px ${TXT}`;
     c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 13 : 1));
   }
@@ -1482,7 +1482,7 @@ $("zout").addEventListener("click", () => zstep(1/1.6));
 const root = document.documentElement;
 root.dataset.mc = "dark"; const isDark = () => true; // dark everywhere, whatever the system or host asks for
 const restyle = () => { readColors(); draw(); if (months.length) { renderHist(); renderFlow(); } };
-Promise.all([document.fonts.load(`600 24px ${DISP}`), document.fonts.load(`500 14px ${TXT}`)]).then(restyle, () => {}); // redraw canvases once the fonts arrive
+Promise.all([document.fonts.load(`500 24px ${DISP}`), document.fonts.load(`500 14px ${TXT}`)]).then(restyle, () => {}); // redraw canvases once the fonts arrive
 const shimDefs = $("shimdefs"), syncShim = () => { try { calm.matches ? shimDefs.pauseAnimations() : shimDefs.unpauseAnimations(); } catch {} };
 syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv(); });
 
