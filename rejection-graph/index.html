@@ -189,8 +189,13 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 @media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-4)}#where .ctop{margin-bottom:var(--s-3)}#intro{line-height:var(--lh-snug)}
   /* phones: the intro sits in a second column beside the headline, bottoms aligned */
   .mast{grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4)}.mast>h1{grid-column:1}#intro{grid-column:2;justify-self:start;align-self:end;font:var(--t-cap);margin-bottom:.3em}
-  /* phones: the Where tab and the caption already name the chart, so its heading is for screen readers only */
-  #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+}
+.byl{grid-column:1/-1;margin:0 0 calc(-1 * var(--s-2));font:var(--t-cap);color:var(--ink3)}.byl a{color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--rule2);transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}.byl a:hover{color:var(--ink);border-color:var(--ink3)}
+.kroles{position:absolute;z-index:6;left:0;top:0;display:flex;flex-wrap:wrap;gap:var(--s-1);max-width:min(100%,720px);padding:var(--s-2);border-radius:var(--r-ctl);background:rgba(16,16,16,.92);box-shadow:var(--card-sh);clip-path:inset(50%);opacity:0;pointer-events:none}
+.kroles:focus-within{clip-path:none;opacity:1;pointer-events:auto}
+.kroles button{min-height:32px;padding:0 var(--s-3);border-radius:var(--r-ctl);border:1px solid var(--rule2);background:none;color:var(--ink2);font:var(--t-ui);cursor:pointer;display:inline-flex;align-items:center;gap:var(--s-2)}
+.kroles button i{width:8px;height:8px;border-radius:50%;background:var(--k)}
+.kroles button[aria-pressed=true]{color:var(--ink);border-color:var(--ink3);background:var(--glass-bg-on)}
 .mast .stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hud{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:var(--s-2);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:#000;border-bottom:1px solid var(--rule)}
 .hud>span{display:flex;justify-content:center;align-items:baseline;gap:var(--s-1);white-space:nowrap}
@@ -328,7 +333,7 @@ svg text{font-family:var(--txt)}
 #when .ws{display:none}
 #when{font:var(--t-num);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:8ch}
 .duo{display:grid;gap:var(--s-8) var(--gut);margin-top:var(--s-8);align-items:start}
-.duo h3{font:var(--t-h3);text-transform:uppercase;letter-spacing:.18em;color:var(--ink2);margin-bottom:var(--s-1)}
+.duo h3{font:var(--t-h3);color:var(--ink);margin-bottom:var(--s-1)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
 .ivr:first-of-type{margin-top:var(--s-3);padding-top:0;border-top:0}
 .ivr .fig{margin:0;font:var(--t-fig-label-sm);color:var(--ink2)}
@@ -358,6 +363,7 @@ svg text{font-family:var(--txt)}
 .site img{display:block;width:100%;height:auto}
 .end p{font:var(--t-lead);margin:0 0 var(--s-3);text-wrap:pretty}
 #endl span{display:block}
+#endl span:nth-child(3){font:var(--t-body);color:var(--ink2);margin-top:var(--s-3)}
 #endl span:first-child{font:var(--t-title);margin-bottom:var(--s-2);text-wrap:balance}
 .foot{display:grid;gap:var(--s-4) var(--gut);align-items:start;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
 .foot h2{font:var(--t-h4);margin-bottom:var(--s-1)}
@@ -442,6 +448,7 @@ svg text{font-family:var(--txt)}
 <svg class="shimdefs" id="shimdefs" aria-hidden="true" focusable="false"><defs><linearGradient id="shim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sh1)"/><stop offset=".33" style="stop-color:var(--sh2)"/><stop offset=".66" style="stop-color:var(--sh3)"/><stop offset="1" style="stop-color:var(--sh4)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient></defs></svg>
 <main class="sheet">
 <header class="mast">
+  <p class="byl"><a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a> · designer</p>
   <h1 id="ttl">307 No's,<br><span>7 Yeses-ish</span></h1>
   <p id="intro">Every answer since Jul 2025.<br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
@@ -459,6 +466,7 @@ svg text{font-family:var(--txt)}
     <div class="view graph" id="fig"><canvas id="cv" role="img" aria-label="Network of companies tied to role types"></canvas><span class="key" id="wkey"></span>
       <div class="zb" role="group" aria-label="Zoom"><button class="btn" id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button class="btn" id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button><button class="btn" id="fitb" type="button" aria-label="Fit everything in view" title="Fit everything in view"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div></div>
     
+    <div class="kroles" id="kroles" role="group" aria-label="Role types: open one for its companies"></div>
     <div class="eplay" id="eplay"><button id="eplayb" type="button"><span class="eb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.52.85l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg></span><span class="el">Play the timeline</span><span class="ec" id="eplayc"></span></button></div>
     <aside class="card" id="panel" hidden aria-live="polite"></aside>
   </div>
@@ -477,7 +485,7 @@ svg text{font-family:var(--txt)}
 </section>
 <section class="end" aria-label="Closing note">
   <div class="endt">
-    <p id="endl"><span>307 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span></p>
+    <p id="endl"><span>307 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span></p>
     <p class="go" id="port" hidden><a class="btn ghost" id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com<span class="sr-only"> (opens in a new tab)</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
   </div>
   <a class="site" href="https://mannycriado.com" target="_blank" rel="noopener" aria-label="Visit mannycriado.com (opens in a new tab)">
@@ -901,6 +909,7 @@ function parse(rows) {
 }
 const ivNote = () => "Interview";
 
+let userTL = false, scrolled = false; /* userTL: the visitor has played, scrubbed or picked something, so autoplay leaves them be */
 let loaded = false, playing = false, playEnd = -1e9; // playing: the timeline is running (beams wait for it to finish)
 let APPS = [], INTS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map(), tr = d3.zoomIdentity;
 let hideUnk = false; // the legend (and its unknown-roles toggle) was cut; every role type shows
@@ -1159,13 +1168,13 @@ function zoomTo(n) {
 cv.addEventListener("dblclick", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n) { if (sel !== n) select(n); zoomTo(n); } else fit(); });
 cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); select(findAt(e.clientX - r.left, e.clientY - r.top)); });
 function select(n, center) {
-  sel = n || null; hover = null; if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
+  if (n) userTL = true; sel = n || null; hover = null; renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
   if (n && center) zoomTo(n); else if (n) reveal(n);
   if (n && phoneW()) $("panel").scrollIntoView({block: "nearest", behavior: calm.matches ? "auto" : "smooth"});
 }
 const pickHub = k => { const n = nodes.find(n => n.id === "f:" + k); if (n) select(sel === n ? null : n, sel !== n); };
 const pickCo = ck => { const n = nodes.find(n => n.id === "c:" + ck); if (n) select(n, true); return n; };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && sel) { select(null); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sel) { const back = $("panel").contains(document.activeElement) && krLast; select(null); if (back) $("kroles").querySelector(`[data-k="${krLast}"]`)?.focus(); } });
 
 // ---------- words around the charts ----------
 function renderStats(vis) {
@@ -1212,7 +1221,16 @@ function renderWeek(vis) {
   wkPrev = {H2, W2, tops, cnt: key, entered: (!fresh && !!wkPrev?.entered) || enter};
   svg.setAttribute("aria-label", "Rejections by weekday: " + order.map(d => `${D[d].slice(0, -1)} ${cnt[d]}${d === hi ? " (most)" : ""}`).join(", "));
 }
-function renderCaption() {
+function renderKRoles() { const box = $("kroles"); if (!box) return; const c = {}; for (const a of allNow()) c[a.fam] = (c[a.fam] || 0) + 1;
+  const on = sel?.hub ? sel.fam : null, ks = Object.keys(c).sort((a, b) => (a === "unk") - (b === "unk") || c[b] - c[a]); /* same order as the chart */
+  const sig = ks.map(k => k + c[k]).join() + on; if (box.dataset.sig === sig) return; box.dataset.sig = sig;
+  const f = document.activeElement?.closest?.("#kroles [data-k]")?.dataset.k;
+  box.innerHTML = ks.map(k => `<button type="button" data-k="${k}" style="--k:${kv(k)}" aria-pressed="${k === on}"><i aria-hidden="true"></i>${esc(famName(k))} <span class="sr-only">, </span>${c[k]}</button>`).join("");
+  if (f) box.querySelector(`[data-k="${f}"]`)?.focus(); }
+$("kroles").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; userTL = true; krLast = b.dataset.k; pickHub(b.dataset.k);
+  if (sel) requestAnimationFrame(() => $("panel").querySelector("button, a[href]")?.focus()); });
+let krLast = null;
+function renderCaption() { renderKRoles();
   const ph = phoneW(), cos = new Map(); for (const a of visNow()) cos.set(a.ck, (cos.get(a.ck)||0) + 1);
   $("vh").textContent = webOn() ? "The web of no's" : "Where they went";
   $("vcap").innerHTML = webOn()
@@ -1570,11 +1588,11 @@ function load(rows, label) {
   const first = parsed[0].date.slice(0,7), lastM = parsed[parsed.length-1].date.slice(0,7);
   months = []; let [y, m] = first.split("-").map(Number);
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
-  needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : -1; loaded = true; rng.value = cut; // first load starts empty: Play builds it up
+  needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; loaded = true; rng.value = cut; rng.style.setProperty("--p", "100%"); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   document.title = `${APPS.length} No's, ${INTS.length} Yeses-ish · My job search, in data`;
   $("ttl").innerHTML = `${APPS.length} No's,<br><span class="shw"><span>${INTS.length} Yeses-ish</span></span>`;
-  $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span>`;
+  $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span>`;
   build();
 }
 
@@ -1606,7 +1624,7 @@ const shimDefs = $("shimdefs"), syncShim = () => { try { calm.matches ? shimDefs
 syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv(); });
 
 const rng = $("rng"), playB = $("play");
-rng.addEventListener("input", () => { const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
+rng.addEventListener("input", () => { userTL = true; const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
 // Play: the thumb and the filled track slide from month to month instead of stepping
 let rngRaf = 0;
 const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches) return; const t0 = performance.now(), D = 560, n = months.length;
@@ -1627,7 +1645,7 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   rng.step = "any";
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); if (webOn()) setTimeout(() => fit(360), 250); }, calm.matches ? 1200 : 650);
 };
-playB.addEventListener("click", () => play());
+playB.addEventListener("click", () => { userTL = true; play(); });
 
 // Phone details sheet: drag it down from the top (when its list isn't scrolled) and let go past 80px to close
 { const p = $("panel"), ph = matchMedia("(max-width:600px)"); let sy = null, dy = 0;
@@ -1639,25 +1657,35 @@ playB.addEventListener("click", () => play());
   p.addEventListener("touchend", end); p.addEventListener("touchcancel", end); }
 // Phone nav: section tabs that follow the scroll, and Play/Pause that works from anywhere on the page
 { const nav = $("mnav"), mp = $("mplay"), tabs = [...nav.querySelectorAll(".mt")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
-  mp.innerHTML = ICON.play; mp.addEventListener("click", () => play(true));
+  mp.innerHTML = ICON.play; mp.addEventListener("click", () => { userTL = true; play(true); });
   /* a tapped tab stays lit while the page scrolls to it, so the tabs it passes don't flash on the way */
   let lock = -1, lt = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { lock = -1; spy(); }, 160); };
-  tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); secs[i].scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); }));
+  tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); const bh = calm.matches ? "auto" : "smooth";
+    if (i === 0) { /* Where: lift the chart clear of this nav, as long as its controls stay below the totals bar */
+      const st = stage.getBoundingClientRect(), tl = document.querySelector("#where .tools").getBoundingClientRect(), hb = $("hud").getBoundingClientRect().height;
+      const navTop = innerHeight - nav.offsetHeight - parseFloat(getComputedStyle(nav).bottom) - S[2];
+      const base = secs[0].getBoundingClientRect().top - parseFloat(getComputedStyle(secs[0]).scrollMarginTop || 0);
+      const lift = Math.max(0, Math.min(st.bottom - base - navTop, tl.top - base - hb - S[2]));
+      return window.scrollTo({top: scrollY + base + lift, behavior: bh}); }
+    secs[i].scrollIntoView({behavior: bh, block: "start"}); }));
   let q = 0; const spy = () => { q = 0; const vh = innerHeight;
-    nav.classList.toggle("on", secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
+    nav.classList.toggle("on", scrolled && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
     let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; }); if (lock >= 0) k = lock;
     tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
-  addEventListener("scroll", () => { if (lock >= 0) unlockSoon(); if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
+  addEventListener("scroll", () => { if (scrollY > 24) scrolled = true; if (lock >= 0) unlockSoon(); if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
   // On phones, nobody should scroll past empty charts: the first time the chart is half on screen the timeline plays itself
   // (with reduced motion it just shows where things ended up)
-  if (matchMedia("(max-width:600px)").matches) { const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
-      if (cut >= 0 || timer) return; if (calm.matches) { cut = months.length - 1; rng.value = cut; build(); } else play(true); }, {threshold: .5}); io.observe(stage); } }
+  /* phones: the page opens on the full picture; the first time the visitor scrolls the chart half into view, the timeline replays once */
+  if (matchMedia("(max-width:600px)").matches && !calm.matches) { let vis = false, done = false;
+    const go = () => { if (done || !vis || !scrolled) return; done = true; io.disconnect(); if (!userTL && !timer) play(true); };
+    const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; go(); }, {threshold: .5}); io.observe(stage);
+    addEventListener("scroll", () => requestAnimationFrame(go), {passive: true}); } }
 const epBurst = () => { const eb = document.querySelector("#eplayb .eb"); if (!eb) return;
   const a = eb.getBoundingClientRect(), d = document.createElement("div");
   d.className = "epburst"; d.setAttribute("aria-hidden", "true");
   Object.assign(d.style, {left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px"});
   document.body.append(d); setTimeout(() => d.remove(), 1100); };
-$("eplayb").addEventListener("click", () => { epBurst(); play(); playB.focus({preventScroll: true}); });
+$("eplayb").addEventListener("click", () => { userTL = true; epBurst(); play(); playB.focus({preventScroll: true}); });
 
 
 function payloadRows(res) {
@@ -1689,7 +1717,7 @@ rb.addEventListener("click", async () => {
     fresh.innerHTML = ICON.alert + esc(err?.code === "tool_error" || /permission|access|not found|403|404/i.test(err?.message||"") ? "Couldn't read the sheet. Check the connected Google account can open it." : (err?.message || "Refresh failed. Try again."));
   } finally { rb.disabled = false; }
 });
-if (PORTFOLIO) { $("portl").href = PORTFOLIO; $("port").hidden = false; }
+if (PORTFOLIO) { $("portl").href = PORTFOLIO; $("byl").href = PORTFOLIO; $("port").hidden = false; }
 
 let rt = null;
 const ro = new ResizeObserver(() => { if (!webOn()) return; readColors(); size(); clearTimeout(rt); rt = setTimeout(fit, 250); }); ro.observe(fig);
