@@ -84,7 +84,7 @@
 --d-sheen:9s;     /* ambient: the slow shimmer sweep on text */
 --stagger:50ms;   /* gap between items entering in a row */
 /* dots in lists */
---dot:8px; --thumb:14px; /* scrubber knob; 20px on phones */ --tick:6px; /* interview marks: short shimmer segments in the scrubber track, revealed as the thumb passes */
+--dot:8px; --thumb:14px; /* scrubber knob; 20px on phones */ /* interview marks: glowing spheres half the thumb wide, left on the track as the thumb passes */
 /* icons: three sizes and one line stroke. Canvas lines read the stroke ladder too (LW in the script) */
 --i-sm:14px;--i:16px;--i-lg:20px;
 --stroke-thin:1.2;--stroke:1.5;--stroke-bold:1.8;--halo:4; /* halo: the dark outline behind canvas labels */
@@ -400,10 +400,20 @@ svg text{font-family:var(--txt)}
 .tlrow{display:flex;gap:var(--s-3);align-items:center}
 /* Play is a true square, the height of a control */
 #play{--sq:calc(var(--h-ctl-sm) + 2 * var(--s-h) + 2px);width:var(--sq);height:var(--sq);min-width:0;min-height:0;flex:none}
-#rng{flex:0 1 clamp(120px,16vw,220px);min-width:0;height:var(--h-tap);margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:100%}
-/* interview months: small shimmer marks on the track, each a thumb-wide tile so f*100% lands where the thumb sits at that month. Hidden until the thumb passes them */
-#rng::-webkit-slider-runnable-track{height:var(--s-h);background:var(--ivm,none),linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p));background-repeat:no-repeat;background-size:var(--ivs,0 0),100% 100%;background-position:var(--ivp,0 0),0 0}
-#rng::-moz-range-track{height:var(--s-h);background:var(--ivm,none),linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p));background-repeat:no-repeat;background-size:var(--ivs,0 0),100% 100%;background-position:var(--ivp,0 0),0 0}
+.rngw{position:relative;display:flex;align-items:center;flex:0 1 clamp(120px,16vw,220px);min-width:0}
+#rng{flex:1 1 auto;width:100%;min-width:0;height:var(--h-tap);margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:100%}
+/* interview months: a glowing soap-bubble sphere, half the thumb wide, centred where the thumb sits at that month (--f). Left behind as the thumb passes; hidden while the thumb sits on it */
+.ivds{position:absolute;inset:0;pointer-events:none}
+.ivd{position:absolute;top:50%;left:calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f));width:calc(var(--thumb) / 2);height:calc(var(--thumb) / 2);translate:-50% -50%;border-radius:var(--r-dot);opacity:0;scale:.2;transition:opacity var(--d-slow) var(--ease),scale var(--d-slow) var(--ease);
+  background:radial-gradient(circle at 32% 28%,#fff 0 12%,transparent 46%),conic-gradient(from var(--ra,0deg),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1));
+  box-shadow:0 0 calc(var(--thumb) / 3) 1px color-mix(in srgb,var(--c) 75%,transparent),0 0 var(--thumb) 2px color-mix(in srgb,var(--c) 30%,transparent)}
+.ivd.seen{opacity:1;scale:1}.ivd.seen.here{opacity:0;scale:.6;transition-duration:var(--d-fast)}
+@property --ra{syntax:"<angle>";inherits:false;initial-value:0deg}
+@media(prefers-reduced-motion:no-preference){.ivd.seen{animation:ivspin 6s linear infinite,ivglow 2.4s ease-in-out infinite;animation-delay:var(--dl,0s)}}
+@keyframes ivspin{to{--ra:360deg}}
+@keyframes ivglow{50%{filter:brightness(1.35) saturate(1.2)}}
+#rng::-webkit-slider-runnable-track{height:var(--s-h);background:linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p))}
+#rng::-moz-range-track{height:var(--s-h);background:linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p))}
 #rng::-moz-range-progress{height:var(--s-h);background:transparent} /* the track draws the fill, so the marks sit on top of it in every browser */
 #rng::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:calc((var(--s-h) - var(--thumb)) / 2);border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
 #rng::-moz-range-thumb{width:var(--thumb);height:var(--thumb);box-sizing:border-box;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
@@ -521,9 +531,9 @@ svg text{font-family:var(--txt)}
   .sig a{position:relative}.sig a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:var(--h-tap);transform:translateY(-50%)}
   .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.sync .btn{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   /* phones: toggle, Play, scrubber and month share one row. The toggle drops to icons (names stay for screen readers), the month shortens */
-  .tools{width:100%;flex-wrap:nowrap;gap:var(--s-2)}.tlrow{flex:1 1 auto;gap:var(--s-2)}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
-  #rng{--thumb:20px;touch-action:pan-y}
-  #when{min-width:0;flex:none;width:3.7em;text-align:right} /* fixed, so the slider keeps one length as month names change */#rng{min-width:var(--s-10)}
+  .tools{width:100%;flex-wrap:nowrap;gap:var(--s-2)}.tlrow{flex:1 1 auto;gap:var(--s-2)}.rngw{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
+  .rngw{--thumb:20px}#rng{touch-action:pan-y}
+  #when{min-width:0;flex:none;width:3.7em;text-align:right} /* fixed, so the slider keeps one length as month names change */.rngw{min-width:var(--s-10)}
   #vcap{min-height:calc(2em * var(--lh-snug))} /* the caption runs to two lines here */
 }
 @media(max-width:480px){
@@ -563,7 +573,7 @@ svg text{font-family:var(--txt)}
 <section class="band viz" id="where" aria-labelledby="vh">
   <div class="ctop">
     <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
-    <div class="tools"><div class="tlrow" role="group" aria-label="Timeline"><button class="btn ic" id="play" title="Play the timeline" type="button" aria-label="Play the timeline" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button><input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month"><span id="when" aria-hidden="true"></span></div>
+    <div class="tools"><div class="tlrow" role="group" aria-label="Timeline"><button class="btn ic" id="play" title="Play the timeline" type="button" aria-label="Play the timeline" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button><span class="rngw"><input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month"><span class="ivds" id="ivds" aria-hidden="true"></span></span><span id="when" aria-hidden="true"></span></div>
     </div>
   </div>
   <div class="stage" id="stage" data-view="flow">
@@ -1488,7 +1498,7 @@ let hhov = null, hring = null, histGeo = null, histPrev = null; // histPrev: las
 const ENTER = {hist: false, wk: false, iv: false};
 const HM = {l:S[7], r:S[4], t:S[7], b:S[10]};
 // The scrubber's thumb glows (soapHit) each time the timeline lands on a month with an interview (not on load, not on redraws)
-let pulseCut = null; const ivPulse = () => { if (cut === pulseCut) return; const was = pulseCut; pulseCut = cut;
+let pulseCut = null; const ivPulse = () => { if (cut === pulseCut) return; const was = pulseCut; pulseCut = cut; markIv();
   if (was !== null && cut >= 0) { const k = ivSeen.size; for (const a of INTS) { const i = months.indexOf(a.date.slice(0,7)); if (i >= 0 && i <= cut) ivSeen.add(i); } if (ivSeen.size !== k) markIv(); } if (was === null || cut < 0 || !INTS.some(a => a.date.startsWith(months[cut]))) return;
   soapHit(); };
 /* one glow level: rises over SOAP_IN, then eases out over SOAP_OUT. A new hit rises from the current level (never from zero), so consecutive months never flicker */
@@ -1604,10 +1614,9 @@ syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv
 const rng = $("rng"), playB = $("play");
 // interview months as shimmer marks under the track (soapy colours in turn), placed where the thumb sits at that month
 const ivSeen = new Set(); // interview months the thumb has passed this visit: their marks show, the rest wait
-const markIv = () => { const n = months.length, all = [...new Set(INTS.map(a => a.date.slice(0,7)))].map(m => months.indexOf(m)).filter(i => i >= 0).sort((x, y) => x - y), ms = all.filter(i => ivSeen.has(i)), SH = ["--sh1","--sh2","--sh3","--sh4"];
-  const seg = c => `linear-gradient(to right,transparent calc(50% - var(--tick) / 2),var(${c}) 0 calc(50% + var(--tick) / 2),transparent 0)`;
-  rng.style.setProperty("--ivm", ms.map(i => seg(SH[all.indexOf(i) % 4])).join(",") || "none"); rng.style.setProperty("--ivs", ms.map(() => "var(--thumb) 100%").join(",") || "0 0");
-  rng.style.setProperty("--ivp", ms.map(i => `${(i + 1) / n * 100}% 0`).join(",") || "0 0"); };
+const markIv = () => { const n = months.length, box = $("ivds"), all = [...new Set(INTS.map(a => a.date.slice(0,7)))].map(m => months.indexOf(m)).filter(i => i >= 0).sort((x, y) => x - y), SH = ["--sh1","--sh2","--sh3","--sh4"];
+  if (box.dataset.n !== String(n)) { box.dataset.n = n; box.innerHTML = all.map((i, k) => `<span class="ivd" data-i="${i}" style="--f:${(i + 1) / n};--c:var(${SH[k % 4]});--dl:${-k * .9}s"></span>`).join(""); }
+  for (const d of box.children) { const i = +d.dataset.i; d.classList.toggle("seen", ivSeen.has(i)); d.classList.toggle("here", i === cut); } };
 // touching the scrubber takes over from Play; a tap anywhere on the track jumps there (iOS only moves the thumb if you grab it)
 const rngAt = x => { const r = rng.getBoundingClientRect(), th = parseFloat(getComputedStyle(rng).getPropertyValue("--thumb")) || 14, f = Math.min(1, Math.max(0, (x - r.left - th / 2) / (r.width - th))); return Math.round(+rng.min + f * (rng.max - rng.min)); };
 rng.addEventListener("pointerdown", e => { if (timer) stop(); if (e.pointerType !== "touch") return; e.preventDefault(); rng.setPointerCapture(e.pointerId); rng.focus({preventScroll: true});
