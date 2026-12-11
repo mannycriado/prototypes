@@ -192,11 +192,14 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .hud b{position:relative;font:500 var(--fs-fig-sm)/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .hud i{font:var(--t-cap);font-style:normal;color:var(--ink2)}
 @media(max-width:600px){
-  .hud{left:var(--s-3);right:var(--s-3);justify-content:space-around;gap:var(--s-2);padding:var(--s-2) var(--s-3);transform:translateY(calc(-100% - var(--s-6)))}
+  /* phones: one quiet line across the top, on a fade from black instead of a glass pill */
+  .hud{left:0;right:0;top:0;justify-content:center;gap:var(--s-3);padding:calc(var(--s-2) + env(safe-area-inset-top)) var(--s-4) var(--s-5);border-radius:0;
+    background:linear-gradient(#000 45%,rgba(0,0,0,0));box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:translateY(-100%)}
   .hud.on{transform:none}
-  .hud>span{flex-direction:column;align-items:center;gap:0}
-  .hud i{font:var(--t-meta)}
+  .hud b{font:500 13px/1 var(--disp)}
+  .hud i{font:var(--t-meta);color:var(--ink3)}
 }
+
 @media(prefers-reduced-motion:reduce){.hud{transition:none}}
 /* phone nav: a glass pill of section tabs pinned to the bottom (the current one fills and shows its name), with Play/Pause
    in its own disc beside it. It rides in over the charts and leaves the title and the closing note clear. */
@@ -215,7 +218,7 @@ h1{font:var(--t-display);letter-spacing:-.02em}
   .mplay{--bh:56px;width:56px;height:56px;padding:0;border-radius:var(--r-float);flex:none;background:var(--glass-sheen),rgba(24,24,24,.86)}
   .mplay svg.i{width:18px;height:18px;fill:currentColor;stroke-width:1}
   .foot{padding-bottom:calc(var(--s-4) + env(safe-area-inset-bottom))}
-  #where,#months,#ivp{scroll-margin-top:calc(var(--s-4) + 64px)} /* clear of the totals bar */
+  #where,#months,#ivp{scroll-margin-top:calc(var(--s-4) + 32px)} /* clear of the totals line */
 }
 @media(max-width:600px) and (prefers-reduced-motion:reduce){.mnav,.mt{transition:none}}
 @keyframes sheetup{from{transform:translateY(100%)}}
@@ -1552,7 +1555,7 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   build(); setPlay(true);
   // bring the heading row (where Play lives) and the chart into view together
   if (!stay) { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
-    window.scrollTo({top: scrollY + top - Math.max(S[4] + 64, (innerHeight - h) / 2), /* 64: room for the totals bar */ behavior: calm.matches ? "auto" : "smooth"}); }
+    window.scrollTo({top: scrollY + top - Math.max(S[4] + (phoneW() ? 32 : 64), (innerHeight - h) / 2), /* room for the totals bar */ behavior: calm.matches ? "auto" : "smooth"}); }
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
 };
 playB.addEventListener("click", () => play());
