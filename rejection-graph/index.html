@@ -505,7 +505,7 @@ svg text{font-family:var(--txt)}
   <div>
     <h2>About the data</h2>
     <p>From my own Application Pipeline sheet. Silence counts as a no.</p>
-    <details class="how"><summary>How I counted</summary><p>A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p></details>
+    <details class="how"><summary>How I counted</summary><p>A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Roles left blank in the sheet were filled in from application emails where one named the job; the rest show as Role not logged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p></details>
   </div>
   <div class="sig">
     <p class="by">Made by Manny Criado</p>
@@ -868,8 +868,12 @@ const ALIAS = {"gallo (e. & j. gallo winery)":"Gallo","gallo":"Gallo","ford moto
 const coName = c => { const t = c.trim(); return ALIAS[t.toLowerCase()] || t; };
 const cleanRole = r => (r||"Role unknown").replace(/GRaphic/g,"Graphic").replace(/\bSr\.{0,2}\s*/g,"Senior ").replace(/\s*\((Indeed|ZipRecruiter|Workable|iCIMS|Remote|USA|Hybrid|R-?\d[^)]*|ROC[^)]*|\d[\d-]*)\)/gi,"").replace(/\s+/g," ").trim() || "Role unknown";
 // Roles the sheet left blank that I know from elsewhere
-const ROLE_FIX = {"zest health": "Marketing Graphic Designer"};
-const fixRole = (co, role) => role === "Role unknown" && ROLE_FIX[co.toLowerCase()] || role;
+// Keys are "company" or "company|date" when the company has more than one blank row. Recovered from application emails.
+const ROLE_FIX = {"zest health": "Marketing Graphic Designer", "shutterfly": "Designer II - Creative", "simplepractice": "Senior Designer, Creative Systems",
+  "radiantsecurity": "Brand & Marketing Designer", "plaid|2026-04-22": "Senior Visual Designer (Web)", "assured": "Staff Brand/Graphic Designer",
+  "roblox": "Brand Designer", "bio-rad": "Designer", "reltio": "Creative Lead, Visual Design", "yerba madre": "Senior Designer",
+  "galileo": "Senior Visual Designer", "drata": "Visual Designer"};
+const fixRole = (co, role, d) => role === "Role unknown" && (ROLE_FIX[co.toLowerCase() + "|" + d] || ROLE_FIX[co.toLowerCase()]) || role;
 // Role types: checked in this order, first match wins. Product, motion and ops roles share "other".
 const FAMR = [
   ["unk",/^role unknown$/],
@@ -882,8 +886,8 @@ const FAMR = [
   ["vis",/visual|digital|communication|information|marketing designer|creative designer|content designer|growth/],
   ["gen",/./]
 ];
-const FAMS = {brand:"Brand design", gfx:"Graphic design", vis:"Visual & digital", lead:"Creative leadership", gen:"Generalist designer", other:"Product, motion & ops", unk:"Role unknown"};
-const SHORT = {brand:"Brand", gfx:"Graphic", vis:"Visual", lead:"Leadership", gen:"Generalist", other:"Other", unk:"Unknown"};
+const FAMS = {brand:"Brand design", gfx:"Graphic design", vis:"Visual & digital", lead:"Creative leadership", gen:"Generalist designer", other:"Product, motion & ops", unk:"Role not logged"};
+const SHORT = {brand:"Brand", gfx:"Graphic", vis:"Visual", lead:"Leadership", gen:"Generalist", other:"Other", unk:"Not logged"};
 const famOf = r => FAMR.find(f => f[1].test(r.toLowerCase()))[0];
 const famName = k => FAMS[k];
 const kv = k => `var(--c-${k})`;
@@ -906,7 +910,7 @@ function parse(rows) {
     if (st !== "rejected" && !iv) return;
     const d = String(r[iD]||"").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !r[iC]) return;
-    const raw = coName(String(r[iC])), role = fixRole(raw, cleanRole(r[iR]));
+    const raw = coName(String(r[iC])), role = fixRole(raw, cleanRole(r[iR]), d);
     const pend = iv && (/^pending\b/i.test(raw) || ageDays(d) <= 45);
     apps.push({co: pend ? HIDDEN : raw, ck: pend ? "p:" + ri : raw, role, date: d, fam: famOf(role), iv, pend,
       stage: iv ? (st.includes("shortlist") ? "Shortlisted" : st.includes("offer") ? "Offer" : "Interviewed") : ""});
@@ -1262,7 +1266,7 @@ function renderLegend() {
   const ks = ORDER.filter(k => c[k] || FINAL[k]);
   $("lgd").innerHTML = ks.map(k => { const off = hideUnk && k === "unk", on = !!(sel?.hub && sel.fam === k);
     return `<li><button class="lk" type="button" style="--k:${kv(k)}${off ? ";opacity:.4" : ""}" data-k="${k}" aria-pressed="${on}"${off ? " disabled" : ""}><i></i>${esc(famName(k))}<em>${c[k]||0}</em></button></li>`; }).join("")
-    + (ks.includes("unk") ? `<li><button class="lk tg" type="button" id="unk">${hideUnk ? "Show" : "Hide"} unknown roles</button></li>` : "");
+    + (ks.includes("unk") ? `<li><button class="lk tg" type="button" id="unk">${hideUnk ? "Show" : "Hide"} unlogged roles</button></li>` : "");
 }
 $("lgd")?.addEventListener("click", e => {
   if (e.target.closest("#unk")) { hideUnk = !hideUnk; try { localStorage.setItem("rejgraph-hide-unk", hideUnk ? "1" : "0"); } catch {} if (sel?.id === "f:unk") sel = null; build(); $("unk")?.focus(); return; }
@@ -1304,7 +1308,7 @@ function renderPanel() {
     } else {
       const nr = apps.filter(a => !a.iv).length, ni = apps.length - nr;
       const cap = [ni ? plural(ni, "interview") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
-      p.innerHTML = `${close}${eyb("Company · " + famName(sel.fam), kv(sel.fam))}<h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="apps">${apps.map(a => `<li style="--k:${kv(a.fam)}"><div>${esc(a.fam === "unk" ? "Role not named" : a.role)}</div><span class="d">${esc(fmtD(a.date))}</span>${a.iv ? `<span class="t">${RING}${esc(ivNote(a))}</span>` : ""}</li>`).join("")}</ul>`;
+      p.innerHTML = `${close}${eyb("Company · " + famName(sel.fam), kv(sel.fam))}<h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="apps">${apps.map(a => `<li style="--k:${kv(a.fam)}"><div>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</div><span class="d">${esc(fmtD(a.date))}</span>${a.iv ? `<span class="t">${RING}${esc(ivNote(a))}</span>` : ""}</li>`).join("")}</ul>`;
     }
   } else if (sel && sel.hub) {
     const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
@@ -1522,8 +1526,8 @@ new IntersectionObserver(es => { flowSeen = es[0].isIntersecting; if (flowSeen) 
 document.addEventListener("visibilitychange", ivGo);
 const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + 8 || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < 600 ? 3 : 0)) < (fcv.clientWidth < 600 ? 20 : 16)));
 const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = isTouch(e) ? 18 : 9; for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = p; } } return [best, x, y]; };
-const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not named" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
-const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not named" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
+const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
+const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); });
