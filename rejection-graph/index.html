@@ -77,6 +77,8 @@ h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
 .shw{position:relative;display:inline-block}
 .tsp{position:absolute;width:.26em;height:.26em}
 .ivb svg,#hsvg{overflow:visible}
+.ivb{position:relative}
+#itip{max-width:min(260px,100%)}
 .shim{background:linear-gradient(100deg,var(--sh1) 0%,var(--sh2) 12.5%,var(--sh3) 25%,var(--sh4) 37.5%,var(--sh1) 50%,var(--sh2) 62.5%,var(--sh3) 75%,var(--sh4) 87.5%,var(--sh1) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
 #fcv2{pointer-events:none}
@@ -123,7 +125,7 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 /* the raised chip is one element that slides to whichever side is pressed */
 .seg .thumb{position:absolute;top:var(--s-h);bottom:var(--s-h);left:0;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:var(--r-ctl);background:var(--btn-on);box-shadow:var(--chip-sh);pointer-events:none}
 .stage{position:relative}
-.view{position:relative;height:min(76vh,740px);min-height:440px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--rule2);border-radius:var(--r-stage)}
+.view{position:relative;height:min(76vh,740px);min-height:440px;background:var(--bg);border-radius:var(--r-stage)}
 .view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage[data-view=flow] #fig,.stage[data-view=web] #flw{display:none}
 #fcv{cursor:crosshair;touch-action:pan-y}
@@ -1030,28 +1032,53 @@ function renderPanel() {
   p.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); pickCo(b.dataset.ck); }));
 }
 
+let ivGeo = null, ivHov = null; // marks and dots under the pointer, for the overlay
 function renderInterviews() {
   // Each figure gets a companion: one ring per interview, and every answered application as a dot with the interviews in gold
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
+  ivGeo = null; ivHov = null;
   if (!ni) { $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3><p class="cap">None yet in this range</p>`; return; }
   // mini timeline: the whole search on one axis, a ring at each interview (stacked when two land in the same month)
   const CW = $("ivp").clientWidth || 240, TW = phoneW() ? CW : Math.min(30 * S[2], CW), ms = months.slice(0, cut + 1), mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
   const TX = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return S[2] + (i + (dd - .5) / 31) / span * (TW - 2 * S[2]); };
   const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
-  let marksN = 0;
+  let marksN = 0; const tlPts = [];
   const stack = new Map(), AY = S[3] + Math.max(1, ...per.values()) * S[3];
-  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; return life(x, cy, 4.5, ix, `<circle cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
+  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; tlPts.push({x, y: cy, a}); return life(x, cy, 4.5, ix, `<circle cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
   const lab = (t, x, an) => `<text x="${x}" y="${AY + S[4]}" text-anchor="${an}">${esc(t)}</text>`;
   const short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4);
   const rings = `<svg class="mtl" width="${TW}" height="${AY + S[5]}" viewBox="0 0 ${TW} ${AY + S[5]}" role="img" aria-label="${plural(ni, "interview")} between ${fmtM(ms[0])} and ${fmtM(ms[ms.length - 1])}">
     <line x1="0" x2="${TW}" y1="${AY}" y2="${AY}" stroke="var(--rule)"/>${ms.map((m, i) => `<line x1="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" x2="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" y1="${AY}" y2="${AY + (m.endsWith("-01") ? 5 : 3)}" stroke="var(--rule)"/>`).join("")}
     ${marks}${lab(short(ms[0]), 0, "start")}${lab(short(ms[ms.length - 1]), TW, "end")}</svg>`;
-  const all = [...vis.map(a => [a.date, 0]), ...iv.map(a => [a.date, 1])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
+  const all = [...vis.map(a => [a.date, 0, a]), ...iv.map(a => [a.date, 1, a])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
   const full = phoneW(), Q = full ? S[3] : S[2], C = Math.max(12, Math.min(full ? 60 : 30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
   const waffle = `<svg${ENTER.iv ? ' class="sweep"' : ""} width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; return k ? life(x, y, 3, 3 + w++, `<circle cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".45"/>`; }).join(""); })()}</svg>`;
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b>${ni}</b>interviews</p>${rings}</div>
-    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b>${(ni / tot * 100).toFixed(1)}%</b>of answered applications</p>${waffle}</div>`;
+    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b>${(ni / tot * 100).toFixed(1)}%</b>of answered applications</p>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
+  const svgs = $("ivp").querySelectorAll(".ivr svg");
+  ivGeo = {tl: svgs[0], tlPts, wf: svgs[1], C, Q, items: all.map(x => x[2])};
+}
+// interview overlay: hover (or tap) a ring on the timeline or any dot in the grid to see what it was.
+// The card sits above the point and stays inside the section; with no room above it drops below.
+{ const ivp = $("ivp");
+  const pick = e => { if (!ivGeo) return null; const {tl, wf, C, Q, items} = ivGeo;
+    for (const [svg, kind] of [[tl, "tl"], [wf, "wf"]]) { const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width), x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx;
+      if (x < -8 || y < -8 || x > r.width / sx + 8 || y > r.height / sx + 8) continue;
+      if (kind === "tl") { let best = null, bd = 12 * 12; for (const p of ivGeo.tlPts) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } } if (best) return {a: best.a, svg, x: best.x * sx + r.left, y: best.y * sx + r.top}; }
+      else { const c = Math.floor(x / Q), rw = Math.floor(y / Q), i = rw * C + c; if (c >= 0 && c < C && rw >= 0 && items[i]) return {a: items[i], svg, i, x: (c + .5) * Q * sx + r.left, y: (rw + .5) * Q * sx + r.top}; } }
+    return null; };
+  const mark = (h, on) => { if (h?.i == null) return; const el = h.svg.children[h.i], c = el?.tagName === "circle" ? el : el?.querySelector("circle"); if (c) { c.setAttribute("stroke", on ? "var(--ink)" : "none"); c.setAttribute("stroke-width", on ? 1.5 : 0); } };
+  const show = h => { const tip = $("itip"); if (!tip) return; if (h?.a === ivHov?.a) { return; } mark(ivHov, false); ivHov = h; mark(h, true);
+    if (!h) { tip.hidden = true; return; }
+    tip.innerHTML = h.a.iv ? ringHTML(h.a) : tipHTML(h.a); tip.hidden = false;
+    const pr = ivp.getBoundingClientRect(), w = tip.offsetWidth, th = tip.offsetHeight, px = h.x - pr.left, py = h.y - pr.top;
+    tip.style.left = Math.max(0, Math.min(pr.width - w, px - w / 2)) + "px";
+    tip.style.top = (py - th - S[3] >= 0 ? py - th - S[3] : py + S[3]) + "px"; };
+  ivp.addEventListener("pointermove", e => { if (e.pointerType !== "touch") { const h = pick(e); show(h); ivp.style.cursor = h ? "default" : ""; } });
+  ivp.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") show(null); });
+  ivp.addEventListener("click", e => { const h = pick(e); show(h && h.a === ivHov?.a ? null : h); });
+  document.addEventListener("pointerdown", e => { if (ivHov && !ivp.contains(e.target)) show(null); });
 }
 
 // ---------- flow ----------
