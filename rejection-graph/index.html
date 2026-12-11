@@ -140,6 +140,7 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .stats b,.ivr .fig b{position:relative}
 .dl{position:absolute;left:100%;top:-.1em;margin-left:.08em;font-size:.4em;line-height:1;white-space:nowrap;opacity:0;pointer-events:none;background:linear-gradient(100deg,var(--sh1),var(--sh2),var(--sh3),var(--sh4));-webkit-background-clip:text;background-clip:text;color:transparent}
 #itip{max-width:min(260px,100%)}
+#ivp .ivr svg{touch-action:pan-y}#ivp.scrub .ivr svg{touch-action:none}
 .shim{background:linear-gradient(100deg,var(--sh1) 0%,var(--sh2) 12.5%,var(--sh3) 25%,var(--sh4) 37.5%,var(--sh1) 50%,var(--sh2) 62.5%,var(--sh3) 75%,var(--sh4) 87.5%,var(--sh1) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
 #fcv2{pointer-events:none}
@@ -1293,7 +1294,7 @@ function renderInterviews() {
     return null; };
   const mark = (h, on) => { if (h?.t != null) { const c = h.svg.querySelector(`[data-t="${h.t}"]`); if (c) c.setAttribute("fill", on ? "url(#shim)" : "var(--bg)"); return; } // rings fill with the sheen, like the month chart
     if (h?.i == null) return; const el = h.svg.children[h.i], c = el?.tagName === "circle" ? el : el?.querySelector("circle"); if (c) { c.setAttribute("stroke", on ? "var(--ink)" : "none"); c.setAttribute("stroke-width", on ? 1.5 : 0); } };
-  const show = h => { const tip = $("itip"); if (!tip) return; if (h?.a === ivHov?.a) { return; } mark(ivHov, false); ivHov = h; mark(h, true);
+  const show = h => { const tip = $("itip"); if (!tip) return; if (h?.a === ivHov?.a) { return; } mark(ivHov, false); ivHov = h; mark(h, true); ivp.classList.toggle("scrub", !!h);
     if (!h) { tip.hidden = true; return; }
     tip.innerHTML = h.a.iv ? ringHTML(h.a) : tipHTML(h.a); tip.hidden = false;
     const pr = ivp.getBoundingClientRect(), w = tip.offsetWidth, th = tip.offsetHeight, px = h.x - pr.left, py = h.y - pr.top;
@@ -1301,7 +1302,15 @@ function renderInterviews() {
     tip.style.top = (py - th - S[3] >= 0 ? py - th - S[3] : py + S[3]) + "px"; };
   ivp.addEventListener("pointermove", e => { if (e.pointerType !== "touch") { const h = pick(e); show(h); ivp.style.cursor = h ? "default" : ""; } });
   ivp.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") show(null); });
-  ivp.addEventListener("click", e => { const h = pick(e); show(h && h.a === ivHov?.a ? null : h); });
+  // touch: put a finger on a dot and drag; the card follows to whichever dot is under it. While a card is open the charts
+  // keep the finger (touch-action none via .scrub), so the drag scrubs instead of scrolling the page
+  let scrub = false, skipClick = false;
+  ivp.addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; skipClick = false; const h = pick(e); if (!h) return;
+    scrub = true; try { e.target.setPointerCapture(e.pointerId); } catch {}
+    if (h.a !== ivHov?.a) { show(h); skipClick = true; } });
+  ivp.addEventListener("pointermove", e => { if (!scrub || e.pointerType !== "touch") return; const h = pick(e); if (h && h.a !== ivHov?.a) { show(h); skipClick = true; } });
+  ivp.addEventListener("pointerup", () => { scrub = false; }); ivp.addEventListener("pointercancel", () => { scrub = false; skipClick = false; });
+  ivp.addEventListener("click", e => { if (skipClick) { skipClick = false; return; } const h = pick(e); show(h && h.a === ivHov?.a ? null : h); });
   document.addEventListener("pointerdown", e => { if (ivHov && !ivp.contains(e.target)) show(null); });
 }
 
