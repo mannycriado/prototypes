@@ -1015,7 +1015,7 @@ const roundOf = st => /panel/.test(st) ? "Panel round" : /final/.test(st) ? "Fin
 const ivNote = a => a?.round || "Interview";
 const ivEnd = a => a.pend ? "still open" : a.no ? "ended in a no" : ""; // the outcome, when the sheet says
 
-let userTL = false, scrolled = false, epGone = false, autoP = false, revealed = false, revealT0 = -1e9; /* userTL: the visitor has played, scrubbed or picked something, so autoplay leaves them be */
+let userTL = false, scrolled = false, epGone = false, revealed = false, revealT0 = -1e9; /* userTL: the visitor has played, scrubbed or picked something, so nothing moves the timeline out from under them */
 let loaded = false, playing = false, playEnd = -1e9; // playing: the timeline is running (beams wait for it to finish)
 let APPS = [], INTS = [], SCRS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map();
 let hideUnk = false; // the legend (and its unknown-roles toggle) was cut; every role type shows
@@ -1614,7 +1614,7 @@ const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches)
   const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / D)), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
-const setPlay = on => { if (on) unveil(); if (playing && !on) playEnd = performance.now(); playing = on; if (!on) autoP = false; epSync(); if (!on && months.length) syncTime(); if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
+const setPlay = on => { if (on) unveil(); if (playing && !on) playEnd = performance.now(); playing = on; epSync(); if (!on && months.length) syncTime(); if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
   { $("mnav")?.classList.toggle("playing", on); const m = $("mplay"); if (m) { // built once, so the month can slide open from nothing; only the icon swaps after that
     if (!m.querySelector(".mpm")) m.innerHTML = `<span class="mpi"></span><span class="mpm" aria-hidden="true"></span>`;
     m.querySelector(".mpi").innerHTML = on ? ICON.pause : ICON.play; const mm = m.querySelector(".mpm"), mi = Math.max(0, cut); if (months.length) mm.textContent = `${MON[+months[mi].slice(5,7)-1]} ’${months[mi].slice(2,4)}`;
@@ -1682,13 +1682,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
     let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; }); if (lock >= 0) k = lock;
     if (k !== chipK) placeChip(k); tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
   addEventListener("scroll", () => { if (scrollY > 24) scrolled = true; if (lock >= 0) unlockSoon(); if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
-  // On phones, nobody should scroll past empty charts: the first time the chart is half on screen the timeline plays itself
-  // (with reduced motion it just shows where things ended up)
-  /* phones: the page opens on the full picture; the first time the visitor scrolls the chart half into view, the timeline replays once */
-  if (matchMedia("(max-width:600px)").matches && !calm.matches) { let vis = false, done = false;
-    const go = () => { if (done || !vis || !scrolled) return; done = true; if (!userTL && !timer) { play(true); autoP = true; } };
-    const io = new IntersectionObserver(es => { const r = es[0].intersectionRatio; vis = r >= .5; if (r < .15 && autoP && timer) toToday(); go(); }, {threshold: [0, .15, .5]}); io.observe(stage);
-    addEventListener("scroll", () => requestAnimationFrame(go), {passive: true}); } }
+  /* no autoplay: the categories and the timeline wait for Play (or a scrub, a tapped dot) on every screen */ }
 /* K plays or pauses, but only while focus is in the chart section, so a stray key elsewhere never starts it (WCAG 2.1.4) */
 document.addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== "k" || !e.target.closest?.("#where") || e.target.closest("textarea,select,[contenteditable]")) return;
   e.preventDefault(); userTL = true; play(true); });
