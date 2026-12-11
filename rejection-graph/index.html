@@ -66,10 +66,12 @@
    A duration ladder from a press to an entrance, then the ambient loop periods. JS reads the same tokens (MO in the script),
    so canvas, d3 and CSS stay in step. Only opacity, transform, filter and box-shadow animate. */
 --ease:cubic-bezier(.2,.7,.2,1);--ease-io:cubic-bezier(.45,0,.55,1);
+--ease-spring:linear(0, 0.028, 0.1, 0.198, 0.309, 0.423, 0.533, 0.634, 0.724, 0.801, 0.866, 0.917, 0.958, 0.988, 1.01, 1.024, 1.033, 1.037, 1.038, 1.037, 1.034, 1.03, 1.026, 1.022, 1.017, 1.014, 1.01, 1.007, 1.005, 1.003, 1.001, 1); /* a damped spring, ~4% overshoot: things you push (the nav chip) settle like objects */
 --d-fast:120ms;   /* hover, press */
 --d-base:200ms;   /* state changes, small fades */
 --d-slow:400ms;   /* section fades, bars growing, the phone sheet */
---d-move:560ms;   /* things that travel: scrubber glide, chart pans and zooms */
+--d-move:560ms;  --d-spring:520ms; /* the spring needs its own length to settle */
+   /* things that travel: scrubber glide, chart pans and zooms */
 --d-pulse:520ms;  /* the interview pulse: lands with the thumb, clears before the next month */
 --d-step:650ms;   /* one month of Play */
 --d-enter:900ms;  /* chart entrances: line draw, sweeps */
@@ -171,7 +173,7 @@ h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 .ods{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;text-align:center}
 .ods>span{height:1em;line-height:var(--lh-solid)}
 .stats b,.ivr .fig b{position:relative}
-.dl{position:absolute;left:100%;top:-.1em;margin-left:.08em;font-size:.4em;line-height:var(--lh-solid);white-space:nowrap;opacity:0;pointer-events:none;background:linear-gradient(100deg,var(--sh1),var(--sh2),var(--sh3),var(--sh4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dl{position:absolute;left:100%;top:-.1em;margin-left:.08em;font-size:.4em;line-height:var(--lh-solid);white-space:nowrap;opacity:0;pointer-events:none;color:color-mix(in srgb,currentColor 55%,transparent)} /* +N: a quieter echo of its own number; the Shimmer stays for interviews */
 #itip{max-width:min(var(--w-tip),100%)}
 #ivp .ivr svg{touch-action:pan-y}#ivp.scrub .ivr svg{touch-action:none}
 .shim{background:linear-gradient(100deg,var(--sh1) 0%,var(--sh2) 12.5%,var(--sh3) 25%,var(--sh4) 37.5%,var(--sh1) 50%,var(--sh2) 62.5%,var(--sh3) 75%,var(--sh4) 87.5%,var(--sh1) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -244,24 +246,33 @@ body.focus .key:not(.must){opacity:0}
    in its own disc beside it. It rides in over the charts and leaves the title and the closing note clear. */
 .mnav{display:none}
 @media(max-width:600px){
-  .mnav{display:flex;position:fixed;z-index:var(--z-nav);left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
+  .mnav{--mt-grow:2.2;display:flex;position:fixed;z-index:var(--z-nav);left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
     transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .mnav.on{transform:none;opacity:1;pointer-events:auto}
   .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--rule);border-radius:var(--r-float);background:var(--glass-float);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--card-sh)} /* matte, like the toggle: one edge, one fill; floating adds only blur and a soft shadow */
-  .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);transition:background-color var(--d-base) var(--ease),color var(--d-base) var(--ease),flex-grow var(--d-base) var(--ease)}
+  .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);position:relative;z-index:var(--z-raise);transition:color var(--d-base) var(--ease),flex-grow var(--d-spring) var(--ease-spring),transform var(--d-fast) var(--ease)}
+  .mt:active{transform:scale(.96)}
+  .mpill{position:relative}
+  .mthumb{position:absolute;top:var(--s-1);bottom:var(--s-1);left:0;width:var(--mw,0);transform:translateX(var(--mx,0));border-radius:var(--r-ctl);background:var(--glass-bg-on);pointer-events:none}
+  .mnav.playing{--mt-grow:1.35}
+  @media(max-width:379px){.mnav{--mt-grow:3}} @media(max-width:339px){.mnav{--mt-grow:4.4}} /* narrow phones: the open tab needs a bigger share for its label */
+  @media(max-width:379px){.mnav.playing{--mt-grow:1.35}}.mnav.playing .mt.on span{max-width:0;margin-left:0;opacity:0} /* during Play the month takes the room: tabs go icon-only, the chip still marks your place */
+  .mthumb.ready{transition:transform var(--d-spring) var(--ease-spring),width var(--d-spring) var(--ease-spring)} /* one chip slides between tabs instead of each tab lighting up */
   .mt .i{width:var(--i-lg);height:var(--i-lg);flex:none}
   .mt span{display:block;max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width var(--d-base) var(--ease),margin-left var(--d-base) var(--ease),opacity var(--d-fast) var(--ease)} /* the label grows with its tab instead of popping in */
-  .mt.on{flex-grow:2.2;background:var(--glass-bg-on);color:var(--ink);box-shadow:none}
+  .mt.on{flex-grow:var(--mt-grow);color:var(--ink)}
   .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,var(--stagger)}
   .mt .shr{stroke:url(#shim)}
   .mplay{--bh:var(--h-float);width:var(--h-float);height:var(--h-float);padding:0;border-radius:var(--r-float);flex:none;border-color:var(--rule);background:var(--glass-float);box-shadow:var(--card-sh)}
   .mplay svg.i{width:var(--i-lg);height:var(--i-lg);fill:currentColor;stroke-width:1}
-  .mplay[aria-pressed="true"]{width:auto;padding:0 var(--s-4);gap:var(--s-2)} /* while Play runs it carries the month: the live readout where your thumb is */
-  .mpm{font:var(--t-ui);color:var(--ink);font-variant-numeric:tabular-nums;min-width:3.6em;text-align:left}
+  .mplay{width:auto;min-width:var(--h-float);gap:0;transition:padding var(--d-spring) var(--ease-spring),gap var(--d-spring) var(--ease-spring)}
+  .mplay[aria-pressed="true"]{padding:0 var(--s-4);gap:var(--s-2)} /* while Play runs it carries the month: the live readout where your thumb is */
+  .mpm{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font:var(--t-ui);color:var(--ink);font-variant-numeric:tabular-nums;text-align:left;transition:max-width var(--d-spring) var(--ease-spring),opacity var(--d-base) var(--ease)}
+  .mplay[aria-pressed="true"] .mpm{max-width:3.6em;width:3.6em;opacity:1}
   .foot{padding-bottom:calc(var(--s-4) + env(safe-area-inset-bottom))}
   #where,#months,#ivp{scroll-margin-top:calc(var(--s-4) + 40px)} /* clear of the totals line */
 }
-@media(max-width:600px) and (prefers-reduced-motion:reduce){.mnav,.mt{transition:none}}
+@media(max-width:600px) and (prefers-reduced-motion:reduce){.mnav,.mt,.mthumb.ready,.mpm,.mplay{transition:none}}
 @keyframes sheetup{from{transform:translateY(100%)}}
 @media(max-width:600px) and (prefers-reduced-motion:no-preference){.card{animation:sheetup var(--d-slow) var(--ease)}}
 .btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -509,7 +520,7 @@ svg text{font-family:var(--txt)}
   .mast{grid-template-columns:minmax(0,1fr);gap:var(--s-2)}.mast>h1,#intro{grid-column:1}#intro{align-self:start;justify-self:start;margin:0;font:var(--t-body-sm);color:var(--ink2)}#intro br{display:none}
   #ttl{white-space:nowrap;font-size:min(36px,calc((100vw - 2 * var(--edge)) / 9.6))}#ttl br{display:none} /* one line: sized to the screen so "307 No's, 7 Yeses-ish" always fits */
   #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the summary line under it stays: it is the answer */
-  #where .ctop>:first-child{margin:0} #vcap{min-height:0} /* phones: the heading hides, its one-line answer stays */
+  #where .ctop>:first-child{margin:0} #vcap{min-height:calc(2em * var(--lh-snug))} /* two lines held: the live tally and the answer differ in length, and the page must not shift under the nav */ /* phones: the heading hides, its one-line answer stays */
   .flw .key{top:var(--s-1);bottom:auto}.stage.used .key:not(.must){opacity:1}.key .kh{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must) .kh{opacity:0}
 }
 /* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
@@ -1565,7 +1576,7 @@ function renderFlow() {
     // phones: number and name stack, both flush left
     const dw = c.measureText("0").width, slot = phone ? String(Math.round(fShow[e.k])).length * dw : String(Math.max(1, ...Object.values(FINAL))).length * dw;
     odoCanvas(c, fShow[e.k], tx + slot, by, fs, true); const nw = phone ? 0 : slot + S[2];
-    { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.fillStyle = pal(shimT() + hsh(e.k)); c.font = `500 ${phone ? 10 : 13}px ${DISP}`; c.fillText("+" + dl.n, phone ? tx + slot + S[1] : tx + nw - S[1], by - (phone ? fs * .35 : fs * .8) - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
+    { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.globalAlpha *= .55; c.fillStyle = cc; /* +N: a quieter echo of its own number */ c.font = `500 ${phone ? 10 : 13}px ${DISP}`; c.fillText("+" + dl.n, phone ? tx + slot + S[1] : tx + nw - S[1], by - (phone ? fs * .35 : fs * .8) - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
     c.fillStyle = colors["--ink2"]; c.font = `${phone ? FS.micro : FS.cap}px ${TXT}`;
     c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 13 : 1));
     // picked on a phone: a ring on the hub and a "Details ›" cue under the name say a second tap opens more
@@ -1775,7 +1786,7 @@ const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches)
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
 const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
-  { const m = $("mplay"); if (m) { m.innerHTML = on ? ICON.pause + `<span class="mpm">${cut < 0 ? "" : esc(MON[+months[cut].slice(5,7)-1] + " ’" + months[cut].slice(2,4))}</span>` : ICON.play; m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
+  { $("mnav")?.classList.toggle("playing", on); const m = $("mplay"); if (m) { m.innerHTML = (on ? ICON.pause : ICON.play) + `<span class="mpm" aria-hidden="true">${cut < 0 ? "" : esc(MON[+months[cut].slice(5,7)-1] + " ’" + months[cut].slice(2,4))}</span>`; m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
 const stop = () => { clearInterval(timer); timer = null; cancelAnimationFrame(rngRaf); rng.step = 1; rng.value = cut; rng.style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%"); setPlay(false); };
 const play = (stay = false) => { // stay: don't scroll the chart into view (the phone nav plays from wherever you are)
   if (timer) return stop();
@@ -1802,6 +1813,15 @@ playB.addEventListener("click", () => { userTL = true; play(); });
 { const nav = $("mnav"), mp = $("mplay"), tabs = [...nav.querySelectorAll(".mt")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
   mp.innerHTML = ICON.play; mp.addEventListener("click", () => { userTL = true; play(true); });
   /* a tapped tab stays lit while the page scrolls to it, so the tabs it passes don't flash on the way */
+  // one chip slides between tabs. Its target is worked out from the flex ratios, so it heads for where the growing tab will end up
+  const pill = nav.querySelector(".mpill"), chip = document.createElement("span"); chip.className = "mthumb"; chip.setAttribute("aria-hidden", "true"); pill.prepend(chip);
+  let chipK = -1; const placeChip = k => { if (k < 0) return; const cs = getComputedStyle(pill), W = pill.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (W <= 0) return;
+    const g = parseFloat(cs.columnGap) || 0, P = parseFloat(getComputedStyle(tabs[0]).paddingLeft) * 2, G = parseFloat(getComputedStyle(nav).getPropertyValue("--mt-grow")) || 2.2;
+    const gr = tabs.map((t, i) => i === k ? G : 1), free = W - g * (tabs.length - 1) - P * tabs.length, sum = gr.reduce((a, x) => a + x, 0);
+    let x = parseFloat(cs.paddingLeft); for (let i = 0; i < k; i++) x += P + free * gr[i] / sum + g;
+    chip.style.setProperty("--mx", x + "px"); chip.style.setProperty("--mw", P + free * gr[k] / sum + "px");
+    if (chipK < 0) requestAnimationFrame(() => chip.classList.add("ready")); chipK = k; };
+  new ResizeObserver(() => placeChip(chipK)).observe(pill);
   let lock = -1, lt = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { lock = -1; spy(); }, 160); };
   tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); const bh = calm.matches ? "auto" : "smooth";
     if (i === 0) { /* Where: lift the chart clear of this nav, as long as its controls stay below the totals bar */
@@ -1814,7 +1834,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
   let q = 0; const spy = () => { q = 0; const vh = innerHeight;
     nav.classList.toggle("on", scrolled && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
     let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; }); if (lock >= 0) k = lock;
-    tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
+    if (k !== chipK) placeChip(k); tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
   addEventListener("scroll", () => { if (scrollY > 24) scrolled = true; if (lock >= 0) unlockSoon(); if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
   // On phones, nobody should scroll past empty charts: the first time the chart is half on screen the timeline plays itself
   // (with reduced motion it just shows where things ended up)
