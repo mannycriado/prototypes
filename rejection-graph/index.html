@@ -392,9 +392,13 @@ svg text{font-family:var(--txt)}
   .ftip{animation:fadein var(--d-fast) var(--ease)}
   .hist .dr{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 900ms var(--ease) both}
   .hist .fd{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i,0) * 30ms + 500ms)}
+  #wksvg:not(.in) rect,#wksvg:not(.in) text.n{visibility:hidden} /* bars wait for their entrance instead of flashing in full first */
   .wk .gr{transform-box:fill-box;transform-origin:50% 100%;animation:grow var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * 50ms)}
   .wk .gn{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 50ms + 240ms)}
   .ivb .rise{animation:pop var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * 80ms)}
+  /* Play: a ring or dot new this month grows in where it lands */
+  @keyframes nwin{from{opacity:0;transform:scale(.2)}}
+  .ivb .nw{transform-box:fill-box;transform-origin:center;animation:nwin 420ms var(--ease) both}
   .ivb .sweep{animation:sweep 700ms var(--ease) both;animation-delay:120ms}
   .ivb .pt{transform-box:fill-box;transform-origin:center;animation:ptpop var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 70ms + 200ms)}
 }
@@ -992,7 +996,7 @@ function size() {
   if (nodes.length && simGo()) sim.alpha(Math.max(sim.alpha(), .3)).restart();
   draw();
 }
-function fit() { if (!nodes.length || !W || !webOn()) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const n of nodes) { x0=Math.min(x0,n.x-n.r); y0=Math.min(y0,n.y-n.r); x1=Math.max(x1,n.x+n.r); y1=Math.max(y1,n.y+n.r+18); } const k = Math.max(1, Math.min(2.2, (W-40)/(x1-x0), (H-B.t-B.b)/(y1-y0))); d3.select(cv).transition().duration(dur(700)).call(zoom.transform, d3.zoomIdentity.translate(W/2,(H + B.t - B.b)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)).on("end", () => { if (sel) reveal(sel); }); } // a selection made elsewhere (Flow) never ends up under the card
+function fit(ms = 700) { if (!nodes.length || !W || !webOn()) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const n of nodes) { x0=Math.min(x0,n.x-n.r); y0=Math.min(y0,n.y-n.r); x1=Math.max(x1,n.x+n.r); y1=Math.max(y1,n.y+n.r+18); } const k = Math.max(1, Math.min(2.2, (W-40)/(x1-x0), (H-B.t-B.b)/(y1-y0))); d3.select(cv).transition().duration(dur(ms)).ease(d3.easeCubicOut).call(zoom.transform, d3.zoomIdentity.translate(W/2,(H + B.t - B.b)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)).on("end", () => { if (sel) reveal(sel); }); } // a selection made elsewhere (Flow) never ends up under the card
 
 function build() {
   const gv = allNow();
@@ -1182,6 +1186,7 @@ function renderWeek(vis) {
     if (ease) { const o = {duration: 320, easing: "cubic-bezier(.2,.7,.2,1)"};
       if (h > .5 && Math.abs(hv - h) > .5) r.animate([{transform: `scaleY(${hv / h})`}, {transform: "none"}], o);
       if (Math.abs(nv - (y - S[2])) > .5) n.animate([{transform: `translateY(${nv - (y - S[2])}px)`}, {transform: "none"}], o); } });
+  if (enter) svg.classList.add("in");
   if (enter) { clearTimeout(svg._gr); svg._gr = setTimeout(() => svg.querySelectorAll(".gr,.gn").forEach(el => el.classList.remove("gr", "gn")), 1400); }
   wkPrev = {H2, W2, tops, cnt: key, entered: (!fresh && !!wkPrev?.entered) || enter};
   svg.setAttribute("aria-label", "Rejections by weekday: " + order.map(d => `${D[d].slice(0, -1)} ${cnt[d]}${d === hi ? " (most)" : ""}`).join(", "));
@@ -1244,7 +1249,7 @@ function renderPanel() {
   p.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); pickCo(b.dataset.ck); }));
 }
 
-let ivGeo = null, ivHov = null; // marks and dots under the pointer, for the overlay
+let ivGeo = null, ivHov = null, ivPrev = null; // marks and dots under the pointer, for the overlay
 // Odometer: every digit is a strip [blank, 0..9] that slides to its new place, and a "+N" in the sheen floats up when a count grows.
 // Values are remembered by key, so a section that re-renders still rolls from the old number; a live +N survives the re-render too.
 const odoPrev = {}, odoLive = {}, DL_MS = 1100;
@@ -1268,32 +1273,35 @@ function renderInterviews() {
   // Each figure gets a companion: one ring per interview, and every answered application as a dot with the interviews in the shimmer
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
   ivGeo = null; ivHov = null;
+  // during Play only the marks new this month pop in; the rest stay put
+  const grow = !ENTER.iv && !calm.matches && ivPrev && ivPrev.cut < cut, seenR = grow ? ivPrev.rings : null, seenN0 = grow ? ivPrev.n : Infinity;
   // Empty states keep both rows in place: the axis says "No interviews yet", the grid says "No answers yet" (or shows the answers, none lit)
   // mini timeline: the whole search on one axis, a ring at each interview (stacked when two land in the same month)
-  const CW = $("ivp").clientWidth || 240, TW = phoneW() ? CW : Math.min(30 * S[2], CW), ms = cut >= 0 ? months.slice(0, cut + 1) : months, mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
+  const CW = $("ivp").clientWidth || 240, TW = phoneW() ? CW : Math.min(30 * S[2], CW), ms = months, mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
   const TX = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return S[2] + (i + (dd - .5) / 31) / span * (TW - 2 * S[2]); };
   const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
   let marksN = 0; const tlPts = [];
-  const stack = new Map(), AY = S[3] + Math.max(1, ...per.values()) * S[3];
+  const perAll = new Map(); for (const a of INTS) { const m = a.date.slice(0,7); perAll.set(m, (perAll.get(m) || 0) + 1); }
+  const stack = new Map(), AY = S[3] + Math.max(1, ...perAll.values()) * S[3]; // tall enough for the busiest month of the whole search, so the row never grows mid-Play
   const em = (x, y, t) => `<text class="em" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
-  const marks = !ni ? em(TW / 2, AY - S[2], "No interviews yet") : [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; tlPts.push({x, y: cy, a, t: ix}); return life(x, cy, 4.5, ix, `<circle data-t="${ix}" cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
+  const marks = !ni ? em(TW / 2, AY - S[2], "No interviews yet") : [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; tlPts.push({x, y: cy, a, t: ix}); return life(x, cy, 4.5, ix, `<circle${seenR && !seenR.has(a) ? ' class="nw"' : ""} data-t="${ix}" cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
   const lab = (t, x, an) => `<text x="${x}" y="${AY + S[4]}" text-anchor="${an}">${esc(t)}</text>`;
   const short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4);
   const rings = `<svg class="mtl" width="${TW}" height="${AY + S[5]}" viewBox="0 0 ${TW} ${AY + S[5]}" role="img" aria-label="${ni ? plural(ni, "interview") : "No interviews yet"} between ${fmtM(ms[0])} and ${fmtM(ms[ms.length - 1])}">
     <line x1="0" x2="${TW}" y1="${AY}" y2="${AY}" stroke="var(--rule)"/>${ms.map((m, i) => `<line x1="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" x2="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" y1="${AY}" y2="${AY + (m.endsWith("-01") ? 5 : 3)}" stroke="var(--rule)"/>`).join("")}
     ${marks}${lab(short(ms[0]), 0, "start")}${lab(short(ms[ms.length - 1]), TW, "end")}</svg>`;
   const all = [...vis.map(a => [a.date, 0, a]), ...iv.map(a => [a.date, 1, a])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
-  const full = phoneW(), Q = full ? S[3] : S[2], C = Math.max(12, Math.min(full ? 60 : 30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
-  const ghost = !all.length, gr = ghost ? 3 : rows, gC = C;
+  const full = phoneW(), Q = full ? S[3] : S[2], C = Math.max(12, Math.min(full ? 60 : 30, Math.floor(CW / Q))), rows = Math.max(1, Math.ceil((APPS.length + INTS.length) / C)); // room for every answer up front, so Play never pushes the page down
+  const ghost = !all.length, gr = rows, gC = C;
   const waffle = ghost
     ? `<svg class="wf" width="${gC * Q}" height="${gr * Q}" viewBox="0 0 ${gC * Q} ${gr * Q}" role="img" aria-label="No answers yet">${Array.from({length: gC * gr}, (_, i) => `<circle cx="${(i % gC) * Q + Q / 2}" cy="${Math.floor(i / gC) * Q + Q / 2}" r="2.4" fill="none" stroke="var(--ink3)" stroke-width=".8" opacity=".35"/>`).join("")}${em(gC * Q / 2, gr * Q / 2 + 4, "No answers yet")}</svg>`
-    : `<svg class="wf${ENTER.iv ? " sweep" : ""}" width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; return k ? life(x, y, 3, 3 + w++, `<circle cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".45"/>`; }).join(""); })()}</svg>`;
+    : `<svg class="wf${ENTER.iv ? " sweep" : ""}" width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; const nw = i >= seenN0 ? ' class="nw"' : ""; return k ? life(x, y, 3, 3 + w++, `<circle${nw} cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle${nw} cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".45"/>`; }).join(""); })()}</svg>`;
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b data-odo="ivn"></b>interviews</p>${rings}</div>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b data-odo="ivp"></b>of answered applications</p>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
   odo($("ivp").querySelector('[data-odo="ivn"]'), ni, "ivn", true); odo($("ivp").querySelector('[data-odo="ivp"]'), tot && ni ? (ni / tot * 100).toFixed(1) + "%" : "0%", "ivpct");
   const svgs = $("ivp").querySelectorAll(".ivr svg");
-  ivGeo = {tl: svgs[0], tlPts, wf: svgs[1], C, Q, items: all.map(x => x[2])};
+  ivGeo = {tl: svgs[0], tlPts, wf: svgs[1], C, Q, items: all.map(x => x[2])}; ivPrev = {cut, rings: new Set(iv), n: all.length};
 }
 // interview overlay: hover (or tap) a ring on the timeline or any dot in the grid to see what it was.
 // The card sits above the point and stays inside the section; with no room above it drops below.
@@ -1450,14 +1458,14 @@ fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; re
 fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top); if (en) return pickHub(en.k); const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
 
 // ---------- month by month ----------
-let hhov = null, hring = null, histGeo = null;
+let hhov = null, hring = null, histGeo = null, histPrev = null; // histPrev: last month drawn and where its marker sat, so the next step glides
 // Entrance flags: true only for a moment after a section first scrolls into view, so re-renders (hover, Play, resize) never replay them
 const ENTER = {hist: false, wk: false, iv: false};
 const HM = {l:S[7], r:S[4], t:S[7], b:S[10]};
 function renderHist() {
   { const ep = $("eplay"); if (ep) { ep.hidden = cut >= 0 || playing; $("eplayc").textContent = `${months.length} months, one at a time`; } }
   $("when").innerHTML = cut < 0 ? "Start" : `<span class="wl">${fmtM(months[cut])}</span><span class="ws">${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}</span>`; $("rng").setAttribute("aria-valuetext", cut < 0 ? "Before the first answer" : "Through " + fmtM(months[cut]));
-  $("rng").style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%");
+  if (!(playing && !calm.matches)) $("rng").style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%");
   const svg = $("hsvg"), W2 = svg.clientWidth, H2 = svg.clientHeight;
   if (!W2 || !months.length) return;
   const cnt = months.map(m => APPS.filter(a => a.date.startsWith(m)).length), mx = Math.max(1, ...cnt);
@@ -1477,8 +1485,9 @@ function renderHist() {
   const hv = hhov != null && hhov !== cut && pts[hhov] ? `<circle cx="${pts[hhov][0]}" cy="${pts[hhov][1]}" r="3.5" fill="var(--no)"/><text class="v" x="${pts[hhov][0]}" y="${pts[hhov][1] - S[3]}" text-anchor="middle">${cnt[hhov]}</text>` : "";
   const on0 = cut >= 0, cx = X(Math.max(0, cut)), cy = Y(cnt[Math.max(0, cut)]), lab = !on0 ? "" : part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${fmtM(months[cut])}`;
   const anchor = cx > W2 - 110 ? "end" : cx < HM.l + 70 ? "start" : "middle";
+  const glide = !!histPrev && on0 && cut === histPrev.cut + 1 && !ENTER.hist && !calm.matches && hhov == null;
   histGeo.rings = [];
-  const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i), y = sy + j * (S[2] + 1), on = hring === a; histGeo.rings.push({x, y, a}); return life(x, y, on ? 4.5 : 3.2, histGeo.rings.length, `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="${on ? "url(#shim)" : "var(--bg)"}" stroke="url(#shim)" stroke-width="1.4"/>`); }).join("")}</g>` : ""; }).join("");
+  const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g data-m="${i}" opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i), y = sy + j * (S[2] + 1), on = hring === a; histGeo.rings.push({x, y, a}); return life(x, y, on ? 4.5 : 3.2, histGeo.rings.length, `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="${on ? "url(#shim)" : "var(--bg)"}" stroke="url(#shim)" stroke-width="1.4"/>`); }).join("")}</g>` : ""; }).join("");
   svg.innerHTML = `
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top)}" y2="${Y(top)}" stroke="var(--rule2)"/>
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top/2)}" y2="${Y(top/2)}" stroke="var(--rule2)"/>
@@ -1486,14 +1495,24 @@ function renderHist() {
     <text x="${HM.l-S[2]}" y="${Y(top)+4}" text-anchor="end">${top}</text><text x="${HM.l-S[2]}" y="${Y(top/2)+4}" text-anchor="end">${top/2}</text><text x="${HM.l-S[2]}" y="${Y(0)+4}" text-anchor="end">0</text>
     <path d="${line(solidAll)}" fill="none" stroke="var(--ink3)" stroke-width="1" opacity=".55"/>
     ${dashAll ? `<path d="${line(dashAll)}" fill="none" stroke="var(--ink3)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>` : ""}
-    <path d="${line(pastSolid)}" fill="none" stroke="var(--no)" stroke-width="1.8" stroke-linejoin="round"${ENTER.hist ? ' pathLength="1" class="dr"' : ""}/>
+    ${glide && !pastDash ? `<path d="${line(pastSolid.slice(0, -1))}" fill="none" stroke="var(--no)" stroke-width="1.8" stroke-linejoin="round"/><path class="hseg" d="${line(pastSolid.slice(-2))}" fill="none" stroke="var(--no)" stroke-width="1.8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`
+      : `<path d="${line(pastSolid)}" fill="none" stroke="var(--no)" stroke-width="1.8" stroke-linejoin="round"${ENTER.hist ? ' pathLength="1" class="dr"' : ""}/>`}
     ${pastDash ? `<path d="${line(pastDash)}" fill="none" stroke="var(--no)" stroke-width="1.8" stroke-dasharray="4 5"/>` : ""}
-    ${past.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--no)"${ENTER.hist ? ` class="fd" style="--i:${i}"` : ""}/>`).join("")}
+    ${past.map((p, i) => `<circle class="hp${ENTER.hist ? " fd" : ""}" cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--no)"${ENTER.hist ? ` style="--i:${i}"` : ""}/>`).join("")}
     ${hv}
-    ${on0 ? `<line x1="${cx}" x2="${cx}" y1="${HM.t}" y2="${sy + 6}" stroke="var(--no)" stroke-dasharray="2 3" opacity=".8"/>
-    <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="var(--no)" stroke-width="2"/>` : ""}
+    ${on0 ? `<g class="hmk"><line x1="${cx}" x2="${cx}" y1="${HM.t}" y2="${sy + 6}" stroke="var(--no)" stroke-dasharray="2 3" opacity=".8"/>
+    <circle class="hmr" cx="${cx}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="var(--no)" stroke-width="2"/></g>` : ""}
     ${ivm}
     <text class="hl" x="${cx + (anchor === "end" ? -S[2] : anchor === "start" ? S[2] : 0)}" y="${HM.t - S[3]}" text-anchor="${anchor}">${esc(lab)}</text>${ticks}`;
+  // Play steps one month on: the new stretch of line draws in and the marker, its label and the month's rings glide over from last month
+  if (glide) { const o = {duration: 480, easing: "cubic-bezier(.2,.7,.2,1)"}, dx = histPrev.cx - cx;
+    svg.querySelector(".hseg")?.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {...o, fill: "forwards"});
+    svg.querySelector(".hmk")?.animate([{transform: `translateX(${dx}px)`}, {transform: "none"}], o);
+    svg.querySelector(".hmr")?.animate([{transform: `translateY(${histPrev.cy - cy}px)`}, {transform: "none"}], o);
+    svg.querySelector(".hl")?.animate([{transform: `translateX(${dx}px)`, opacity: .4}, {transform: "none", opacity: 1}], o);
+    svg.querySelector(`[data-m="${cut}"]`)?.animate([{opacity: .35}, {opacity: 1}], o);
+    const dots = svg.querySelectorAll("circle.hp"); dots[dots.length - 1]?.animate([{opacity: 0}, {opacity: 0, offset: .6}, {opacity: 1}], o); }
+  histPrev = on0 ? {cut, cx, cy} : null;
 }
 { const h = $("hist"); let down = false, lastPT = "", t0 = null, dragged = false;
   const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { cut = i; $("rng").value = i; build(); } };
@@ -1562,11 +1581,16 @@ const shimDefs = $("shimdefs"), syncShim = () => { try { calm.matches ? shimDefs
 syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv(); });
 
 const rng = $("rng"), playB = $("play");
-rng.addEventListener("input", () => { cut = +rng.value; build(); });
+rng.addEventListener("input", () => { const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
+// Play: the thumb and the filled track slide from month to month instead of stepping
+let rngRaf = 0;
+const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches) return; const t0 = performance.now(), D = 560, n = months.length;
+  const f = t => { const k = Math.min(1, (t - t0) / D), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
+  rngRaf = requestAnimationFrame(f); };
 let timer = null;
 const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
   { const m = $("mplay"); if (m) { m.innerHTML = on ? ICON.pause : ICON.play; m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
-const stop = () => { clearInterval(timer); timer = null; setPlay(false); };
+const stop = () => { clearInterval(timer); timer = null; cancelAnimationFrame(rngRaf); rng.step = 1; rng.value = cut; rng.style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%"); setPlay(false); };
 const play = (stay = false) => { // stay: don't scroll the chart into view (the phone nav plays from wherever you are)
   if (timer) return stop();
   sel = null; hover = null;
@@ -1575,7 +1599,8 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   // bring the heading row (where Play lives) and the chart into view together
   if (!stay) { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
     window.scrollTo({top: scrollY + top - Math.max(S[4] + 44, (innerHeight - h) / 2), /* room for the totals bar */ behavior: calm.matches ? "auto" : "smooth"}); }
-  timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
+  rng.step = "any";
+  timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); if (webOn()) setTimeout(() => fit(360), 250); }, calm.matches ? 1200 : 650);
 };
 playB.addEventListener("click", () => play());
 
@@ -1641,7 +1666,11 @@ if (PORTFOLIO) { $("portl").href = PORTFOLIO; $("port").hidden = false; }
 
 let rt = null;
 const ro = new ResizeObserver(() => { if (!webOn()) return; readColors(); size(); clearTimeout(rt); rt = setTimeout(fit, 250); }); ro.observe(fig);
-const ro2 = new ResizeObserver(() => { if (!months.length) return; renderHist(); renderFlow(); renderCaption(); renderWeek(visNow()); renderInterviews(); });
+// redraw only the chart whose box really changed size. The interviews block only cares about its width: its height
+// follows its own content, and redrawing on that would cut short the animations a Play step just started
+const roSz = new Map(), roDo = {hist: () => renderHist(), flw: () => { renderFlow(); renderCaption(); }, wk: () => renderWeek(visNow()), ivp: () => renderInterviews()};
+const ro2 = new ResizeObserver(es => { if (!months.length) return; for (const e of es) { const id = e.target.id, w = Math.round(e.contentRect.width), h = id === "ivp" ? 0 : Math.round(e.contentRect.height), k = w + "x" + h;
+  if (roSz.get(id) === k) continue; const first = !roSz.has(id); roSz.set(id, k); if (!first) roDo[id](); } });
 for (const id of ["hist", "flw", "wk", "ivp"]) ro2.observe($(id));
 // Play each chart's entrance once, when it first scrolls into view
 if (!calm.matches && "IntersectionObserver" in window) {
