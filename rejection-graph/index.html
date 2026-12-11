@@ -1521,14 +1521,16 @@ function ivGo() { if (!ivRaf) ivRaf = requestAnimationFrame(ivLoop); }
 new IntersectionObserver(es => { flowSeen = es[0].isIntersecting; if (flowSeen) ivGo(); }).observe($("flw"));
 document.addEventListener("visibilitychange", ivGo);
 const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + 8 || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < 600 ? 3 : 0)) < (fcv.clientWidth < 600 ? 20 : 16)));
-const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = isTouch(e) ? 18 : 9; for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = p; } } return [best, x, y]; };
+// Interviews win: their rings get a wider target (16px mouse, 26px touch) and beat any nearby dot or role label
+const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = isTouch(e); let best = null, bd = t ? 18 : 9, iv = null, ivd = t ? 26 : 16;
+  for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (p.a.iv && p.g > .3) { if (dd < ivd) { ivd = dd; iv = p; } } else if (dd < bd) { bd = dd; best = p; } } return [iv || best, x, y]; };
 const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
 const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); });
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
-fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top);
+fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), ivp = fpick(e)[0], en = ivp?.a.iv ? null : fendAt(e.clientX - r.left, e.clientY - r.top);
   if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); return; }
   if (en) return pickHub(en.k); if (fPick) { fPick = null; renderCaption(); } const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
 
