@@ -718,8 +718,11 @@ const pal = u => { if (!SH.length) return colors["--ink"]; u = ((u % 1) + 1) % 1
 const shimT = () => calm.matches ? 0 : performance.now() / 4000;
 // interview pulse: w breathes 0..1 (~4s), q is a ripple that grows out and fades (~2.6s); both still under reduced motion
 const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / 650 + ph), ripple = ph => calm.matches ? 1 : ((performance.now() / 2600 + ph / 6.283) % 1);
-// the stream: dash offset that grows with time, so dashes travel toward the start of the path
-const flowOff = () => calm.matches ? 0 : performance.now() / 45;
+// the glint: a soft band of light that travels a trail from (ax,ay) into the node at (bx,by); the line itself never changes shape.
+// p is 0..1 along the trail; the gradient runs a little past both ends so the band's tail and head always sit inside it
+const glintP = ph => calm.matches ? -1 : ((performance.now() / 2600 + ph / 6.283) % 1);
+const glint = (c, ax, ay, bx, by, p, col) => { const dx = bx - ax, dy = by - ay, g = c.createLinearGradient(ax - dx * .3, ay - dy * .3, ax + dx * 1.05, ay + dy * 1.05), at = t => (t + .3) / 1.35, clear = col.replace("rgb(", "rgba(").replace(")", ",0)");
+  g.addColorStop(0, clear); g.addColorStop(at(p - .28), clear); g.addColorStop(at(p), col); g.addColorStop(at(p + .02), clear); g.addColorStop(1, clear); return g; };
 // a sheen across a circle: the palette laid along a diameter that turns with u
 const sheen = (c, x, y, r, u) => { const a = u * 6.283, g = c.createLinearGradient(x + Math.cos(a) * r, y + Math.sin(a) * r, x - Math.cos(a) * r, y - Math.sin(a) * r); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); return g; };
 
@@ -853,14 +856,15 @@ function draw() {
     ctx.lineWidth = (on ? 1.3 : 0.7 + (l.w-1)*0.4) / Math.sqrt(tr.k);
     ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
   }
-  // interviewed companies get fed: a sheen stream runs along each of their links into the node
+  // interviewed companies get fed: a thin sheen line with a glint running along it into the node
   for (const l of links) {
     const iv = l.target.iv ? l.target : l.source.iv ? l.source : null; if (!iv || iv.hub) continue;
     const o = iv === l.target ? l.source : l.target, on = f && (o.id === f.id || iv.id === f.id), u = shimT() + (iv.ph || 0) / 6.283;
     const g = ctx.createLinearGradient(o.x, o.y, iv.x, iv.y); g.addColorStop(0, fc(l.fam)); g.addColorStop(.25, fc(l.fam)); g.addColorStop(.7, pal(u)); g.addColorStop(1, pal(u + .33)); // hub color into the sheen
-    ctx.globalAlpha = f ? .85 + ((on ? 1 : .08) - .85) * fk : .85; ctx.strokeStyle = g; ctx.lineWidth = 2.2 / tr.k; ctx.lineCap = "round";
-    ctx.setLineDash([4 / tr.k, 9 / tr.k]); ctx.lineDashOffset = -flowOff() / tr.k;
-    ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(iv.x, iv.y); ctx.stroke(); ctx.setLineDash([]);
+    const al = f ? .7 + ((on ? 1 : .06) - .7) * fk : .7, gp = glintP(iv.ph || 0);
+    ctx.globalAlpha = al * .7; ctx.strokeStyle = g; ctx.lineWidth = 1.2 / tr.k; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(iv.x, iv.y); ctx.stroke();
+    if (gp >= 0) { ctx.globalAlpha = al; ctx.strokeStyle = glint(ctx, o.x, o.y, iv.x, iv.y, gp, pal(u + .5)); ctx.lineWidth = 1.6 / tr.k; ctx.stroke(); }
   }
   for (const n of nodes) {
     ctx.globalAlpha = lit(n.id);
@@ -1117,9 +1121,9 @@ function drawIv() {
   fIv.forEach((s, i) => {
     const u = t + i * .17, g = c.createLinearGradient(s.x, s.y, s.tx, s.ty);
     for (let k = 0; k <= 2; k++) g.addColorStop(k * .2, pal(u + k * .22)); g.addColorStop(.82, s.col); g.addColorStop(1, s.col); // sheen at the interview, settling into the dock's role color before it converges
-    c.globalAlpha = s.sa * .55; c.strokeStyle = g; c.lineWidth = 1.6; c.beginPath(); c.moveTo(s.x, s.y); c.bezierCurveTo(s.mxp, s.y, s.mxp, s.ty, s.tx, s.ty); c.stroke();
-    c.globalAlpha = s.sa; c.lineWidth = 3; c.setLineDash([5, 11]); c.lineDashOffset = flowOff() + i * 7; c.stroke(); c.setLineDash([]); // a visible stream feeding the node
-    const ph = i * 1.9, dr = 4.5 * (.3 + .7 * s.g) * (1 + .18 * breathe(ph)); c.globalAlpha = s.da; c.fillStyle = sheen(c, s.x, s.y, dr, u + .5); c.beginPath(); c.arc(s.x, s.y, dr, 0, 7); c.fill();
+    const ph = i * 1.9, gp = glintP(ph); c.globalAlpha = s.sa * .6; c.strokeStyle = g; c.lineWidth = 1.4; c.beginPath(); c.moveTo(s.x, s.y); c.bezierCurveTo(s.mxp, s.y, s.mxp, s.ty, s.tx, s.ty); c.stroke();
+    if (gp >= 0) { c.globalAlpha = s.sa; c.strokeStyle = glint(c, s.tx, s.ty, s.x, s.y, gp, pal(u + .5)); c.stroke(); } // light runs into the node; it lands as the ripple starts
+    const dr = 4.5 * (.3 + .7 * s.g) * (1 + .18 * breathe(ph)); c.globalAlpha = s.da; c.fillStyle = sheen(c, s.x, s.y, dr, u + .5); c.beginPath(); c.arc(s.x, s.y, dr, 0, 7); c.fill();
     const a = u * 6.283, rr = 7 * (.5 + .5 * s.g), rg = c.createLinearGradient(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr, s.x - Math.cos(a) * rr, s.y - Math.sin(a) * rr);
     rg.addColorStop(0, pal(u)); rg.addColorStop(.5, pal(u + .33)); rg.addColorStop(1, pal(u + .66));
     c.globalAlpha = s.ra; c.strokeStyle = rg; c.lineWidth = 1.6; c.beginPath(); c.arc(s.x, s.y, rr, 0, 7); c.stroke();
