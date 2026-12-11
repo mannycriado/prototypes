@@ -240,12 +240,6 @@ body.focus .key:not(.must){opacity:0}
   body.focus .card{max-height:min(52svh,calc(100svh - 300px))}}
 @media(prefers-reduced-motion:reduce){.mast,#where .ctop,#months,.end,.foot{transition:none}}
 .mast .stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.hud{position:sticky;top:0;z-index:var(--z-nav);display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:var(--s-2);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:var(--bg);border-bottom:1px solid var(--rule)}
-.hud>span{display:flex;justify-content:center;align-items:baseline;gap:var(--s-1);white-space:nowrap}
-.hud>span:first-child b{font-variant-numeric:lining-nums proportional-nums}
-.hud b{position:relative;font:500 var(--fs-ui)/var(--lh-solid) var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
-.hud i{font:var(--t-cap);font-style:normal;color:var(--ink3)}
-@media(max-width:600px){.hud{gap:var(--s-1);padding-top:var(--s-2);padding-bottom:var(--s-2)}.hud b{font-size:var(--fs-cap)}.hud i{font:var(--t-meta)}} /* phones: one line, spread edge to edge */
 /* phone nav: a glass pill of section tabs pinned to the bottom (the current one fills and shows its name), with Play/Pause
    in its own disc beside it. It rides in over the charts and leaves the title and the closing note clear. */
 .mnav{display:none}
@@ -262,6 +256,8 @@ body.focus .key:not(.must){opacity:0}
   .mt .shr{stroke:url(#shim)}
   .mplay{--bh:var(--h-float);width:var(--h-float);height:var(--h-float);padding:0;border-radius:var(--r-float);flex:none;border-color:var(--rule);background:var(--glass-float);box-shadow:var(--card-sh)}
   .mplay svg.i{width:var(--i-lg);height:var(--i-lg);fill:currentColor;stroke-width:1}
+  .mplay[aria-pressed="true"]{width:auto;padding:0 var(--s-4);gap:var(--s-2)} /* while Play runs it carries the month: the live readout where your thumb is */
+  .mpm{font:var(--t-ui);color:var(--ink);font-variant-numeric:tabular-nums;min-width:3.6em;text-align:left}
   .foot{padding-bottom:calc(var(--s-4) + env(safe-area-inset-bottom))}
   #where,#months,#ivp{scroll-margin-top:calc(var(--s-4) + 40px)} /* clear of the totals line */
 }
@@ -512,8 +508,6 @@ svg text{font-family:var(--txt)}
 @media(max-width:600px){
   .mast{grid-template-columns:minmax(0,1fr);gap:var(--s-2)}.mast>h1,#intro{grid-column:1}#intro{align-self:start;justify-self:start;margin:0;font:var(--t-body-sm);color:var(--ink2)}#intro br{display:none}
   #ttl{white-space:nowrap;font-size:min(36px,calc((100vw - 2 * var(--edge)) / 9.6))}#ttl br{display:none} /* one line: sized to the screen so "307 No's, 7 Yeses-ish" always fits */
-  .hud{position:fixed;left:0;right:0;top:0;margin:0;transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
-  .hud.on{transform:none;opacity:1}
   #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the summary line under it stays: it is the answer */
   #where .ctop>:first-child{margin:0} #vcap{min-height:0} /* phones: the heading hides, its one-line answer stays */
   .flw .key{top:var(--s-1);bottom:auto}.stage.used .key:not(.must){opacity:1}.key .kh{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must) .kh{opacity:0}
@@ -532,7 +526,7 @@ svg text{font-family:var(--txt)}
   #when{font:var(--t-cap);color:var(--ink2);width:3.4em}
 }
 @keyframes playglow{0%{filter:drop-shadow(0 0 0 transparent)}25%{filter:drop-shadow(0 0 3px var(--sh2)) drop-shadow(0 0 1px var(--sh4))}100%{filter:drop-shadow(0 0 0 transparent)}}
-@media(max-width:600px) and (prefers-reduced-motion:reduce){.hud{transition:none}#play.won svg{animation:none}}
+@media(max-width:600px) and (prefers-reduced-motion:reduce){#play.won svg{animation:none}}
 </style>
 </head>
 <body>
@@ -544,7 +538,6 @@ svg text{font-family:var(--txt)}
   <p id="intro">Every answer since Jul 2025. <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
-<div class="hud" id="hud" aria-hidden="true"><span><b id="hmo">Start</b></span><span><b></b><i>no's</i></span><span><b></b><i>interviews</i></span><span><b></b><i>companies</i></span></div>
 <section class="band viz" id="where" aria-labelledby="vh">
   <div class="ctop">
     <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
@@ -1262,7 +1255,7 @@ d3.select(cv).call(d3.drag().container(cv).clickDistance(6).subject(e => findAt(
 cv.style.touchAction = "pan-y"; // one finger scrolls the page, two fingers pinch the web
 cv.addEventListener("pointermove", e => { if (e.pointerType === "touch" || dragging) return; const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n !== hover) { hover = n; cv.style.cursor = n ? "pointer" : "grab"; draw(); } });
 cv.addEventListener("pointerleave", () => { if (dragging) return; hover = null; draw(); });
-const fBand = () => { if (!phoneW() || !sel) return null; const p = $("panel"), hb = $("hud").offsetHeight; /* the tally is sticky: once scrolled it sits at the very top */
+const fBand = () => { if (!phoneW() || !sel) return null; const p = $("panel"), hb = 0;
   return {top: hb, bottom: innerHeight - (p.hidden ? 0 : p.offsetHeight) - S[2]}; };
 function zoomTo(n) {
   if (!webOn() || !W) return;
@@ -1289,7 +1282,6 @@ function renderStats(vis) {
   const iv = intsNow(), cos = new Set([...vis, ...iv].map(a => a.ck));
   const st = $("stats"); if (!st.querySelector("b")) st.innerHTML = `<span><b></b> no's</span> <span><b></b> interviews</span> <span><b></b> companies</span> <span><b></b> months</span>`;
   const sb = st.querySelectorAll("b"); odo(sb[0], vis.length, "sno", true); odo(sb[1], iv.length, "siv", true); odo(sb[2], cos.size, "sco", true); odo(sb[3], cut + 1, "smo");
-  const hb = $("hud").querySelectorAll(":scope>span>b"); hb[0].textContent = cut < 0 ? "Start" : `${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}`; odo(hb[1], vis.length, "hno", true); odo(hb[2], iv.length, "hiv", true); odo(hb[3], cos.size, "hco", true);
 }
 function renderIntro() {
   $("intro").innerHTML = months.length ? `Every answer since ${fmtM(months[0])}. <br>Silence counts as a no.` : ""; // fixed length: the totals line under it does the counting
@@ -1344,7 +1336,11 @@ function renderCaption() { renderKRoles();
   // the answer first, after Monarch: where most no's landed and the worst month so far, bold where it counts
   { const vis = visNow(), fc = {}, mc = {}; for (const a of vis) { fc[a.fam] = (fc[a.fam]||0) + 1; const m = a.date.slice(0,7); mc[m] = (mc[m]||0) + 1; }
     const top = Object.keys(fc).filter(k => k !== "unk").sort((x, y) => fc[y] - fc[x])[0], wm = Object.keys(mc).sort((x, y) => mc[y] - mc[x] || (x < y ? 1 : -1))[0], ms = m => `${MON[+m.slice(5,7)-1]} ’${m.slice(2,4)}`;
-    $("vcap").innerHTML = !vis.length ? "No answers yet. Press play to watch them arrive."
+    // while Play runs or the scrubber sits short of the end, the same line is the live tally (it took over from the sticky bar)
+    const live = playing || cut < months.length - 1, iv = intsNow(), nCo = new Set([...vis, ...iv].map(a => a.ck)).size, mm = $("mplay")?.querySelector(".mpm");
+    if (mm) mm.textContent = cut < 0 ? "" : ms(months[cut]);
+    $("vcap").innerHTML = cut < 0 ? "Before the first answer. Press play to watch them arrive."
+      : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
       : `Most no's: <b>${esc(famName(top))}</b> (${fc[top]}). Worst month: <b>${ms(wm)}</b> (${mc[wm]}).`; }
   /* phones drop the caption above the chart, so its legend lives in the key: the ring part stays, the how-to part fades once used */
   $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "Tap again for details" : "Tap a role or a dot"}</span>` : `${RING} interview · hover a dot for details · click a role to highlight it`;
@@ -1387,7 +1383,7 @@ function liftNow(n) { const b = fBand(); if (!b) return; const st = stage.getBou
   window.scrollTo({top: y, behavior: calm.matches ? "auto" : "smooth"});
   if (webOn()) zoomTo(n); }
 addEventListener("scroll", () => { if (!fOn || performance.now() < fQuiet) return; if (Math.abs(scrollY - fY) > (phoneW() ? 120 : 280)) select(null); }, {passive: true});
-document.addEventListener("click", e => { if (!fOn) return; const t = e.target; if (!t.isConnected || t.closest("#stage, #hud, #panel")) return; select(null); }, true);
+document.addEventListener("click", e => { if (!fOn) return; const t = e.target; if (!t.isConnected || t.closest("#stage, #panel")) return; select(null); }, true);
 function renderPanel() {
   const p = $("panel"), wasOpen = !p.hidden, close = `<button class="x" type="button" id="bk" aria-label="Close details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`, eyb = t => `<p class="eyb">${esc(t)}</p>`;
   const inCut = a => a.date.slice(0,7) <= months[cut];
@@ -1778,8 +1774,8 @@ const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches)
   const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / D)), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
-const setPlay = on => { queueMicrotask(() => $("hud").classList.toggle("on", on || document.querySelector(".mast").getBoundingClientRect().bottom < S[2])); { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
-  { const m = $("mplay"); if (m) { m.innerHTML = on ? ICON.pause : ICON.play; m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
+const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
+  { const m = $("mplay"); if (m) { m.innerHTML = on ? ICON.pause + `<span class="mpm">${cut < 0 ? "" : esc(MON[+months[cut].slice(5,7)-1] + " ’" + months[cut].slice(2,4))}</span>` : ICON.play; m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
 const stop = () => { clearInterval(timer); timer = null; cancelAnimationFrame(rngRaf); rng.step = 1; rng.value = cut; rng.style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%"); setPlay(false); };
 const play = (stay = false) => { // stay: don't scroll the chart into view (the phone nav plays from wherever you are)
   if (timer) return stop();
@@ -1788,7 +1784,7 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   build(); setPlay(true);
   // bring the heading row (where Play lives) and the chart into view together
   if (!stay) { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
-    window.scrollTo({top: scrollY + top - Math.max(S[4] + 44, (innerHeight - h) / 2), /* room for the totals bar */ behavior: calm.matches ? "auto" : "smooth"}); }
+    window.scrollTo({top: scrollY + top - Math.max(S[4], (innerHeight - h) / 2), behavior: calm.matches ? "auto" : "smooth"}); }
   rng.step = "any";
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); if (webOn()) setTimeout(() => fit(MO.move), MO.base); }, calm.matches ? MO.reward : MO.step);
 };
@@ -1809,14 +1805,13 @@ playB.addEventListener("click", () => { userTL = true; play(); });
   let lock = -1, lt = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { lock = -1; spy(); }, 160); };
   tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); const bh = calm.matches ? "auto" : "smooth";
     if (i === 0) { /* Where: lift the chart clear of this nav, as long as its controls stay below the totals bar */
-      const st = stage.getBoundingClientRect(), tl = document.querySelector("#where .tools").getBoundingClientRect(), hb = $("hud").getBoundingClientRect().height;
+      const st = stage.getBoundingClientRect(), tl = document.querySelector("#where .tools").getBoundingClientRect(), hb = 0;
       const navTop = innerHeight - nav.offsetHeight - parseFloat(getComputedStyle(nav).bottom) - S[2];
       const base = secs[0].getBoundingClientRect().top - parseFloat(getComputedStyle(secs[0]).scrollMarginTop || 0);
       const lift = Math.max(0, Math.min(st.bottom - base - navTop, tl.top - base - hb - S[2]));
       return window.scrollTo({top: scrollY + base + lift, behavior: bh}); }
     secs[i].scrollIntoView({behavior: bh, block: "start"}); }));
-  const mast = document.querySelector(".mast"), hud = $("hud"); const hudOn = () => hud.classList.toggle("on", playing || mast.getBoundingClientRect().bottom < S[2]); /* phones: the tally only shows once the headline that says the same numbers has scrolled away, or while Play runs */
-  let q = 0; const spy = () => { q = 0; const vh = innerHeight; hudOn();
+  let q = 0; const spy = () => { q = 0; const vh = innerHeight;
     nav.classList.toggle("on", scrolled && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
     let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; }); if (lock >= 0) k = lock;
     tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
