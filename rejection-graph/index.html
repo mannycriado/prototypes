@@ -61,8 +61,22 @@
 --h-row:32px;--h-ctl-sm:36px;--h-ctl:40px;--h-tap:44px;
 /* radius: controls, then groups and popovers that wrap a control (control + their padding), floating panels, the stage */
 --r-bar:2px;--r-ctl:8px;--r-group:calc(var(--r-ctl) + var(--s-h));--r-pop:calc(var(--r-ctl) + var(--s-h));--r-float:12px;--r-stage:16px;--r-dot:50%;
-/* motion: one easing curve, three durations; only opacity and transform ever animate */
---ease:cubic-bezier(.2,.7,.2,1);--d-fast:120ms;--d-base:200ms;--d-slow:400ms;
+/* motion. Two curves: --ease (out) for anything that arrives, moves or fades; --ease-io (in-out) for breathing and pulses.
+   A duration ladder from a press to an entrance, then the ambient loop periods. JS reads the same tokens (MO in the script),
+   so canvas, d3 and CSS stay in step. Only opacity, transform, filter and box-shadow animate. */
+--ease:cubic-bezier(.2,.7,.2,1);--ease-io:cubic-bezier(.45,0,.55,1);
+--d-fast:120ms;   /* hover, press */
+--d-base:200ms;   /* state changes, small fades */
+--d-slow:400ms;   /* section fades, bars growing, the phone sheet */
+--d-move:560ms;   /* things that travel: scrubber glide, chart pans and zooms */
+--d-pulse:520ms;  /* the interview pulse: lands with the thumb, clears before the next month */
+--d-step:650ms;   /* one month of Play */
+--d-enter:900ms;  /* chart entrances: line draw, sweeps */
+--d-reward:1200ms;/* tap reward shimmer, Play burst, +N drift */
+--d-breathe:4s;   /* ambient: interview rings breathe and ripple, the soap hue turns */
+--d-drift:6s;     /* ambient: the yes count, the big Play ring */
+--d-sheen:9s;     /* ambient: the slow shimmer sweep on text */
+--stagger:50ms;   /* gap between items entering in a row */
 /* dots in lists */
 --dot:8px;
 /* type: one size scale, three text roles (--ink primary, --ink2 secondary, --ink3 muted), weights 400/500/600 */
@@ -131,7 +145,7 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .shw{position:relative;display:inline-block}
 /* the yes count wears the Shimmer and breathes: the soapy colours drift slowly through the digits */
 .yn{background:linear-gradient(100deg,var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-@media(prefers-reduced-motion:no-preference){.yn{animation:ynbreathe 6s ease-in-out infinite}}
+@media(prefers-reduced-motion:no-preference){.yn{animation:ynbreathe var(--d-drift) var(--ease-io) infinite}}
 @keyframes ynbreathe{0%,100%{background-position:0% 50%;filter:brightness(1)}50%{background-position:100% 50%;filter:brightness(1.15)}}
 .ivb svg,#hsvg{overflow:visible}
 .ivb{position:relative}
@@ -171,22 +185,22 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 @keyframes shwin{0%{opacity:0}12%{opacity:1}55%{opacity:.9}100%{opacity:0}}
 @keyframes shbloom{0%{opacity:0}12%{opacity:.3}100%{opacity:0}}
 @keyframes shsweep{from{--sha:0deg}to{--sha:300deg}}
-.btn.won::after,.seg.won::after{animation:shwin 1.2s var(--ease) both}
-.btn.won::before,.seg.won::before{animation:shbloom 1.2s var(--ease) both}
+.btn.won::after,.seg.won::after{animation:shwin var(--d-reward) var(--ease) both}
+.btn.won::before,.seg.won::before{animation:shbloom var(--d-reward) var(--ease) both}
 @media(prefers-reduced-motion:no-preference){
-  .btn.won::after,.seg.won::after{animation:shwin 1.2s var(--ease) both,shsweep 1.2s cubic-bezier(.2,.7,.2,1) both}
-  .btn.won::before,.seg.won::before{animation:shbloom 1.2s var(--ease) both,shsweep 1.2s cubic-bezier(.2,.7,.2,1) both}
+  .btn.won::after,.seg.won::after{animation:shwin var(--d-reward) var(--ease) both,shsweep var(--d-reward) var(--ease) both}
+  .btn.won::before,.seg.won::before{animation:shbloom var(--d-reward) var(--ease) both,shsweep var(--d-reward) var(--ease) both}
 }
 /* the big Play gets the same reward: the button hides at once, so a stand-in (.epburst) blooms where it was and fades */
 .epburst{position:fixed;z-index:3;pointer-events:none;border-radius:50%}
 .epburst::before,.epburst::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
-.epburst::before{filter:blur(8px);animation:shbloom 1s var(--ease) both}
-.epburst::after{inset:-2px;padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:shwin 1s var(--ease) both}
+.epburst::before{filter:blur(8px);animation:shbloom var(--d-reward) var(--ease) both}
+.epburst::after{inset:-2px;padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:shwin var(--d-reward) var(--ease) both}
 @keyframes epglow{0%{opacity:0;transform:scale(.95)}15%{opacity:.4}100%{opacity:0;transform:scale(1.2)}}
 @keyframes epring{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
 @media(prefers-reduced-motion:no-preference){
-  .epburst::before{animation:epglow 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
-  .epburst::after{animation:epring 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
+  .epburst::before{animation:epglow var(--d-reward) var(--ease) both,shsweep var(--d-reward) var(--ease) both}
+  .epburst::after{animation:epring var(--d-reward) var(--ease) both,shsweep var(--d-reward) var(--ease) both}
 }
 /* the totals: one small line under the title (the big ones stay for screen readers only) that sticks to the top as you scroll,
    so they stay in sight while the timeline plays */
@@ -228,7 +242,7 @@ body.focus .key:not(.must){opacity:0}
   .mt .i{width:20px;height:20px;flex:none}
   .mt span{display:block;max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width var(--d-base) var(--ease),margin-left var(--d-base) var(--ease),opacity var(--d-fast) var(--ease)} /* the label grows with its tab instead of popping in */
   .mt.on{flex-grow:2.2;background:var(--glass-bg-on);color:var(--ink);box-shadow:var(--glass-hi)}
-  .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,60ms}
+  .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,var(--stagger)}
   .mt .shr{stroke:url(#shim)}
   .mplay{--bh:56px;width:56px;height:56px;padding:0;border-radius:var(--r-float);flex:none;background:var(--glass-sheen),rgba(24,24,24,.86)}
   .mplay svg.i{width:18px;height:18px;fill:currentColor;stroke-width:1}
@@ -237,7 +251,7 @@ body.focus .key:not(.must){opacity:0}
 }
 @media(max-width:600px) and (prefers-reduced-motion:reduce){.mnav,.mt{transition:none}}
 @keyframes sheetup{from{transform:translateY(100%)}}
-@media(max-width:600px) and (prefers-reduced-motion:no-preference){.card{animation:sheetup 280ms var(--ease)}}
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){.card{animation:sheetup var(--d-slow) var(--ease)}}
 .btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .btn.ghost:hover{background:var(--glass-sheen),var(--glass-bg);border-color:var(--glass-line-h)}
 /* icons: one set (lucide-style line icons), one size and stroke, colored by their text */
@@ -287,8 +301,8 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .el{font:var(--t-fig-label);color:var(--ink)}
 .ec{font:var(--t-cap);color:var(--ink2)}
 @media(prefers-reduced-motion:no-preference){
-  .eb::before{animation:spin 6s linear infinite}
-  .eb::after{animation:eping 2.6s var(--ease) infinite}
+  .eb::before{animation:spin var(--d-drift) linear infinite}
+  .eb::after{animation:eping var(--d-breathe) var(--ease) infinite}
   @keyframes eping{0%{opacity:.6;transform:scale(.82)}100%{opacity:0;transform:scale(1.12)}}
 }
 .view{position:relative;height:min(76vh,740px);min-height:440px;background:var(--bg);border-radius:var(--r-stage)}
@@ -346,9 +360,9 @@ svg text{font-family:var(--txt)}
 /* interview month: the thumb pulses once (0.52s: it peaks as the gliding thumb lands and clears before Play's next month at 0.65s) in the Shimmer's soapy colours. A thin ring and a small glow, about twice the thumb at most */
 @keyframes thumbsoap{0%{box-shadow:0 0 0 0 transparent}22%{box-shadow:0 0 0 2px var(--sh1),0 0 6px 2px var(--sh2)}42%{box-shadow:0 0 0 3px var(--sh2),0 0 8px 3px var(--sh3)}68%{box-shadow:0 0 0 2px var(--sh3),0 0 5px 1px var(--sh4)}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes thumbsoapc{0%,100%{box-shadow:0 0 0 0 transparent}30%,60%{box-shadow:0 0 0 2px var(--sh2)}}
-#rng.ivhit::-webkit-slider-thumb{animation:thumbsoap .52s cubic-bezier(.3,0,.3,1) both}
-#rng.ivhit::-moz-range-thumb{animation:thumbsoap .52s cubic-bezier(.3,0,.3,1) both}
-@media(prefers-reduced-motion:reduce){#rng.ivhit::-webkit-slider-thumb,#rng.ivhit::-moz-range-thumb{animation:thumbsoapc .9s linear both}}
+#rng.ivhit::-webkit-slider-thumb{animation:thumbsoap var(--d-pulse) var(--ease-io) both}
+#rng.ivhit::-moz-range-thumb{animation:thumbsoap var(--d-pulse) var(--ease-io) both}
+@media(prefers-reduced-motion:reduce){#rng.ivhit::-webkit-slider-thumb,#rng.ivhit::-moz-range-thumb{animation:thumbsoapc var(--d-pulse) var(--ease-io) both}}
 #when .ws{display:none}
 #when{font:var(--t-num);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:8ch}
 .duo{display:grid;gap:var(--s-8) var(--gut);margin-top:var(--s-8);align-items:start}
@@ -412,26 +426,26 @@ svg text{font-family:var(--txt)}
 @keyframes swapin{from{opacity:0;transform:translateY(var(--s-1))}}
 .card.swap>*{animation:swapin var(--d-base) var(--ease) both}
   @keyframes shimmove{to{background-position:100% 0}}
-  .shim{animation:shimmove 9s linear infinite}
-  .ods{transition:transform 650ms cubic-bezier(.2,.75,.2,1)}
+  .shim{animation:shimmove var(--d-sheen) linear infinite}
+  .ods{transition:transform var(--d-step) var(--ease)}
   @keyframes dlup{0%{opacity:0;transform:translateY(.4em)}15%{opacity:1}100%{opacity:0;transform:translateY(-1.2em)}}
-  .dl{animation:dlup 1100ms cubic-bezier(.2,.7,.3,1) forwards}
+  .dl{animation:dlup var(--d-reward) var(--ease) forwards}
   @keyframes sbreathe{50%{transform:scale(1.18)}}
-  .sl{transform-box:fill-box;transform-origin:center;animation:sbreathe 4s ease-in-out infinite var(--b)}
+  .sl{transform-box:fill-box;transform-origin:center;animation:sbreathe var(--d-breathe) var(--ease-io) infinite var(--b)}
   @keyframes spin{to{transform:rotate(360deg)}}
-  #refresh:disabled svg{animation:spin 1s linear infinite}
+  #refresh:disabled svg{animation:spin var(--d-reward) linear infinite}
   .ftip{animation:fadein var(--d-fast) var(--ease)}
-  .hist .dr{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 900ms var(--ease) both}
-  .hist .fd{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i,0) * 30ms + 500ms)}
+  .hist .dr{stroke-dasharray:1;stroke-dashoffset:0;animation:draw var(--d-enter) var(--ease) both}
+  .hist .fd{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i,0) * var(--stagger) / 2 + var(--d-move))}
   #wksvg:not(.in) rect,#wksvg:not(.in) text.n{visibility:hidden} /* bars wait for their entrance instead of flashing in full first */
-  .wk .gr{transform-box:fill-box;transform-origin:50% 100%;animation:grow var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * 50ms)}
-  .wk .gn{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 50ms + 240ms)}
-  .ivb .rise{animation:pop var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * 80ms)}
+  .wk .gr{transform-box:fill-box;transform-origin:50% 100%;animation:grow var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * var(--stagger))}
+  .wk .gn{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * var(--stagger) + var(--d-base))}
+  .ivb .rise{animation:pop var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * var(--stagger))}
   /* Play: a ring or dot new this month grows in where it lands */
   @keyframes nwin{from{opacity:0;transform:scale(.2)}}
-  .ivb .nw{transform-box:fill-box;transform-origin:center;animation:nwin 420ms var(--ease) both}
-  .ivb .sweep{animation:sweep 700ms var(--ease) both;animation-delay:120ms}
-  .ivb .pt{transform-box:fill-box;transform-origin:center;animation:ptpop var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 70ms + 200ms)}
+  .ivb .nw{transform-box:fill-box;transform-origin:center;animation:nwin var(--d-slow) var(--ease) both}
+  .ivb .sweep{animation:sweep var(--d-enter) var(--ease) both;animation-delay:var(--d-fast)}
+  .ivb .pt{transform-box:fill-box;transform-origin:center;animation:ptpop var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * var(--stagger) + var(--d-base))}
 }
 /* credit: a heading line that sits level with "About the data", then one item per line */
 .sig{text-align:right}
@@ -481,7 +495,7 @@ svg text{font-family:var(--txt)}
   #play{--sq:var(--h-tap);margin:0 calc(-1 * var(--s-2));background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
   #play:hover{background:none;border-color:transparent}#play:active{background:var(--glass-bg)}
   #play::before,#play::after{display:none} /* bare icon: no box to edge, so the tap reward shows as a brief glow on the glyph */
-  #play.won svg{animation:playglow 1.2s var(--ease) both}
+  #play.won svg{animation:playglow var(--d-reward) var(--ease) both}
   #when{font:var(--t-cap);color:var(--ink2);width:3.4em}
 }
 @keyframes playglow{0%{filter:drop-shadow(0 0 0 transparent)}25%{filter:drop-shadow(0 0 3px var(--sh2)) drop-shadow(0 0 1px var(--sh4))}100%{filter:drop-shadow(0 0 0 transparent)}}
@@ -983,19 +997,23 @@ const fcm = (k, m) => { if (m <= 0) return fc(k); const q = Math.round(Math.min(
 // the Shimmer palette, cycled: u runs 0..1 around pink → violet → teal → gold → pink
 let SH = [];
 const pal = u => { if (!SH.length) return colors["--ink"]; u = ((u % 1) + 1) % 1 * SH.length; const i = Math.floor(u), f = u - i, a = SH[i], z = SH[(i + 1) % SH.length]; return `rgb(${a.map((v, k) => Math.round(v + (z[k] - v) * f)).join(",")})`; };
-const shimT = () => calm.matches ? 0 : performance.now() / 4000;
-const BEAM = 4200; // one beam's trip, and one ripple; slow enough to read as calm
+// Motion tokens, read once from the CSS so canvas and d3 timings match the stylesheet (ms)
+const MO = (() => { const cs = getComputedStyle(document.documentElement), ms = n => { const v = cs.getPropertyValue(n).trim(); return v.endsWith("ms") ? parseFloat(v) : parseFloat(v) * 1000; };
+  const o = {ease: cs.getPropertyValue("--ease").trim() || "cubic-bezier(.2,.7,.2,1)"}; for (const k of ["fast", "base", "slow", "move", "pulse", "step", "enter", "reward", "breathe", "drift", "sheen"]) o[k] = ms("--d-" + k) || 0; o.stagger = ms("--stagger") || 50; return o; })();
+{ const an = document.querySelector("#shimdefs [dur]"); if (an) an.setAttribute("dur", MO.drift / 1000 + "s"); } // SMIL can't read CSS vars
+const shimT = () => calm.matches ? 0 : performance.now() / MO.breathe;
+const BEAM = MO.breathe; // one beam's trip, and one ripple; slow enough to read as calm
 // interview pulse: w breathes 0..1 (~4s), q is a ripple that grows out and fades (~2.6s); both still under reduced motion
-const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / 650 + ph), ripple = ph => calm.matches ? 1 : ((performance.now() / BEAM + ph / 6.283) % 1);
+const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / (MO.breathe / 6.283) + ph), ripple = ph => calm.matches ? 1 : ((performance.now() / BEAM + ph / 6.283) % 1);
 // the glint: a soft band of light that travels a trail from (ax,ay) into the node at (bx,by); the line itself never changes shape.
 // p is 0..1 along the trail; the gradient runs a little past both ends so the band's tail and head always sit inside it
 // p runs 0..1.3: it reaches the node at 1 (the same moment the ripple starts), then its tail slides in and fades out
-const glintP = ph => calm.matches || playing ? -1 : ((performance.now() / BEAM + ph / 6.283 + 1 / 1.3) % 1) * 1.3, glintA = p => (p > 1 ? Math.max(0, 1 - (p - 1) / .3) : 1) * Math.min(1, (performance.now() - playEnd) / 900);
+const glintP = ph => calm.matches || playing ? -1 : ((performance.now() / BEAM + ph / 6.283 + 1 / 1.3) % 1) * 1.3, glintA = p => (p > 1 ? Math.max(0, 1 - (p - 1) / .3) : 1) * Math.min(1, (performance.now() - playEnd) / MO.enter);
 const glint = (c, ax, ay, bx, by, p, col) => { const dx = bx - ax, dy = by - ay, g = c.createLinearGradient(ax - dx * .3, ay - dy * .3, ax + dx * 1.35, ay + dy * 1.35), at = t => (t + .3) / 1.65, clear = col.replace("rgb(", "rgba(").replace(")", ",0)");
   g.addColorStop(0, clear); g.addColorStop(at(p - .28), clear); g.addColorStop(at(p), col); g.addColorStop(at(p + .02), clear); g.addColorStop(1, clear); return g; };
 // the soap signature: every shimmer mark breathes
 // SVG marks: one shared clock (negative delays) so a re-render picks up mid-breath instead of restarting
-const life = (x, y, r, i, mark) => { const now = performance.now(); return `<g style="--b:${(-(now % 4000) / 1000 - i * .57).toFixed(2)}s"><g class="sl">${mark}</g></g>`; };
+const life = (x, y, r, i, mark) => { const now = performance.now(); return `<g style="--b:${(-(now % MO.breathe) / 1000 - i * .57).toFixed(2)}s"><g class="sl">${mark}</g></g>`; };
 // a sheen across a circle: the palette laid along a diameter that turns with u
 const sheen = (c, x, y, r, u) => { const a = u * 6.283, g = c.createLinearGradient(x + Math.cos(a) * r, y + Math.sin(a) * r, x - Math.cos(a) * r, y - Math.sin(a) * r); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); return g; };
 
@@ -1048,7 +1066,7 @@ function reveal(n) {
   }
   if (sx0 >= fx) return;
   const shift = sx1 - sx0 <= W - fx - S[4] ? fx - sx0 : fx + (W - fx) / 2 - (sx0 + sx1) / 2;
-  d3.select(cv).transition().duration(dur(500)).call(zoom.transform, tr.translate(shift / tr.k, 0));
+  d3.select(cv).transition().duration(dur(MO.move)).call(zoom.transform, tr.translate(shift / tr.k, 0));
 }
 function size() {
   const r = fig.getBoundingClientRect(); W = r.width; H = r.height; dpr = window.devicePixelRatio || 1;
@@ -1059,7 +1077,7 @@ function size() {
   if (nodes.length && simGo()) sim.alpha(Math.max(sim.alpha(), .3)).restart();
   draw();
 }
-function fit(ms = 700) { if (!nodes.length || !W || !webOn()) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const n of nodes) { x0=Math.min(x0,n.x-n.r); y0=Math.min(y0,n.y-n.r); x1=Math.max(x1,n.x+n.r); y1=Math.max(y1,n.y+n.r+18); } const k = Math.max(1, Math.min(2.2, (W-40)/(x1-x0), (H-B.t-B.b)/(y1-y0))); d3.select(cv).transition().duration(dur(ms)).ease(d3.easeCubicOut).call(zoom.transform, d3.zoomIdentity.translate(W/2,(H + B.t - B.b)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)).on("end", () => { if (sel) reveal(sel); }); } // a selection made elsewhere (Flow) never ends up under the card
+function fit(ms = MO.move) { if (!nodes.length || !W || !webOn()) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const n of nodes) { x0=Math.min(x0,n.x-n.r); y0=Math.min(y0,n.y-n.r); x1=Math.max(x1,n.x+n.r); y1=Math.max(y1,n.y+n.r+18); } const k = Math.max(1, Math.min(2.2, (W-40)/(x1-x0), (H-B.t-B.b)/(y1-y0))); d3.select(cv).transition().duration(dur(ms)).ease(d3.easeCubicOut).call(zoom.transform, d3.zoomIdentity.translate(W/2,(H + B.t - B.b)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)).on("end", () => { if (sel) reveal(sel); }); } // a selection made elsewhere (Flow) never ends up under the card
 
 function build() {
   const gv = allNow();
@@ -1213,7 +1231,7 @@ function zoomTo(n) {
   const {x0, y0, x1, y1} = grpBox(n), fx = freeX(), fw = W - fx;
   const b = fBand(), vh = b ? Math.min(H, b.bottom - b.top) : H; /* in phone focus the canvas is lifted to the tally, so only its top part shows above the sheet */
   const k = Math.max(1, Math.min(4, (fw-96)/(x1-x0), (vh-64)/(y1-y0)));
-  d3.select(cv).transition().duration(dur(650)).call(zoom.transform, d3.zoomIdentity.translate(fx + fw/2, vh/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
+  d3.select(cv).transition().duration(dur(MO.move)).call(zoom.transform, d3.zoomIdentity.translate(fx + fw/2, vh/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
 }
 cv.addEventListener("dblclick", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n) { if (sel !== n) select(n); zoomTo(n); } else fit(); });
 cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), n = findAt(e.clientX - r.left, e.clientY - r.top);
@@ -1265,11 +1283,11 @@ function renderWeek(vis) {
     r.setAttribute("y", y); r.setAttribute("height", Math.max(0, h)); r.style.fill = on ? "var(--no)" : "var(--ink3)"; r.style.opacity = on ? 1 : .55;
     n.setAttribute("y", y - S[2]); n.setAttribute("class", "n" + (on ? " hi" : "")); n.innerHTML = (on ? `<tspan class="up">▲</tspan> ` : "") + cnt[d];
     if (enter) { r.classList.add("gr"); n.classList.add("gn"); }
-    if (ease) { const o = {duration: 320, easing: "cubic-bezier(.2,.7,.2,1)"};
+    if (ease) { const o = {duration: MO.slow, easing: MO.ease};
       if (h > .5 && Math.abs(hv - h) > .5) r.animate([{transform: `scaleY(${hv / h})`}, {transform: "none"}], o);
       if (Math.abs(nv - (y - S[2])) > .5) n.animate([{transform: `translateY(${nv - (y - S[2])}px)`}, {transform: "none"}], o); } });
   if (enter) svg.classList.add("in");
-  if (enter) { clearTimeout(svg._gr); svg._gr = setTimeout(() => svg.querySelectorAll(".gr,.gn").forEach(el => el.classList.remove("gr", "gn")), 1400); }
+  if (enter) { clearTimeout(svg._gr); svg._gr = setTimeout(() => svg.querySelectorAll(".gr,.gn").forEach(el => el.classList.remove("gr", "gn")), MO.enter + MO.move); }
   wkPrev = {H2, W2, tops, cnt: key, entered: (!fresh && !!wkPrev?.entered) || enter};
   svg.setAttribute("aria-label", "Rejections by weekday: " + order.map(d => `${D[d].slice(0, -1)} ${cnt[d]}${d === hi ? " (most)" : ""}`).join(", "));
 }
@@ -1318,14 +1336,14 @@ function renderSR() {
 let panelFor = null; // which selection the open panel shows, so switching between dots crossfades its content
 /* Focus mode follows the details panel: on while it's open, off when it closes (any path: close, Esc, Play, a tap outside) */
 let fOn = false, fY = 0, fQuiet = 0;
-function setFocus(on) { if (on === fOn) return; fOn = on; document.body.classList.toggle("focus", on); if (on) { fY = scrollY; fQuiet = performance.now() + 400; }
-  if (!on && webOn() && phoneW()) fit(500); }
+function setFocus(on) { if (on === fOn) return; fOn = on; document.body.classList.toggle("focus", on); if (on) { fY = scrollY; fQuiet = performance.now() + MO.slow; }
+  if (!on && webOn() && phoneW()) fit(MO.move); }
 /* phones: lift the chart up to the tally so the selection sits in the space above the sheet */
-function focusLift(n) { fQuiet = performance.now() + 900; requestAnimationFrame(() => requestAnimationFrame(() => { if (sel === n || sel?.id === n.id) liftNow(n); })); } /* measured after the layout settles */
+function focusLift(n) { fQuiet = performance.now() + MO.enter; requestAnimationFrame(() => requestAnimationFrame(() => { if (sel === n || sel?.id === n.id) liftNow(n); })); } /* measured after the layout settles */
 function liftNow(n) { const b = fBand(); if (!b) return; const st = stage.getBoundingClientRect(), band = b.bottom - b.top;
   let top = b.top; // web: the chart's top meets the tally, then zoomTo frames the group in what shows
   if (!webOn()) { const e = fends.find(e => e.k === n.fam); if (e) top = Math.min(b.top, Math.max(b.bottom - st.height, b.top + band / 2 - e.y)); }
-  const y = Math.max(0, scrollY + st.top - top); fY = y; fQuiet = performance.now() + 900;
+  const y = Math.max(0, scrollY + st.top - top); fY = y; fQuiet = performance.now() + MO.enter;
   window.scrollTo({top: y, behavior: calm.matches ? "auto" : "smooth"});
   if (webOn()) zoomTo(n); }
 addEventListener("scroll", () => { if (!fOn || performance.now() < fQuiet) return; if (Math.abs(scrollY - fY) > (phoneW() ? 120 : 280)) select(null); }, {passive: true});
@@ -1358,7 +1376,7 @@ function renderPanel() {
 let ivGeo = null, ivHov = null, ivPrev = null; // marks and dots under the pointer, for the overlay
 // Odometer: every digit is a strip [blank, 0..9] that slides to its new place, and a "+N" in the sheen floats up when a count grows.
 // Values are remembered by key, so a section that re-renders still rolls from the old number; a live +N survives the re-render too.
-const odoPrev = {}, odoLive = {}, DL_MS = 1100;
+const odoPrev = {}, odoLive = {}, DL_MS = MO.reward;
 function odo(el, val, key, delta) {
   if (!el) return; const s = String(val), old = odoPrev[key], now = performance.now(); odoPrev[key] = s;
   const pos = ch => /\d/.test(ch) ? +ch + 1 : 0, isD = ch => ch === "" || /\d/.test(ch);
@@ -1468,7 +1486,7 @@ function renderFlow() {
   const now = performance.now(), still = calm.matches; let busy = false; const seen = new Set();
   for (const p of fpts) { const k = p.a.ck + "|" + p.a.role + "|" + p.a.date + "|" + p.a.iv; seen.add(k);
     if (!fBorn.has(k)) fBorn.set(k, fInit && !still ? now : -1e9);
-    const age = now - fBorn.get(k), t = Math.min(1, age / 400); p.g = easeOut(t); p.m = Math.min(1, Math.max(0, (age - 700) / 1400)); if (t < 1 || p.m < 1) busy = true; }
+    const age = now - fBorn.get(k), t = Math.min(1, age / MO.slow); p.g = easeOut(t); p.m = Math.min(1, Math.max(0, (age - MO.step) / MO.reward)); if (t < 1 || p.m < 1) busy = true; }
   for (const k of fBorn.keys()) if (!seen.has(k)) fBorn.delete(k);
   for (const k of fams) { const tg = cnt[k] || 0; if (fInit && !still && fTg[k] != null && tg !== fTg[k]) { if (tg > fTg[k]) fDl[k] = {n: tg - fTg[k], t0: now}; else delete fDl[k]; } fTg[k] = tg; if (fDl[k] && now - fDl[k].t0 < DL_MS) busy = true; if (fShow[k] == null || still || !fInit) fShow[k] = tg; else { fShow[k] += (tg - fShow[k]) * .14; if (Math.abs(tg - fShow[k]) < .4) fShow[k] = tg; } if (fShow[k] !== tg) busy = true; }
   fInit = true;
@@ -1479,7 +1497,7 @@ function renderFlow() {
   if (fNow) { fLast = fNow; fLastSk = skNow; }
   // focus eases on a clock: in over 300ms, back out over 600ms with a soft start, so letting go of a selection fades rather than snaps
   if (ftg !== fTgt) { fTgt = ftg; fFrom = ffk; fT0 = now; }
-  { const k = still ? 1 : Math.min(1, (now - fT0) / (ftg ? 300 : 600)), e = ftg ? 1 - Math.pow(1 - k, 3) : k * k * (3 - 2 * k); ffk = k >= 1 ? ftg : fFrom + (ftg - fFrom) * e; } if (ffk !== ftg) busy = true;
+  { const k = still ? 1 : Math.min(1, (now - fT0) / (ftg ? MO.slow : MO.move)), e = ftg ? 1 - Math.pow(1 - k, 3) : k * k * (3 - 2 * k); ffk = k >= 1 ? ftg : fFrom + (ftg - fFrom) * e; } if (ffk !== ftg) busy = true;
   const focus = fNow || (ffk > 0 ? fLast : null), f = ffk;
   const dark = isDark(); c.lineCap = "round";
   // time axis, kept quiet: where the search starts, where it is now, and a tick where the year turns
@@ -1578,7 +1596,7 @@ const ENTER = {hist: false, wk: false, iv: false};
 const HM = {l:S[7], r:S[4], t:S[7], b:S[10]};
 // The scrubber's thumb gives a short soapy pulse each time the timeline lands on a month with an interview (not on load, not on redraws)
 let pulseCut = null; const ivPulse = () => { if (cut === pulseCut) return; const was = pulseCut; pulseCut = cut; if (was === null || cut < 0 || !INTS.some(a => a.date.startsWith(months[cut]))) return;
-  const r = $("rng"); r.classList.remove("ivhit"); void r.offsetWidth; r.classList.add("ivhit"); clearTimeout(r._ivt); r._ivt = setTimeout(() => r.classList.remove("ivhit"), calm.matches ? 950 : 560); };
+  const r = $("rng"); r.classList.remove("ivhit"); void r.offsetWidth; r.classList.add("ivhit"); clearTimeout(r._ivt); r._ivt = setTimeout(() => r.classList.remove("ivhit"), MO.pulse + MO.stagger); };
 function renderHist() {
   { const ep = $("eplay"); if (ep) { ep.hidden = cut >= 0 || playing; $("eplayc").textContent = `${months.length} months, one at a time`; } }
   $("when").innerHTML = cut < 0 ? "Start" : `<span class="wl">${fmtM(months[cut])}</span><span class="ws">${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}</span>`; $("rng").setAttribute("aria-valuetext", cut < 0 ? "Before the first answer" : "Through " + fmtM(months[cut]));
@@ -1624,7 +1642,7 @@ function renderHist() {
   // the month label stays centred on the marker and slides to a stop at either edge, instead of flipping its alignment
   const hlE = svg.querySelector(".hl"), hw = hlE ? hlE.getComputedTextLength() / 2 : 0, lx = Math.max(hw, Math.min(W2 - hw, cx)); if (hlE) hlE.setAttribute("x", lx);
   // Play steps one month on: the new stretch of line draws in and the marker, its label and the month's rings glide over from last month
-  if (glide) { const o = {duration: 480, easing: "cubic-bezier(.2,.7,.2,1)"}, dx = histPrev.cx - cx;
+  if (glide) { const o = {duration: MO.move, easing: MO.ease}, dx = histPrev.cx - cx;
     svg.querySelector(".hseg")?.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {...o, fill: "forwards"});
     svg.querySelector(".hmk")?.animate([{transform: `translateX(${dx}px)`}, {transform: "none"}], o);
     svg.querySelector(".hmr")?.animate([{transform: `translateY(${histPrev.cy - cy}px)`}, {transform: "none"}], o);
@@ -1688,7 +1706,7 @@ function setView(v, save) {
 }
 document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && b.dataset.v !== view) setView(b.dataset.v, true); });
 $("fitb").addEventListener("click", () => fit());
-const zstep = f => d3.select(cv).transition().duration(dur(350)).call(zoom.scaleBy, f, [W/2, (H + B.t - B.b)/2]);
+const zstep = f => d3.select(cv).transition().duration(dur(MO.slow)).call(zoom.scaleBy, f, [W/2, (H + B.t - B.b)/2]);
 $("zin").addEventListener("click", () => zstep(1.6));
 $("zout").addEventListener("click", () => zstep(1/1.6));
 const root = document.documentElement;
@@ -1702,7 +1720,7 @@ const rng = $("rng"), playB = $("play");
 rng.addEventListener("input", () => { userTL = true; const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
 // Play: the thumb and the filled track slide from month to month instead of stepping
 let rngRaf = 0;
-const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches) return; const t0 = performance.now(), D = 560, n = months.length;
+const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches) return; const t0 = performance.now(), D = MO.move, n = months.length;
   const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / D)), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
@@ -1718,7 +1736,7 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   if (!stay) { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
     window.scrollTo({top: scrollY + top - Math.max(S[4] + 44, (innerHeight - h) / 2), /* room for the totals bar */ behavior: calm.matches ? "auto" : "smooth"}); }
   rng.step = "any";
-  timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); if (webOn()) setTimeout(() => fit(360), 250); }, calm.matches ? 1200 : 650);
+  timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); if (webOn()) setTimeout(() => fit(MO.move), MO.base); }, calm.matches ? MO.reward : MO.step);
 };
 playB.addEventListener("click", () => { userTL = true; play(); });
 
@@ -1726,7 +1744,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
 { const p = $("panel"), ph = matchMedia("(max-width:600px)"); let sy = null, dy = 0;
   p.addEventListener("touchstart", e => { if (!ph.matches || p.scrollTop > 0 || e.target.closest("button,a")) return; sy = e.touches[0].clientY; dy = 0; p.style.transition = "none"; }, {passive: true});
   p.addEventListener("touchmove", e => { if (sy == null) return; dy = Math.max(0, e.touches[0].clientY - sy); p.style.transform = dy ? `translateY(${dy}px)` : ""; }, {passive: true});
-  const end = () => { if (sy == null) return; sy = null; const t = calm.matches ? 0 : 200; p.style.transition = `transform ${t}ms cubic-bezier(.2,.7,.2,1)`;
+  const end = () => { if (sy == null) return; sy = null; const t = calm.matches ? 0 : MO.base; p.style.transition = `transform ${t}ms ${MO.ease}`;
     if (dy > 80) { p.style.transform = "translateY(100%)"; setTimeout(() => { select(null); p.style.transform = p.style.transition = ""; }, t); }
     else { p.style.transform = ""; setTimeout(() => { p.style.transition = ""; }, t); } };
   p.addEventListener("touchend", end); p.addEventListener("touchcancel", end); }
@@ -1760,7 +1778,7 @@ const epBurst = () => { const eb = document.querySelector("#eplayb .eb"); if (!e
   const a = eb.getBoundingClientRect(), d = document.createElement("div");
   d.className = "epburst"; d.setAttribute("aria-hidden", "true");
   Object.assign(d.style, {left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px"});
-  document.body.append(d); setTimeout(() => d.remove(), 1100); };
+  document.body.append(d); setTimeout(() => d.remove(), MO.reward + MO.base); };
 $("eplayb").addEventListener("click", () => { userTL = true; epBurst(); play(); playB.focus({preventScroll: true}); });
 
 
@@ -1775,7 +1793,7 @@ function payloadRows(res) {
 }
 // the Shimmer as a reward: any button or the toggle gets one iridescent sweep when it's clicked or tapped
 document.addEventListener("click", e => { const c = e.target.closest?.(".btn,.seg"); if (!c || c.disabled) return;
-  c.classList.remove("won"); void c.offsetWidth; c.classList.add("won"); clearTimeout(c._won); c._won = setTimeout(() => c.classList.remove("won"), 1300); });
+  c.classList.remove("won"); void c.offsetWidth; c.classList.add("won"); clearTimeout(c._won); c._won = setTimeout(() => c.classList.remove("won"), MO.reward + MO.base); });
 const stamp = () => { const d = new Date(); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`; };
 const fresh = $("fresh"), rb = $("refresh");
 if (typeof window.claude?.use === "function") { rb.hidden = false; rb.closest(".sync").hidden = false; } // Refresh only works inside Claude, where the Sheets connector lives
@@ -1796,7 +1814,7 @@ rb.addEventListener("click", async () => {
 if (PORTFOLIO) { $("portl").href = PORTFOLIO; $("byl").href = PORTFOLIO; $("port").hidden = false; }
 
 let rt = null;
-const ro = new ResizeObserver(() => { if (!webOn()) return; readColors(); size(); clearTimeout(rt); rt = setTimeout(fit, 250); }); ro.observe(fig);
+const ro = new ResizeObserver(() => { if (!webOn()) return; readColors(); size(); clearTimeout(rt); rt = setTimeout(fit, 250); }); ro.observe(fig); // 250ms: a resize debounce, not motion
 // redraw only the chart whose box really changed size. The interviews block only cares about its width: its height
 // follows its own content, and redrawing on that would cut short the animations a Play step just started
 const roSz = new Map(), roDo = {hist: () => renderHist(), flw: () => { renderFlow(); renderCaption(); }, wk: () => renderWeek(visNow()), ivp: () => renderInterviews()};
@@ -1805,7 +1823,7 @@ const ro2 = new ResizeObserver(es => { if (!months.length) return; for (const e 
 for (const id of ["hist", "flw", "wk", "ivp"]) ro2.observe($(id));
 // Play each chart's entrance once, when it first scrolls into view
 if (!calm.matches && "IntersectionObserver" in window) {
-  const plan = {hist: ["hist", renderHist, 1600], wk: ["wk", () => renderWeek(visNow()), 1000], ivp: ["iv", renderInterviews, 1400]};
+  const plan = {hist: ["hist", renderHist, MO.enter + MO.move + MO.base], wk: ["wk", () => renderWeek(visNow()), MO.slow + MO.move], ivp: ["iv", renderInterviews, MO.enter + MO.move]}; // how long each section counts as entering
   const io = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; const [k, fn, ms] = plan[e.target.id]; io.unobserve(e.target); ENTER[k] = true; fn(); setTimeout(() => { ENTER[k] = false; }, ms); } }, {threshold: .25});
   for (const id of Object.keys(plan)) io.observe($(id));
 }
