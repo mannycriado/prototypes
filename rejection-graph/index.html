@@ -295,6 +295,11 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .stage{position:relative}
 .eplay{position:absolute;inset:0;display:grid;place-items:center;z-index:var(--z-over);pointer-events:none}
 .eplay[hidden]{display:none}
+/* before the first Play: the scrubber and month wait (space kept, out of tab order), then blur, fade and slide in */
+#rng,#when{transition:opacity var(--d-slow) var(--ease),filter var(--d-slow) var(--ease),translate var(--d-slow) var(--ease),visibility 0s}
+body.pre #rng,body.pre #when{opacity:0;visibility:hidden;filter:blur(6px);translate:calc(-1 * var(--s-3)) 0}
+#when{transition-delay:var(--stagger)}
+@media(prefers-reduced-motion:reduce){#rng,#when{transition:none}}
 .stage[data-view=flow] .eplay{right:var(--dock,0)}
 #eplayb{pointer-events:auto;display:grid;justify-items:center;gap:var(--s-2);padding:var(--s-4);background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;border-radius:var(--r-float)}
 .eb{position:relative;display:grid;place-items:center;width:var(--w-eb);aspect-ratio:1;margin-bottom:var(--s-2);border-radius:var(--r-dot);border:1px solid var(--ctl-line);background:var(--ctl-sheen),var(--ctl-bg);box-shadow:var(--ctl-hi);-webkit-backdrop-filter:var(--ctl-blur);backdrop-filter:var(--ctl-blur);transition:transform var(--d-base) var(--ease),background-color var(--d-fast) var(--ease)}
@@ -549,7 +554,7 @@ svg text{font-family:var(--txt)}
 }
 </style>
 </head>
-<body>
+<body class="pre">
 <svg class="shimdefs" id="shimdefs" aria-hidden="true" focusable="false"><defs><linearGradient id="shim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sh1)"/><stop offset=".33" style="stop-color:var(--sh2)"/><stop offset=".66" style="stop-color:var(--sh3)"/><stop offset="1" style="stop-color:var(--sh4)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient></defs></svg>
 <main class="sheet">
 <header class="mast">
@@ -1017,12 +1022,12 @@ function parse(rows) {
 }
 const ivNote = () => "Interview";
 
-let userTL = false, scrolled = false, epGone = false, autoP = false; /* userTL: the visitor has played, scrubbed or picked something, so autoplay leaves them be */
+let userTL = false, scrolled = false, epGone = false, autoP = false, revealed = false, revealT0 = -1e9; /* userTL: the visitor has played, scrubbed or picked something, so autoplay leaves them be */
 let loaded = false, playing = false, playEnd = -1e9; // playing: the timeline is running (beams wait for it to finish)
 let APPS = [], INTS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map(), tr = d3.zoomIdentity;
 let hideUnk = false; // the legend (and its unknown-roles toggle) was cut; every role type shows
 let view = "flow"; try { const v = localStorage.getItem("rejgraph-view"); if (v === "web" || v === "flow") view = v; } catch {}
-const HS = new URLSearchParams(location.hash.slice(1)); if (HS.get("view") === "web" || HS.get("view") === "flow") view = HS.get("view");
+const HS = new URLSearchParams(location.hash.slice(1)); if (HS.has("month") || HS.has("view")) { revealed = true; document.body.classList.remove("pre"); } /* a shared link to a month or view starts revealed */ if (HS.get("view") === "web" || HS.get("view") === "flow") view = HS.get("view");
 const say = t => { const s = document.getElementById("say"); if (s) { s.textContent = ""; setTimeout(() => { s.textContent = t; }, 50); } };
 const pos = new Map();
 const $ = id => document.getElementById(id);
@@ -1167,7 +1172,9 @@ function build() {
   renderAll();
 }
 const epSync = () => { const ep = $("eplay"); if (!ep || !months.length) return; const pill = cut >= 0;
-  ep.hidden = playing || (pill && (epGone || userTL || phoneW() || cut < months.length - 1)); ep.classList.toggle("pill", pill); };
+  ep.hidden = playing || (pill && revealed && (epGone || userTL || phoneW() || cut < months.length - 1)); ep.classList.toggle("pill", pill); }; // before the reveal, Play is the one thing to do, on every screen
+/* the reveal: one switch, flipped by every way in (Play, scrubbing, picking a role or dot, the view toggle, a deep link); it never re-hides */
+function reveal() { if (revealed) return; revealed = true; revealT0 = calm.matches ? -1e9 : performance.now(); document.body.classList.remove("pre"); epSync(); if (months.length) renderFlow(); }
 let hashT = 0; const syncTime = () => { const past = months.length && cut < months.length - 1, ms = cut < 0 ? "Start" : `${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}`;
   document.body.classList.toggle("past", !!past); document.querySelectorAll(".asof").forEach(a => { a.querySelector(".am").textContent = past ? ms : ""; a.setAttribute("aria-label", past ? `Showing ${cut < 0 ? "the start" : "through " + fmtM(months[cut])}. Back to today` : "Back to today"); a.tabIndex = past ? 0 : -1; });
   epSync(); clearTimeout(hashT); hashT = setTimeout(() => { if (playing) return; const q = new URLSearchParams(); if (view === "web") q.set("view", "web"); if (past && cut >= 0) q.set("month", months[cut]); const s = q.toString();
@@ -1307,7 +1314,7 @@ cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), n = fi
   if (n?.hub && phoneW() && isTouch(e) && wPick?.id !== n.id && sel?.id !== n.id) { wPick = n; sel = null; hover = null; renderPanel(); renderCaption(); draw(); return; }
   select(n); });
 function select(n, center) {
-  if (n) { userTL = true; epGone = true; epSync(); } sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
+  if (n) { userTL = true; epGone = true; reveal(); epSync(); } sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
   if (n && center) zoomTo(n); else if (n) reveal(n);
   if (n && phoneW()) focusLift(n);
 }
@@ -1602,9 +1609,12 @@ function renderFlow() {
   if (hl) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = LW.base; c.beginPath(); c.arc(hl.x, hl.y, 6, 0, 7); c.stroke(); }
   c.globalAlpha = 1; c.textAlign = "left";
   const sk = skNow || (ffk > 0 && !fNow ? fLastSk : null);
-  for (const e of fends) { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
+  fends.forEach((e, ri) => { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
     c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
-    const tx = e.x + 3 + HR + (phone ? S[2] : S[3]); // one left edge for every role: past the largest possible dot, so labels never shift as dots grow
+    // before the reveal only the dots show; then each row's number and name fade and slide in, top to bottom
+    const rv = !revealed ? 0 : Math.min(1, Math.max(0, (now - revealT0 - ri * MO.stagger) / MO.slow)), rve = 1 - (1 - rv) ** 3; if (revealed && rv < 1) busy = true;
+    if (!rve) return; c.globalAlpha *= rve;
+    const tx = e.x + 3 + HR + (phone ? S[2] : S[3]) + (1 - rve) * S[3]; // one left edge for every role: past the largest possible dot, so labels never shift as dots grow
     const fs = phone ? FS.ui : FS["fig-md"], by = e.y + (phone ? 0 : 5); c.fillStyle = cc; c.font = `500 ${fs}px ${DISP}`;
     // desktop: numbers right-align in a slot as wide as the biggest final count, so every role name starts on one line.
     // phones: number and name stack, both flush left
@@ -1616,7 +1626,7 @@ function renderFlow() {
     // picked on a phone: a ring on the hub and a "Details ›" cue under the name say a second tap opens more
     if (phone && e.k === fPick && !sel) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = LW.base; c.beginPath(); c.arc(e.x, e.y, e.r + 3, 0, 7); c.stroke();
       c.fillStyle = colors["--ink"]; c.font = `500 ${FS.micro}px ${TXT}`; c.fillText("Details ›", tx, e.y + 28); }
-  }
+  });
   c.globalAlpha = 1;
   if (busy && !fRaf) fRaf = requestAnimationFrame(() => { fRaf = 0; renderFlow(); });
   drawIv(); ivGo();
@@ -1659,7 +1669,7 @@ function ivLoop(now) { ivRaf = 0; if (calm.matches || view !== "flow" || !flowSe
 function ivGo() { if (!ivRaf) ivRaf = requestAnimationFrame(ivLoop); }
 new IntersectionObserver(es => { flowSeen = es[0].isIntersecting; if (flowSeen) ivGo(); }).observe($("flw"));
 document.addEventListener("visibilitychange", ivGo);
-const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + S[2] || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < BP ? 3 : 0)) < (fcv.clientWidth < BP ? 20 : 16)));
+const fendAt = (x, y) => !revealed ? null : fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + S[2] || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < BP ? 3 : 0)) < (fcv.clientWidth < BP ? 20 : 16)));
 // Interviews win: their rings get a wider target (16px mouse, 26px touch) and beat any nearby dot or role label
 const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = isTouch(e); let best = null, bd = t ? 18 : 9, iv = null, ivd = t ? 26 : S[4]; // finger slop: touch is wider than the pointer
   for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (p.a.iv && p.g > .3) { if (dd < ivd) { ivd = dd; iv = p; } } else if (dd < bd) { bd = dd; best = p; } } return [iv || best, x, y]; };
@@ -1745,7 +1755,7 @@ function renderHist() {
   histPrev = on0 ? {cut, cx, cy, lx} : null;
 }
 { const h = $("hist"); let down = false, lastPT = "", t0 = null, dragged = false;
-  const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { cut = i; $("rng").value = i; build(); } };
+  const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { reveal(); cut = i; $("rng").value = i; build(); } };
   h.addEventListener("pointerdown", e => { lastPT = e.pointerType; if (e.pointerType === "touch") { t0 = {x: e.clientX, y: e.clientY, id: e.pointerId}; dragged = false; return; } const r = h.getBoundingClientRect(); if (ringAt(e.clientX - r.left, e.clientY - r.top)) return; down = true; h.setPointerCapture(e.pointerId); pick(e); });
   h.addEventListener("click", e => { if (!isTouch(e) || dragged) return; const r = h.getBoundingClientRect(), g = ringAt(e.clientX - r.left, e.clientY - r.top, 20); if (g || hring) return showRing(g); pick(e); });
   // Hovering an interview ring shows that interview; hovering a month point shows its count
@@ -1800,7 +1810,7 @@ function setView(v, save) {
   else { sim.stop(); renderFlow(); }
   renderCaption();
 }
-document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && b.dataset.v !== view) { epGone = true; setView(b.dataset.v, true); syncTime(); } });
+document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && b.dataset.v !== view) { epGone = true; reveal(); setView(b.dataset.v, true); syncTime(); } });
 $("fitb").addEventListener("click", () => fit());
 const zstep = f => d3.select(cv).transition().duration(dur(MO.slow)).call(zoom.scaleBy, f, [W/2, (H + B.t - B.b)/2]);
 $("zin").addEventListener("click", () => zstep(1.6));
@@ -1826,14 +1836,14 @@ rng.addEventListener("pointerdown", e => { if (timer) stop(); if (e.pointerType 
   const mv = ev => go(ev), up = () => { rng.removeEventListener("pointermove", mv); rng.removeEventListener("pointerup", up); rng.removeEventListener("pointercancel", up); };
   rng.addEventListener("pointermove", mv); rng.addEventListener("pointerup", up); rng.addEventListener("pointercancel", up); });
 rng.addEventListener("keydown", e => { if (timer && e.key.toLowerCase() !== "k") stop(); });
-rng.addEventListener("input", () => { userTL = true; const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
+rng.addEventListener("input", () => { userTL = true; reveal(); const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
 // Play: the thumb and the filled track slide from month to month instead of stepping
 let rngRaf = 0;
 const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches) return; const t0 = performance.now(), D = MO.move, n = months.length;
   const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / D)), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
-const setPlay = on => { if (playing && !on) playEnd = performance.now(); playing = on; if (!on) autoP = false; epSync(); if (!on && months.length) syncTime(); if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
+const setPlay = on => { if (on) reveal(); if (playing && !on) playEnd = performance.now(); playing = on; if (!on) autoP = false; epSync(); if (!on && months.length) syncTime(); if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
   { $("mnav")?.classList.toggle("playing", on); const m = $("mplay"); if (m) { // built once, so the month can slide open from nothing; only the icon swaps after that
     if (!m.querySelector(".mpm")) m.innerHTML = `<span class="mpi"></span><span class="mpm" aria-hidden="true"></span>`;
     m.querySelector(".mpi").innerHTML = on ? ICON.pause : ICON.play; const mm = m.querySelector(".mpm"), mi = Math.max(0, cut); if (months.length) mm.textContent = `${MON[+months[mi].slice(5,7)-1]} ’${months[mi].slice(2,4)}`;
