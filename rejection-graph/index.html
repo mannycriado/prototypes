@@ -920,22 +920,13 @@ function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); re
 let fk = 0, lastF = null, fkRaf = 0;
 const focusNode = () => hover || sel || (fk > 0 ? lastF : null);
 function lit(id) { const f = focusNode(); if (!f) return 1; const k = (id === f.id || adj.get(f.id)?.has(id)) ? 1 : 0.1; return 1 - fk * (1 - k); }
-// Role-type hubs are drawn as wireframe globes in their role colour: 6 meridians that turn slowly, 5 parallels, a faint fill
+// Role-type hubs: a solid disc in the role colour with its count inside, the same mark as the Flow dock
 function globe(n, al) {
-  const {x, y, r} = n, col = fc(n.fam), lw = 1 / tr.k, rot = calm.matches ? .35 : performance.now() / 9000;
-  ctx.fillStyle = colors["--bg"]; ctx.globalAlpha = al; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-  ctx.fillStyle = col; ctx.globalAlpha = al * .14; ctx.fill();
-  ctx.strokeStyle = col; ctx.lineWidth = lw;
-  for (let i = 0; i < 12; i++) {
-    const l = rot + i * Math.PI / 6, s = Math.sin(l), front = Math.cos(l) > 0;
-    ctx.globalAlpha = al * (front ? .85 : .22); ctx.beginPath();
-    if (s >= 0) ctx.ellipse(x, y, Math.max(.01, r * s), r, 0, -Math.PI / 2, Math.PI / 2);
-    else ctx.ellipse(x, y, Math.max(.01, -r * s), r, 0, Math.PI / 2, Math.PI * 1.5);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = al * .7;
-  for (const lat of [-60, -30, 0, 30, 60]) { const a = lat * Math.PI / 180, py = y - r * Math.sin(a), hw = r * Math.cos(a); ctx.beginPath(); ctx.moveTo(x - hw, py); ctx.lineTo(x + hw, py); ctx.stroke(); }
-  ctx.globalAlpha = al; ctx.lineWidth = 1.5 / tr.k; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  const {x, y, r} = n, fs = r * .62;
+  ctx.globalAlpha = al; ctx.fillStyle = fc(n.fam); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  if (fs * tr.k < 9) return; // the count shows only where it can be read
+  ctx.save(); ctx.fillStyle = colors["--bg"]; ctx.font = `600 ${fs}px ${DISP}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(n.n, x, y + fs * .05); ctx.restore();
 }
 function draw() {
   for (const n of nodes) pos.set(n.id, {x:n.x, y:n.y});
@@ -985,19 +976,25 @@ function draw() {
   }
   cand.sort((a, b) => (b.hub - a.hub) || (!!b.iv - !!a.iv) || (b === f) - (a === f) || b.r - a.r);
   const ph = W < 600, boxes = [], hit = (x0, y0, x1, y1) => boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
+  // hub discs carry their count, so no label may cross one
+  for (const n of nodes) if (n.hub && (!f || lit(n.id) === 1)) boxes.push([n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]);
   for (const n of cand) {
     const scr = n.hub ? (ph ? 13 : 16) : n.iv ? (ph ? 12.5 : 14.5) : (ph ? 12.5 : 13.5), fs = scr / tr.k;
     ctx.font = `${n.hub || n.iv ? 600 : 500} ${fs}px ${DISP}`;
     const hw = ctx.measureText(n.label).width / 2 + 2/tr.k, lx = Math.max(tr.invertX(6) + hw, Math.min(tr.invertX(W - 6) - hw, n.x));
     const ys = [n.y + n.r + fs + 1, n.y - n.r - 4/tr.k];
     if (n.hub) for (let i = 1; i < 5; i++) ys.push(ys[0] + i * fs * 1.05, ys[1] - i * fs * 1.05);
-    let y = null;
-    for (const t of ys) if (!hit(lx - hw, t - fs, lx + hw, t + fs * .25)) { y = t; break; }
-    if (y === null) { if (!n.hub && n !== f) continue; y = ys[0]; }
-    boxes.push([lx - hw, y - fs, lx + hw, y + fs * .25]);
+    // spots to try: below, above, then (for companies) beside the dot
+    const spots = ys.map(t => [lx, t]), gap = 5/tr.k, my = n.y + fs * .35;
+    if (!n.hub) for (const sx of [n.x + n.r + gap + hw, n.x - n.r - gap - hw]) if (sx - hw >= tr.invertX(6) && sx + hw <= tr.invertX(W - 6)) spots.push([sx, my]);
+    let at = null;
+    for (const [sx, t] of spots) if (!hit(sx - hw, t - fs, sx + hw, t + fs * .25)) { at = [sx, t]; break; }
+    if (at === null) { if (!n.hub && n !== f) continue; at = spots[0]; }
+    const [lxx, y] = at;
+    boxes.push([lxx - hw, y - fs, lxx + hw, y + fs * .25]);
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 4/tr.k; ctx.strokeText(n.label, lx, y);
-    ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lx, y);
+    ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 4/tr.k; ctx.strokeText(n.label, lxx, y);
+    ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lxx, y);
   }
   ctx.globalAlpha = 1;
 }
