@@ -246,6 +246,19 @@ body.focus .key:not(.must){opacity:0}
   .mdiv{flex:none;width:1px;align-self:stretch;margin:var(--s-2) 0;background:var(--ctl-line)}
   .mplay{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:var(--h-tap);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink);font:var(--t-ui);cursor:pointer;position:relative;z-index:var(--z-raise);transition:background-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
   .mplay:hover{background-color:var(--ctl-bg-h)}.mplay:active{background-color:var(--ctl-bg-on)}
+  /* The timeline rides in the nav on phones: hidden until Play, then its own row above the tabs, and the bar's Play steps aside */
+  .mpill{flex-wrap:wrap}
+  .mpill>.tlrow{order:-1;flex:0 0 100%;display:flex;align-items:center;gap:var(--s-2);max-height:var(--h-tap);margin-bottom:var(--s-1);padding:0 var(--s-2) 0 0;overflow:hidden;
+    transition:max-height var(--d-slow) var(--ease),margin-bottom var(--d-slow) var(--ease),opacity var(--d-slow) var(--ease),filter var(--d-slow) var(--ease),visibility 0s}
+  body.pre .mpill>.tlrow{max-height:0;margin-bottom:0;opacity:0;filter:blur(6px);visibility:hidden}
+  .mpill>.tlrow #play{--sq:var(--h-tap);margin:0;border-radius:var(--r-ctl)}
+  .mpill>.tlrow #when{width:3.4em}
+  .mpill .mthumb{top:auto;height:var(--h-tap);bottom:var(--s-1)} /* the chip stays on the tab row */
+  body:not(.pre) .mpill.tl>.mdiv,body:not(.pre) .mpill.tl>.mplay{display:none}
+  @media(prefers-reduced-motion:reduce){.mpill>.tlrow{transition:none}}
+  /* with the timeline gone from the header, the chart's legend joins the toggle's row */
+  #where .tools{min-height:var(--h-tap)}
+  #where .flw .key{top:calc(-1 * (var(--h-tap) / 2 + var(--s-3) + var(--s-2)));bottom:auto} /* centered on the toggle row */
   .mpi{display:grid;place-items:center}
   .mplay svg.i{width:var(--i);height:var(--i);fill:currentColor;stroke-width:1} /* filled glyph: one step smaller so it weighs the same as the stroked tab icons */
   .mplay{width:auto;min-width:var(--h-tap);padding:0;gap:0;transition:padding var(--d-spring) var(--ease-spring),gap var(--d-spring) var(--ease-spring)}
@@ -1180,7 +1193,7 @@ function build() {
 const epSync = () => { const ep = $("eplay"); if (!ep || !months.length) return; const pill = cut >= 0;
   ep.hidden = playing || (pill && revealed && (epGone || userTL || phoneW() || cut < months.length - 1)); ep.classList.toggle("pill", pill); }; // before the reveal, Play is the one thing to do, on every screen
 /* the reveal: one switch, flipped by every way in (Play, scrubbing, picking a role or dot, the view toggle, a deep link); it never re-hides */
-function reveal() { if (revealed) return; revealed = true; revealT0 = calm.matches ? -1e9 : performance.now(); document.body.classList.remove("pre"); epSync(); if (months.length) renderFlow(); }
+function unveil() { if (revealed) return; revealed = true; revealT0 = calm.matches ? -1e9 : performance.now(); document.body.classList.remove("pre"); epSync(); if (months.length) renderFlow(); dispatchEvent(new Event("scroll")); } /* the timeline's first showing; the scroll nudge brings in the phone nav that now carries the scrubber */
 let hashT = 0; const syncTime = () => { const past = months.length && cut < months.length - 1, ms = cut < 0 ? "Start" : `${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}`;
   document.body.classList.toggle("past", !!past); document.querySelectorAll(".asof").forEach(a => { a.querySelector(".am").textContent = past ? ms : ""; a.setAttribute("aria-label", past ? `Showing ${cut < 0 ? "the start" : "through " + fmtM(months[cut])}. Back to today` : "Back to today"); a.tabIndex = past ? 0 : -1; });
   epSync(); clearTimeout(hashT); hashT = setTimeout(() => { if (playing) return; const q = new URLSearchParams(); if (view === "web") q.set("view", "web"); if (past && cut >= 0) q.set("month", months[cut]); const s = q.toString();
@@ -1321,7 +1334,7 @@ cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), n = fi
   if (n?.hub && phoneW() && isTouch(e) && wPick?.id !== n.id && sel?.id !== n.id) { wPick = n; sel = null; hover = null; renderPanel(); renderCaption(); draw(); return; }
   select(n); });
 function select(n, center) {
-  if (n) { userTL = true; epGone = true; reveal(); epSync(); } sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
+  if (n) { userTL = true; epGone = true; unveil(); epSync(); } sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
   if (n && center) zoomTo(n); else if (n) reveal(n);
   if (n && phoneW()) focusLift(n);
 }
@@ -1763,7 +1776,7 @@ function renderHist() {
   histPrev = on0 ? {cut, cx, cy, lx} : null;
 }
 { const h = $("hist"); let down = false, lastPT = "", t0 = null, dragged = false;
-  const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { reveal(); cut = i; $("rng").value = i; build(); } };
+  const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { unveil(); cut = i; $("rng").value = i; build(); } };
   h.addEventListener("pointerdown", e => { lastPT = e.pointerType; if (e.pointerType === "touch") { t0 = {x: e.clientX, y: e.clientY, id: e.pointerId}; dragged = false; return; } const r = h.getBoundingClientRect(); if (ringAt(e.clientX - r.left, e.clientY - r.top)) return; down = true; h.setPointerCapture(e.pointerId); pick(e); });
   h.addEventListener("click", e => { if (!isTouch(e) || dragged) return; const r = h.getBoundingClientRect(), g = ringAt(e.clientX - r.left, e.clientY - r.top, 20); if (g || hring) return showRing(g); pick(e); });
   // Hovering an interview ring shows that interview; hovering a month point shows its count
@@ -1818,7 +1831,7 @@ function setView(v, save) {
   else { sim.stop(); renderFlow(); }
   renderCaption();
 }
-document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && b.dataset.v !== view) { epGone = true; reveal(); setView(b.dataset.v, true); syncTime(); } });
+document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && b.dataset.v !== view) { epGone = true; unveil(); setView(b.dataset.v, true); syncTime(); } });
 $("fitb").addEventListener("click", () => fit());
 const zstep = f => d3.select(cv).transition().duration(dur(MO.slow)).call(zoom.scaleBy, f, [W/2, (H + B.t - B.b)/2]);
 $("zin").addEventListener("click", () => zstep(1.6));
@@ -1844,18 +1857,18 @@ rng.addEventListener("pointerdown", e => { if (timer) stop(); if (e.pointerType 
   const mv = ev => go(ev), up = () => { rng.removeEventListener("pointermove", mv); rng.removeEventListener("pointerup", up); rng.removeEventListener("pointercancel", up); };
   rng.addEventListener("pointermove", mv); rng.addEventListener("pointerup", up); rng.addEventListener("pointercancel", up); });
 rng.addEventListener("keydown", e => { if (timer && e.key.toLowerCase() !== "k") stop(); });
-rng.addEventListener("input", () => { userTL = true; reveal(); const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
+rng.addEventListener("input", () => { userTL = true; unveil(); const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
 // Play: the thumb and the filled track slide from month to month instead of stepping
 let rngRaf = 0;
 const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches) return; const t0 = performance.now(), D = MO.move, n = months.length;
   const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / D)), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
-const setPlay = on => { if (on) reveal(); if (playing && !on) playEnd = performance.now(); playing = on; if (!on) autoP = false; epSync(); if (!on && months.length) syncTime(); if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
+const setPlay = on => { if (on) unveil(); if (playing && !on) playEnd = performance.now(); playing = on; if (!on) autoP = false; epSync(); if (!on && months.length) syncTime(); if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
   { $("mnav")?.classList.toggle("playing", on); const m = $("mplay"); if (m) { // built once, so the month can slide open from nothing; only the icon swaps after that
     if (!m.querySelector(".mpm")) m.innerHTML = `<span class="mpi"></span><span class="mpm" aria-hidden="true"></span>`;
     m.querySelector(".mpi").innerHTML = on ? ICON.pause : ICON.play; const mm = m.querySelector(".mpm"), mi = Math.max(0, cut); if (months.length) mm.textContent = `${MON[+months[mi].slice(5,7)-1]} ’${months[mi].slice(2,4)}`;
-    if (on && !m.classList.contains("wide")) { void m.offsetWidth; m.classList.add("wide"); $("mnav").classList.add("wide"); } m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
+    if (on && !m.classList.contains("wide") && !$("mnav").contains(playB)) { void m.offsetWidth; m.classList.add("wide"); $("mnav").classList.add("wide"); } m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
 const stop = () => { clearInterval(timer); timer = null; cancelAnimationFrame(rngRaf); rng.step = 1; rng.value = cut; rng.style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%"); setPlay(false); };
 const play = (stay = false) => { // stay: don't scroll the chart into view (the phone nav plays from wherever you are)
   if (timer) return stop();
@@ -1881,18 +1894,21 @@ playB.addEventListener("click", () => { userTL = true; play(); });
     else { p.style.transform = ""; setTimeout(() => { p.style.transition = ""; }, t); } };
   p.addEventListener("touchend", end); p.addEventListener("touchcancel", end); }
 // Phone nav: section tabs that follow the scroll, and Play/Pause that works from anywhere on the page
-{ const nav = $("mnav"), mp = $("mplay"), tabs = [...nav.querySelectorAll(".mt")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
+{ const nav = $("mnav"), mp = $("mplay"), tl = document.querySelector(".tlrow"), tlHome = tl.parentNode, tabs = [...nav.querySelectorAll(".mt")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
   mp.innerHTML = ICON.play; mp.addEventListener("click", () => { userTL = true; play(true); });
   /* a tapped tab stays lit while the page scrolls to it, so the tabs it passes don't flash on the way */
   // one chip slides between tabs. Its target is worked out from the flex ratios, so it heads for where the growing tab will end up
   const pill = nav.querySelector(".mpill"), chip = document.createElement("span"); chip.className = "mthumb"; chip.setAttribute("aria-hidden", "true"); pill.prepend(chip);
-  let chipK = -1; const placeChip = k => { if (k < 0) return; const cs = getComputedStyle(pill), g = parseFloat(cs.columnGap) || 0, rest = [...pill.children].filter(e => e !== chip && !tabs.includes(e)).reduce((a, e) => a + e.offsetWidth + g, 0), /* Play and its divider share the bar */
+  let chipK = -1; const placeChip = k => { if (k < 0) return; const cs = getComputedStyle(pill), g = parseFloat(cs.columnGap) || 0, rest = [...pill.children].filter(e => e !== chip && e !== tl && !tabs.includes(e) && e.offsetWidth).reduce((a, e) => a + e.offsetWidth + g, 0), /* Play and its divider share the bar */
       W = pill.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - rest; if (W <= 0) return;
     const P = parseFloat(getComputedStyle(tabs[0]).paddingLeft) * 2, G = parseFloat(getComputedStyle(nav).getPropertyValue("--mt-grow")) || 2.2;
     const gr = tabs.map((t, i) => i === k ? G : 1), free = W - g * (tabs.length - 1) - P * tabs.length, sum = gr.reduce((a, x) => a + x, 0);
     let x = parseFloat(cs.paddingLeft); for (let i = 0; i < k; i++) x += P + free * gr[i] / sum + g;
     chip.style.setProperty("--mx", x + "px"); chip.style.setProperty("--mw", P + free * gr[k] / sum + "px");
     if (chipK < 0) requestAnimationFrame(() => chip.classList.add("ready")); chipK = k; };
+  // phones: the timeline (Play, scrubber, month) moves into this bar; wider screens keep it beside the Flow/Web toggle
+  const phM = matchMedia("(max-width:600px)"), seatTL = () => { const inNav = phM.matches; if (inNav ? tl.parentNode !== pill : tl.parentNode !== tlHome) (inNav ? pill : tlHome).append(tl); pill.classList.toggle("tl", inNav); placeChip(chipK); };
+  phM.addEventListener("change", seatTL); seatTL();
   new ResizeObserver(() => placeChip(chipK)).observe(mp); // Play widens to carry the month: the tabs give up that room, so the chip follows
   new ResizeObserver(() => { if (chipK < 0) return; chip.classList.remove("ready"); placeChip(chipK); requestAnimationFrame(() => requestAnimationFrame(() => chip.classList.add("ready"))); }).observe(pill); // the pill resizes as Play opens: the chip follows it frame by frame, no spring chase
   new MutationObserver(() => placeChip(chipK)).observe(nav, {attributes: true, attributeFilter: ["class"]}); // Play on/off changes the tab shares: the chip springs to the new size
@@ -1908,7 +1924,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
   /* the nav steps aside while the closing link passes underneath it, so "See my work" is never covered */
   const cta = $("portl"), ctaUnder = () => { if (!cta || !cta.offsetParent) return false; const r = cta.getBoundingClientRect(), top = innerHeight - nav.offsetHeight - parseFloat(getComputedStyle(nav).bottom) - S[2]; return r.bottom > top && r.top < innerHeight; };
   let q = 0; const spy = () => { q = 0; const vh = innerHeight;
-    nav.classList.toggle("on", scrolled && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3 && !ctaUnder()); // in over the charts, out for the title and the closing note
+    nav.classList.toggle("on", (scrolled || revealed) && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3 && !ctaUnder()); // in over the charts, out for the title and the closing note
     let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; }); if (lock >= 0) k = lock;
     if (k !== chipK) placeChip(k); tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
   addEventListener("scroll", () => { if (scrollY > 24) scrolled = true; if (lock >= 0) unlockSoon(); if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
