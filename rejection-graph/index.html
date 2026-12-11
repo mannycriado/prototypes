@@ -347,6 +347,20 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .card .x{position:absolute;top:var(--s-2);right:var(--s-2);display:grid;place-items:center;width:var(--h-row);height:var(--h-row);padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--ink3);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
 .card .x:hover{color:var(--ink);background:var(--glass-bg-h)}
 .card .x svg{width:var(--i);height:var(--i);stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;fill:none}
+/* rows, after Monarch: an avatar, a name over a muted line, a figure over a muted date. One card, hairlines between rows */
+.rows{list-style:none;margin:var(--s-4) 0 0;padding:0;border-top:1px solid var(--rule2)}
+.rows>li{border-bottom:1px solid var(--rule2)}.rows>li:last-child{border-bottom:0}
+.row{display:grid;grid-template-columns:var(--h-row) minmax(0,1fr) auto;gap:var(--s-3);align-items:center;width:100%;min-height:calc(var(--h-row) + 2 * var(--s-3));padding:var(--s-2) 0;background:none;border:0;color:var(--ink);text-align:left;font:inherit}
+button.row{cursor:pointer}button.row:hover .nm{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.av{width:var(--h-row);height:var(--h-row);border-radius:var(--r-dot);display:grid;place-items:center;font:500 var(--fs-cap)/var(--lh-solid) var(--disp);color:var(--k);background:color-mix(in srgb,var(--k) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 32%,transparent)}
+.av svg.i{width:var(--i-sm);height:var(--i-sm)}
+.av.iv{position:relative;box-shadow:none}.av.iv::before{content:"";position:absolute;inset:0;border-radius:var(--r-dot);padding:1.5px;background:conic-gradient(var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.row .tx{display:grid;gap:var(--s-h);min-width:0}
+.row .nm{font:var(--t-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .nm.wr{white-space:normal;text-wrap:pretty}
+.row .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sub,.row .fg small{font:var(--t-meta);color:var(--ink3);font-variant-numeric:tabular-nums}
+.row .fg{display:grid;gap:var(--s-h);justify-items:end;font:var(--t-num);color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+#vcap b{font-weight:500;color:var(--ink)}
 .apps{list-style:none;margin:var(--s-4) 0 0;padding:var(--s-4) 0 0;border-top:1px solid var(--rule2);display:grid;gap:var(--s-3)}
 .apps li{font:var(--t-ui);color:var(--ink);display:grid;gap:var(--s-h)}
 .apps .d{color:var(--ink3);font:var(--t-meta);font-variant-numeric:tabular-nums}
@@ -500,8 +514,8 @@ svg text{font-family:var(--txt)}
   #ttl{white-space:nowrap;font-size:min(36px,calc((100vw - 2 * var(--edge)) / 9.6))}#ttl br{display:none} /* one line: sized to the screen so "307 No's, 7 Yeses-ish" always fits */
   .hud{position:fixed;left:0;right:0;top:0;margin:0;transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .hud.on{transform:none;opacity:1}
-  #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#vcap{display:none}
-  #where .ctop>:first-child{display:none}
+  #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the summary line under it stays: it is the answer */
+  #where .ctop>:first-child{margin:0} #vcap{min-height:0;font:var(--t-cap);color:var(--ink2)} /* phones: the heading hides, its one-line answer stays */
   .flw .key{top:var(--s-1);bottom:auto}.stage.used .key:not(.must){opacity:1}.key .kh{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must) .kh{opacity:0}
 }
 /* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
@@ -961,6 +975,8 @@ const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","
 const fmtD = d => { const [y,m,dd] = d.split("-").map(Number); return `${MON[m-1]} ${dd}, ${y}`; };
 const fmtM = k => { if (!k) return "the start"; const [y,m] = k.split("-").map(Number); return `${MON[m-1]} ${y}`; };
 const ageDays = d => { const [y,m,dd] = d.split("-").map(Number); return (Date.now() - Date.UTC(y, m-1, dd)) / 864e5; };
+const initial = s => (String(s).trim().match(/[A-Za-z0-9]/) || ["·"])[0].toUpperCase();
+const shortD = d => { const [y,m,dd] = d.split("-").map(Number); return `${MON[m-1]} ${dd} ’${String(y).slice(2)}`; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 // An interview is Pending (no company, no role) while it's under 45 days old, or when the snapshot stores it that way
@@ -1325,12 +1341,14 @@ let krLast = null;
 function renderCaption() { renderKRoles();
   const ph = phoneW(), cos = new Map(); for (const a of visNow()) cos.set(a.ck, (cos.get(a.ck)||0) + 1);
   $("vh").textContent = webOn() ? "The web of no's" : "Where they went";
-  $("vcap").innerHTML = webOn()
-    ? `Bigger dots said no more than once. A ring ${RING} is an interview.`
-    : `Each dot is an application. A ring ${RING} is an interview.`;
+  // the answer first, after Monarch: where most no's landed and the worst month so far, bold where it counts
+  { const vis = visNow(), fc = {}, mc = {}; for (const a of vis) { fc[a.fam] = (fc[a.fam]||0) + 1; const m = a.date.slice(0,7); mc[m] = (mc[m]||0) + 1; }
+    const top = Object.keys(fc).filter(k => k !== "unk").sort((x, y) => fc[y] - fc[x])[0], wm = Object.keys(mc).sort((x, y) => mc[y] - mc[x] || (x < y ? 1 : -1))[0], ms = m => `${MON[+m.slice(5,7)-1]} ’${m.slice(2,4)}`;
+    $("vcap").innerHTML = !vis.length ? "No answers yet. Press play to watch them arrive."
+      : `Most no's: <b>${esc(famName(top))}</b> (${fc[top]}). Worst month: <b>${ms(wm)}</b> (${mc[wm]}).`; }
   /* phones drop the caption above the chart, so its legend lives in the key: the ring part stays, the how-to part fades once used */
-  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "Tap again for details" : "Tap a role or a dot"}</span>` : "Hover a dot for details · click a role to highlight it";
-  $("wkey").classList.toggle("must", !!wPick); $("wkey").innerHTML = ph ? `<span>${RING} interview · big dot = several no's</span><span class="kh"> · ${wPick ? "Tap again for details" : "Tap a role or a dot"}</span>` : "Click a dot for details · drag to move · double-click to zoom";
+  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "Tap again for details" : "Tap a role or a dot"}</span>` : `${RING} interview · hover a dot for details · click a role to highlight it`;
+  $("wkey").classList.toggle("must", !!wPick); $("wkey").innerHTML = ph ? `<span>${RING} interview · big dot = several no's</span><span class="kh"> · ${wPick ? "Tap again for details" : "Tap a role or a dot"}</span>` : `${RING} interview · big dot = several no's · click a dot for details · drag to move`;
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
 function renderLegend() {
@@ -1381,12 +1399,12 @@ function renderPanel() {
     } else {
       const nr = apps.filter(a => !a.iv).length, ni = apps.length - nr;
       const cap = [ni ? plural(ni, "interview") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
-      p.innerHTML = `${close}${eyb("Company · " + famName(sel.fam), kv(sel.fam))}<h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="apps">${apps.map(a => `<li style="--k:${kv(a.fam)}"><div>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</div><span class="d">${esc(fmtD(a.date))}</span>${a.iv ? `<span class="t">${RING}${esc(ivNote(a))}</span>` : ""}</li>`).join("")}</ul>`;
+      p.innerHTML = `${close}${eyb("Company · " + famName(sel.fam), kv(sel.fam))}<h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : "No"}<small>${esc(shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
     }
   } else if (sel && sel.hub) {
     const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
-    const cos = new Map(); for (const a of apps) { const c = cos.get(a.ck) || {label: a.co, n: 0}; c.n++; cos.set(a.ck, c); }
-    p.innerHTML = `${close}${eyb("Role type", kv(sel.fam))}<h3 style="color:${kv(sel.fam)}">${esc(sel.label)}</h3><p class="cap">${plural(apps.length, "application")} · ${plural(cos.size, "company").replace("companys", "companies")}${ni ? " · " + plural(ni, "interview") : ""}</p><ul class="rlist">${[...cos].sort((a,b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)).map(([ck, c]) => `<li><button class="rk" type="button" data-ck="${esc(ck)}"><span>${esc(c.label)}</span><b>${c.n}</b></button></li>`).join("")}</ul>`;
+    const cos = new Map(); for (const a of apps) { const c = cos.get(a.ck) || {label: a.co, n: 0, iv: 0, last: "", pend: a.pend, role: ""}; c.n++; if (a.iv) c.iv++; if (a.date > c.last) { c.last = a.date; c.role = a.fam === "unk" ? "Role not logged" : a.role; } cos.set(a.ck, c); }
+    p.innerHTML = `${close}${eyb("Role type", kv(sel.fam))}<h3 style="color:${kv(sel.fam)}">${esc(sel.label)}</h3><p class="cap">${plural(apps.length, "application")} · ${plural(cos.size, "company").replace("companys", "companies")}${ni ? " · " + plural(ni, "interview") : ""}</p><ul class="rows" style="--k:${kv(sel.fam)}">${[...cos].sort((a,b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)).map(([ck, c]) => { const nn = c.n - c.iv; return `<li><button class="row" type="button" data-ck="${esc(ck)}"><span class="av${c.iv ? " iv" : ""}" aria-hidden="true">${c.pend ? ICON.clock : esc(initial(c.label))}</span><span class="tx"><span class="nm">${esc(c.label)}</span><span class="sub">${esc(c.pend ? "Waiting to hear back" : c.n === 1 ? c.role : plural(c.n, "application"))}</span></span><span class="fg">${c.iv ? `<span class="yn">Interview</span>` : `${nn} ${nn === 1 ? "no" : "no's"}`}<small>${esc(c.pend ? fmtM(c.last.slice(0,7)) : shortD(c.last))}</small></span></button></li>`; }).join("")}</ul>`;
   }
   p.hidden = !sel; if (!sel) p.innerHTML = ""; setFocus(!!sel);
   if (sel && wasOpen && panelFor !== sel.id) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
