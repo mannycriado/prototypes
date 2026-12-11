@@ -62,13 +62,39 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;text-wrap:balance}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 table.sr-only{display:block}
 .sheet{max-width:1320px;margin:0 auto;padding:0 var(--edge) var(--s-7);display:block}
-.mast{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-4) var(--s-9);align-items:end;padding:var(--s-2) 0 var(--s-6);border-bottom:1px solid var(--rule)}
+/* Layout grid: one 12-column track for every section (6 on tablets, 4 on phones); sections place their parts on it */
+:root{--cols:12;--gut:var(--s-6)}
+@media(max-width:999px){:root{--cols:6;--gut:var(--s-5)}}
+@media(max-width:600px){:root{--cols:4;--gut:var(--s-4)}}
+.mast,.ctop,.duo,.end,.foot{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.mast>h1{grid-column:1/span 4}
+#intro{grid-column:span 3;max-width:32ch}
+.stats{grid-column:span 5;justify-self:end;display:grid;grid-template-columns:repeat(2,auto);gap:var(--s-2) var(--s-6)}
+.ctop>:first-child{grid-column:1/span 5}.ctop>.tools{grid-column:6/-1;justify-self:end}
+.duo>.wkb{grid-column:1/span 5}.duo>.ivb{grid-column:7/-1}
+.endt{grid-column:1/span 6}.end>.site{grid-column:8/-1}
+.foot>div{grid-column:1/span 8}.foot>.sig{grid-column:9/-1;justify-self:end}
+@media(max-width:999px){
+  .mast>h1,#intro{grid-column:span 3}.stats{grid-column:1/-1;justify-self:start;grid-template-columns:repeat(4,auto)}
+  .ctop>:first-child,.ctop>.tools{grid-column:1/-1;justify-self:start}
+  .duo>.wkb{grid-column:1/span 3}.duo>.ivb{grid-column:4/-1}
+  .endt{grid-column:1/-1}.end>.site{grid-column:1/span 4}
+  .foot>div{grid-column:1/span 4}.foot>.sig{grid-column:5/-1}
+}
+@media(max-width:600px){
+  .mast>h1,#intro,.duo>.wkb,.duo>.ivb,.end>.site,.foot>div,.foot>.sig{grid-column:1/-1}
+  .stats{grid-template-columns:repeat(2,auto)}.foot>.sig{justify-self:start}
+}
+/* secondary CTA: outline, fills slate on hover */
+.btn2{display:inline-flex;align-items:center;gap:var(--s-2);min-height:var(--h-ctl);padding:0 var(--s-4);border:1px solid var(--rule);border-radius:var(--r-ctl);color:var(--ink);font:500 var(--fs-ui) var(--txt);text-decoration:none;transition:background-color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}
+.btn2:hover{background:var(--btn);border-color:var(--btn-line)}
+.btn2:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.go .btn2 svg.i{margin-left:0;vertical-align:0}
+.mast{display:grid;gap:var(--s-4) var(--gut);align-items:end;padding:var(--s-2) 0 var(--s-6);border-bottom:1px solid var(--rule)}
 h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
-.intro{justify-self:end}
 .stats{margin:0 0 var(--s-2);font:500 var(--fs-h3)/var(--lh-snug) var(--disp);color:var(--ink2)}
 .stats b{font:600 var(--fs-fig)/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
-.stats span{white-space:nowrap;margin-right:var(--s-4)}
-.stats span:last-child{margin-right:0}
+.stats>span{white-space:nowrap}
 .ring{display:inline-block;width:.8em;height:.8em;vertical-align:-.02em;margin:0 .1em;fill:none;stroke:var(--ink);stroke-width:1.5}
 .stats .ring{width:.7em;height:.7em;stroke-width:1.6}
 /* the Shimmer: only the interviews get it. An iridescent sweep (pink, violet, teal, gold) that slowly drifts */
@@ -78,6 +104,13 @@ h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
 .tsp{position:absolute;width:.26em;height:.26em}
 .ivb svg,#hsvg{overflow:visible}
 .ivb{position:relative}
+/* odometer digits: a hidden placeholder keeps the baseline, the strip slides inside a clip */
+.od{position:relative;display:inline-block;clip-path:inset(0 -.05em)}
+.odp{visibility:hidden}
+.ods{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;text-align:center}
+.ods>span{height:1em;line-height:1}
+.stats b,.ivr .fig b{position:relative}
+.dl{position:absolute;left:100%;top:-.1em;margin-left:.08em;font-size:.4em;line-height:1;white-space:nowrap;opacity:0;pointer-events:none;background:linear-gradient(100deg,var(--sh1),var(--sh2),var(--sh3),var(--sh4));-webkit-background-clip:text;background-clip:text;color:transparent}
 #itip{max-width:min(260px,100%)}
 .shim{background:linear-gradient(100deg,var(--sh1) 0%,var(--sh2) 12.5%,var(--sh3) 25%,var(--sh4) 37.5%,var(--sh1) 50%,var(--sh2) 62.5%,var(--sh3) 75%,var(--sh4) 87.5%,var(--sh1) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
@@ -110,8 +143,7 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .sw{display:inline-block;width:18px;height:2px;background:var(--ink);vertical-align:middle;margin:0 var(--s-h) var(--s-h)}
 .band{padding:var(--section) 0 0}
 /* header row: fixed breakpoints (not wrap-when-full) so the controls never jump between Flow and Web */
-.ctop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-3) var(--s-5);align-items:end;margin-bottom:var(--s-4)}
-@media(max-width:999px){.ctop{grid-template-columns:minmax(0,1fr)}}
+.ctop{display:grid;gap:var(--s-3) var(--gut);align-items:end;margin-bottom:var(--s-4)}
 .ctop .cap,.card .cap,.tl>.cap,.wkb .cap,.ivb .cap{margin:0}
 .card .cap+.cap{margin-top:var(--s-2)}
 .tools{display:flex;flex-wrap:nowrap;gap:var(--s-2) var(--s-3);align-items:center}
@@ -173,7 +205,7 @@ svg text{font-family:var(--txt)}
 #rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:var(--r-dot);background:var(--gold);border:2px solid var(--bg)}
 #rng::-moz-range-thumb{width:14px;height:14px;border-radius:var(--r-dot);background:var(--gold);border:2px solid var(--bg)}
 #when{font:600 var(--fs-body) var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:8ch}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-8) var(--s-11);margin-top:var(--s-8);align-items:start}
+.duo{display:grid;gap:var(--s-8) var(--gut);margin-top:var(--s-8);align-items:start}
 .duo h3{font-size:var(--fs-h3);margin-bottom:var(--s-1)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
 .ivr:first-of-type{margin-top:var(--s-3);padding-top:0;border-top:0}
@@ -187,7 +219,7 @@ svg text{font-family:var(--txt)}
 .wk .n{font:600 var(--fs-body) var(--disp);fill:var(--ink2);font-variant-numeric:tabular-nums}
 .wk .hi{fill:var(--ink)}
 .wk .up{font-size:.62em;fill:var(--gold)}
-.end{padding:var(--s-11) 0 var(--s-2);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:var(--s-8) var(--s-11);align-items:center}
+.end{padding:var(--s-11) 0 var(--s-2);display:grid;gap:var(--s-8) var(--gut);align-items:center}
 .endt{max-width:640px}
 /* the portfolio, shown as a small browser window that links to it */
 .site{display:block;overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--rule2);border-radius:var(--r-float);background:var(--btn);box-shadow:var(--card-sh);transition:transform var(--d-base) var(--ease),border-color var(--d-base) var(--ease)}
@@ -197,12 +229,11 @@ svg text{font-family:var(--txt)}
 .site .bar i{width:var(--dot);height:var(--dot);border-radius:50%;background:var(--ink3);opacity:.45}
 .site .bar span{flex:1;margin-right:calc(3 * var(--dot) + 12px);text-align:center;font-size:var(--fs-meta);color:var(--ink3)}
 .site img{display:block;width:100%;height:auto}
-@media(max-width:900px){.end{grid-template-columns:minmax(0,1fr)}.site{max-width:520px}}
 .end p{font:500 var(--fs-close)/1.3 var(--disp);margin:0 0 var(--s-3);text-wrap:pretty}
 #endl span{display:block}
 #endl span:first-child{font:600 var(--fs-end)/var(--lh-tight) var(--disp);margin-bottom:var(--s-2);text-wrap:balance}
 .end .go{font:500 var(--fs-body) var(--txt)}
-.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-4) var(--s-8);align-items:end;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
+.foot{display:grid;gap:var(--s-4) var(--gut);align-items:end;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
 .foot h2{font-size:var(--fs-fig-sm);margin-bottom:var(--s-1)}
 .foot p{margin:0;font-size:var(--fs-cap);line-height:var(--lh-snug);color:var(--ink3);max-width:80ch}
 /* Motion. Overlays and views animate their persistent container (it restarts each time [hidden] or display flips), never content that re-renders.
@@ -225,6 +256,9 @@ svg text{font-family:var(--txt)}
 .card.swap>*{animation:swapin var(--d-base) var(--ease) both}
   @keyframes shimmove{to{background-position:100% 0}}
   .shim{animation:shimmove 9s linear infinite}
+  .ods{transition:transform 650ms cubic-bezier(.2,.75,.2,1)}
+  @keyframes dlup{0%{opacity:0;transform:translateY(.4em)}15%{opacity:1}100%{opacity:0;transform:translateY(-1.2em)}}
+  .dl{animation:dlup 1100ms cubic-bezier(.2,.7,.3,1) forwards}
   @keyframes sbreathe{50%{transform:scale(1.18)}}
   @keyframes twinkle{0%,86%,100%{opacity:0;transform:scale(0) rotate(0)}93%{opacity:1;transform:scale(1) rotate(45deg)}}
   .sl{transform-box:fill-box;transform-origin:center;animation:sbreathe 4s ease-in-out infinite var(--b)}
@@ -242,12 +276,12 @@ svg text{font-family:var(--txt)}
 }
 .sig{font:600 var(--fs-fig-sm) var(--disp);color:var(--ink2);margin:0}
 @media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.mast{grid-template-columns:minmax(0,1fr)}.intro{justify-self:start}.view{height:68svh;min-height:400px}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.view{height:68svh;min-height:400px}}
 @media(max-width:600px){
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}
-  .stats b,.ivr .fig b{font-size:28px}.stats span{margin-right:var(--s-3)}
+  .stats b,.ivr .fig b{font-size:28px}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
-  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.duo{grid-template-columns:minmax(0,1fr)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
+  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   .tools{width:100%;flex-wrap:wrap}.tlrow{flex:1 1 100%}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
 }
 </style>
@@ -257,11 +291,9 @@ svg text{font-family:var(--txt)}
 <main class="sheet">
 <div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></div>
 <header class="mast">
-  <h1 id="ttl">307 No's,<br><span class="shim">7 Yeses-ish</span></h1>
-  <div class="intro">
-    <p class="stats" id="stats"></p>
-    <p id="intro">Every application that got an answer since Jul 2025. Silence counts as a no.</p>
-  </div>
+  <h1 id="ttl">307 No's,<br><span>7 Yeses-ish</span></h1>
+  <p id="intro">Every application that got an answer since Jul 2025. Silence counts as a no.</p>
+  <p class="stats" id="stats"></p>
 </header>
 <section class="band viz" aria-labelledby="vh">
   <div class="ctop">
@@ -293,7 +325,7 @@ svg text{font-family:var(--txt)}
 <section class="end" aria-label="Closing note">
   <div class="endt">
     <p id="endl"><span>307 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span></p>
-    <p class="go" id="port" hidden><a id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com<span class="sr-only"> (opens in a new tab)</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
+    <p class="go" id="port" hidden><a class="btn2" id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com<span class="sr-only"> (opens in a new tab)</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
   </div>
   <a class="site" href="https://mannycriado.com" target="_blank" rel="noopener" aria-label="Visit mannycriado.com (opens in a new tab)">
     <span class="bar" aria-hidden="true"><i></i><i></i><i></i><span>mannycriado.com</span></span>
@@ -672,7 +704,7 @@ const kv = k => `var(--c-${k})`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fmtD = d => { const [y,m,dd] = d.split("-").map(Number); return `${MON[m-1]} ${dd}, ${y}`; };
-const fmtM = k => { const [y,m] = k.split("-").map(Number); return `${MON[m-1]} ${y}`; };
+const fmtM = k => { if (!k) return "the start"; const [y,m] = k.split("-").map(Number); return `${MON[m-1]} ${y}`; };
 const ageDays = d => { const [y,m,dd] = d.split("-").map(Number); return (Date.now() - Date.UTC(y, m-1, dd)) / 864e5; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
@@ -699,6 +731,7 @@ function parse(rows) {
 }
 const ivNote = () => "Interview";
 
+let loaded = false, playing = false, playEnd = -1e9; // playing: the timeline is running (beams wait for it to finish)
 let APPS = [], INTS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map(), tr = d3.zoomIdentity;
 let hideUnk = false; // the legend (and its unknown-roles toggle) was cut; every role type shows
 let view = "flow"; try { const v = localStorage.getItem("rejgraph-view"); if (v === "web" || v === "flow") view = v; } catch {}
@@ -725,7 +758,7 @@ const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / 
 // the glint: a soft band of light that travels a trail from (ax,ay) into the node at (bx,by); the line itself never changes shape.
 // p is 0..1 along the trail; the gradient runs a little past both ends so the band's tail and head always sit inside it
 // p runs 0..1.3: it reaches the node at 1 (the same moment the ripple starts), then its tail slides in and fades out
-const glintP = ph => calm.matches ? -1 : ((performance.now() / BEAM + ph / 6.283 + 1 / 1.3) % 1) * 1.3, glintA = p => p > 1 ? Math.max(0, 1 - (p - 1) / .3) : 1;
+const glintP = ph => calm.matches || playing ? -1 : ((performance.now() / BEAM + ph / 6.283 + 1 / 1.3) % 1) * 1.3, glintA = p => (p > 1 ? Math.max(0, 1 - (p - 1) / .3) : 1) * Math.min(1, (performance.now() - playEnd) / 900);
 const glint = (c, ax, ay, bx, by, p, col) => { const dx = bx - ax, dy = by - ay, g = c.createLinearGradient(ax - dx * .3, ay - dy * .3, ax + dx * 1.35, ay + dy * 1.35), at = t => (t + .3) / 1.65, clear = col.replace("rgb(", "rgba(").replace(")", ",0)");
   g.addColorStop(0, clear); g.addColorStop(at(p - .28), clear); g.addColorStop(at(p), col); g.addColorStop(at(p + .02), clear); g.addColorStop(1, clear); return g; };
 // the soap signature: every shimmer mark breathes and, now and then, a small four-point sparkle twinkles at its shoulder
@@ -945,11 +978,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && sel) { sel
 // ---------- words around the charts ----------
 function renderStats(vis) {
   const iv = intsNow(), cos = new Set([...vis, ...iv].map(a => a.ck));
-  $("stats").innerHTML = `<span><b>${vis.length}</b> no's</span> <span><b>${iv.length}</b> ${RING} interviews</span> <span><b>${cos.size}</b> companies</span> <span><b>${cut + 1}</b> months</span>`;
+  const st = $("stats"); if (!st.querySelector("b")) st.innerHTML = `<span><b></b> no's</span> <span><b></b> ${RING} interviews</span> <span><b></b> companies</span> <span><b></b> months</span>`;
+  const sb = st.querySelectorAll("b"); odo(sb[0], vis.length, "sno", true); odo(sb[1], iv.length, "siv", true); odo(sb[2], cos.size, "sco"); odo(sb[3], cut + 1, "smo");
 }
 function renderIntro() {
   const last = cut === months.length - 1;
-  $("intro").textContent = months.length ? `Every application that got an answer ${last ? "since " + fmtM(months[0]) : "from " + fmtM(months[0]) + " through " + fmtM(months[cut])}. Silence counts as a no.` : "";
+  $("intro").textContent = !months.length ? "" : cut < 0 ? `Press play to watch ${months.length} months of answers pile up. Silence counts as a no.` : `Every application that got an answer ${last ? "since " + fmtM(months[0]) : "from " + fmtM(months[0]) + " through " + fmtM(months[cut])}. Silence counts as a no.`;
 }
 let wkPrev = null; // last bar tops, so a scrub eases bars to their new height
 function renderWeek(vis) {
@@ -1033,6 +1067,25 @@ function renderPanel() {
 }
 
 let ivGeo = null, ivHov = null; // marks and dots under the pointer, for the overlay
+// Odometer: every digit is a strip [blank, 0..9] that slides to its new place, and a "+N" in the sheen floats up when a count grows.
+// Values are remembered by key, so a section that re-renders still rolls from the old number; a live +N survives the re-render too.
+const odoPrev = {}, odoLive = {}, DL_MS = 1100;
+function odo(el, val, key, delta) {
+  if (!el) return; const s = String(val), old = odoPrev[key], now = performance.now(); odoPrev[key] = s;
+  const pos = ch => /\d/.test(ch) ? +ch + 1 : 0, isD = ch => ch === "" || /\d/.test(ch);
+  let from = null;
+  if (old != null && old !== s && !calm.matches && old.length <= s.length) {
+    const o = Array(s.length - old.length).fill("").concat([...old]);
+    if (o.every((ch, i) => isD(ch) ? /\d/.test(s[i]) : ch === s[i])) from = o;
+  }
+  el.setAttribute("aria-label", s);
+  el.innerHTML = [...s].map((ch, i) => /\d/.test(ch)
+    ? `<span class="od" aria-hidden="true"><span class="odp">${ch}</span><span class="ods" style="transform:translateY(${-(from ? pos(from[i]) : pos(ch))}em);transition-delay:${(s.length - 1 - i) * 45}ms"><span>&nbsp;</span>${"0123456789".replace(/./g, d => `<span>${d}</span>`)}</span></span>`
+    : `<span aria-hidden="true">${ch}</span>`).join("");
+  if (from) { void el.offsetWidth; el.querySelectorAll(".ods").forEach((st, j) => { const ch = [...s].filter(c => /\d/.test(c))[j]; st.style.transform = `translateY(${-pos(ch)}em)`; }); }
+  if (delta && old != null && !calm.matches) { const d = parseFloat(s) - parseFloat(old); if (d > 0) odoLive[key] = {n: d, t0: now}; else if (d < 0) delete odoLive[key]; }
+  const lv = odoLive[key]; if (lv && now - lv.t0 < DL_MS) { const sp = document.createElement("span"); sp.className = "dl"; sp.setAttribute("aria-hidden", "true"); sp.textContent = "+" + lv.n; sp.style.animationDelay = -(now - lv.t0) + "ms"; sp.addEventListener("animationend", () => sp.remove()); el.appendChild(sp); }
+}
 function renderInterviews() {
   // Each figure gets a companion: one ring per interview, and every answered application as a dot with the interviews in gold
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
@@ -1044,7 +1097,7 @@ function renderInterviews() {
   const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
   let marksN = 0; const tlPts = [];
   const stack = new Map(), AY = S[3] + Math.max(1, ...per.values()) * S[3];
-  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; tlPts.push({x, y: cy, a}); return life(x, cy, 4.5, ix, `<circle cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
+  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; tlPts.push({x, y: cy, a, t: ix}); return life(x, cy, 4.5, ix, `<circle data-t="${ix}" cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
   const lab = (t, x, an) => `<text x="${x}" y="${AY + S[4]}" text-anchor="${an}">${esc(t)}</text>`;
   const short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4);
   const rings = `<svg class="mtl" width="${TW}" height="${AY + S[5]}" viewBox="0 0 ${TW} ${AY + S[5]}" role="img" aria-label="${plural(ni, "interview")} between ${fmtM(ms[0])} and ${fmtM(ms[ms.length - 1])}">
@@ -1054,8 +1107,9 @@ function renderInterviews() {
   const full = phoneW(), Q = full ? S[3] : S[2], C = Math.max(12, Math.min(full ? 60 : 30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
   const waffle = `<svg${ENTER.iv ? ' class="sweep"' : ""} width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; return k ? life(x, y, 3, 3 + w++, `<circle cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".45"/>`; }).join(""); })()}</svg>`;
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
-    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b>${ni}</b>interviews</p>${rings}</div>
-    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b>${(ni / tot * 100).toFixed(1)}%</b>of answered applications</p>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
+    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b data-odo="ivn"></b>interviews</p>${rings}</div>
+    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b data-odo="ivp"></b>of answered applications</p>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
+  odo($("ivp").querySelector('[data-odo="ivn"]'), ni, "ivn", true); odo($("ivp").querySelector('[data-odo="ivp"]'), (ni / tot * 100).toFixed(1) + "%", "ivpct");
   const svgs = $("ivp").querySelectorAll(".ivr svg");
   ivGeo = {tl: svgs[0], tlPts, wf: svgs[1], C, Q, items: all.map(x => x[2])};
 }
@@ -1065,10 +1119,11 @@ function renderInterviews() {
   const pick = e => { if (!ivGeo) return null; const {tl, wf, C, Q, items} = ivGeo;
     for (const [svg, kind] of [[tl, "tl"], [wf, "wf"]]) { const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width), x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx;
       if (x < -8 || y < -8 || x > r.width / sx + 8 || y > r.height / sx + 8) continue;
-      if (kind === "tl") { let best = null, bd = 12 * 12; for (const p of ivGeo.tlPts) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } } if (best) return {a: best.a, svg, x: best.x * sx + r.left, y: best.y * sx + r.top}; }
+      if (kind === "tl") { let best = null, bd = 12 * 12; for (const p of ivGeo.tlPts) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } } if (best) return {a: best.a, svg, t: best.t, x: best.x * sx + r.left, y: best.y * sx + r.top}; }
       else { const c = Math.floor(x / Q), rw = Math.floor(y / Q), i = rw * C + c; if (c >= 0 && c < C && rw >= 0 && items[i]) return {a: items[i], svg, i, x: (c + .5) * Q * sx + r.left, y: (rw + .5) * Q * sx + r.top}; } }
     return null; };
-  const mark = (h, on) => { if (h?.i == null) return; const el = h.svg.children[h.i], c = el?.tagName === "circle" ? el : el?.querySelector("circle"); if (c) { c.setAttribute("stroke", on ? "var(--ink)" : "none"); c.setAttribute("stroke-width", on ? 1.5 : 0); } };
+  const mark = (h, on) => { if (h?.t != null) { const c = h.svg.querySelector(`[data-t="${h.t}"]`); if (c) c.setAttribute("fill", on ? "url(#shim)" : "var(--bg)"); return; } // rings fill with the sheen, like the month chart
+    if (h?.i == null) return; const el = h.svg.children[h.i], c = el?.tagName === "circle" ? el : el?.querySelector("circle"); if (c) { c.setAttribute("stroke", on ? "var(--ink)" : "none"); c.setAttribute("stroke-width", on ? 1.5 : 0); } };
   const show = h => { const tip = $("itip"); if (!tip) return; if (h?.a === ivHov?.a) { return; } mark(ivHov, false); ivHov = h; mark(h, true);
     if (!h) { tip.hidden = true; return; }
     tip.innerHTML = h.a.iv ? ringHTML(h.a) : tipHTML(h.a); tip.hidden = false;
@@ -1086,7 +1141,7 @@ const hsh = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^=
 const fcv = $("fcv"), fctx = fcv.getContext("2d"), ftip = $("ftip");
 let fpts = [], fhov = null, fends = [];
 // flow motion: new dots grow in, hub counts roll, and focus dims ease in and out
-const fBorn = new Map(), fShow = {}; let fInit = false, fRaf = 0, ffk = 0, fLast = null, fLastSk = null;
+const fBorn = new Map(), fShow = {}, fTg = {}, fDl = {}; let fInit = false, fRaf = 0, ffk = 0, fLast = null, fLastSk = null;
 const lerp = (a, b, t) => a + (b - a) * t, easeOut = t => 1 - Math.pow(1 - t, 3);
 function renderFlow() {
   const W2 = fcv.clientWidth, H2 = fcv.clientHeight; if (!W2 || !months.length) return;
@@ -1108,7 +1163,7 @@ function renderFlow() {
     if (!fBorn.has(k)) fBorn.set(k, fInit && !still ? now : -1e9);
     const t = Math.min(1, (now - fBorn.get(k)) / 400); p.g = easeOut(t); if (t < 1) busy = true; }
   for (const k of fBorn.keys()) if (!seen.has(k)) fBorn.delete(k);
-  for (const k of fams) { const tg = cnt[k] || 0; if (fShow[k] == null || still || !fInit) fShow[k] = tg; else { fShow[k] += (tg - fShow[k]) * .22; if (Math.abs(tg - fShow[k]) < .4) fShow[k] = tg; } if (fShow[k] !== tg) busy = true; }
+  for (const k of fams) { const tg = cnt[k] || 0; if (fInit && !still && fTg[k] != null && tg !== fTg[k]) { if (tg > fTg[k]) fDl[k] = {n: tg - fTg[k], t0: now}; else delete fDl[k]; } fTg[k] = tg; if (fDl[k] && now - fDl[k].t0 < DL_MS) busy = true; if (fShow[k] == null || still || !fInit) fShow[k] = tg; else { fShow[k] += (tg - fShow[k]) * .14; if (Math.abs(tg - fShow[k]) < .4) fShow[k] = tg; } if (fShow[k] !== tg) busy = true; }
   fInit = true;
   for (const e of fends) e.r = 3 + Math.sqrt(fShow[e.k] / mx) * (phone ? 9 : 13);
   // each focus test captures its own values, so it still works while fading out after the selection clears
@@ -1140,8 +1195,9 @@ function renderFlow() {
   for (const e of fends) { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
     c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
     const tx = e.x + e.r + (phone ? S[2] : S[3]);
-    c.fillStyle = cc; c.font = `600 ${phone ? 19 : 24}px ${DISP}`; c.fillText(n, tx, e.y + (phone ? 2 : 5));
-    const nw = c.measureText(String(n)).width + (phone ? S[1] : S[2]);
+    const fs = phone ? 19 : 24, by = e.y + (phone ? 2 : 5); c.fillStyle = cc; c.font = `600 ${fs}px ${DISP}`;
+    const nw = odoCanvas(c, fShow[e.k], tx, by, fs) + (phone ? S[1] : S[2]);
+    { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.fillStyle = pal(shimT() + hsh(e.k)); c.font = `600 ${phone ? 11 : 13}px ${DISP}`; c.fillText("+" + dl.n, tx + nw - S[1], by - fs * .8 - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
     c.fillStyle = colors["--ink2"]; c.font = `${phone ? 12 : 13.5}px ${TXT}`;
     c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 1 : 1));
   }
@@ -1151,6 +1207,15 @@ function renderFlow() {
 }
 // The interviews shimmer: their strands, dots and rings live on a second canvas that redraws at ~30fps while the flow is on screen
 const fcv2 = $("fcv2"), fctx2 = fcv2.getContext("2d"); let fIv = [], ivRaf = 0, ivLast = 0, flowSeen = true;
+// canvas odometer: digits roll with the eased value; a higher place only turns while every place below it is passing 9 -> 0
+function odoCanvas(c, v, x, y, fs) {
+  const cw = c.measureText("0").width, top = Math.max(0, Math.ceil(v - 1e-6)), n = String(top).length, al = c.textAlign; c.textAlign = "center";
+  for (let i = 0; i < n; i++) { const p = n - 1 - i, P = 10 ** p, q = Math.floor(v / P + 1e-9), d = q % 10, r = v - q * P, fr = p === 0 ? v - Math.floor(v + 1e-9) : Math.max(0, r - (P - 1));
+    const cur = q === 0 && p > 0 ? "" : String(d), nxt = q === 0 && p > 0 ? "1" : String((d + 1) % 10), cx = x + i * cw + cw / 2;
+    if (fr < .001) { c.fillText(cur, cx, y); continue; }
+    c.save(); c.beginPath(); c.rect(x + i * cw, y - fs * .8, cw, fs * .86); c.clip(); c.fillText(cur, cx, y - fr * fs); c.fillText(nxt, cx, y + (1 - fr) * fs); c.restore(); }
+  c.textAlign = al; return n * cw;
+}
 function drawIv() {
   const W2 = fcv.clientWidth, H2 = fcv.clientHeight; if (!W2) return;
   const d = window.devicePixelRatio || 1; if (fcv2.width !== Math.round(W2 * d) || fcv2.height !== Math.round(H2 * d)) { fcv2.width = Math.round(W2 * d); fcv2.height = Math.round(H2 * d); }
@@ -1188,8 +1253,8 @@ let hhov = null, hring = null, histGeo = null;
 const ENTER = {hist: false, wk: false, iv: false};
 const HM = {l:S[7], r:S[4], t:S[7], b:S[10]};
 function renderHist() {
-  $("when").textContent = fmtM(months[cut]); $("rng").setAttribute("aria-valuetext", "Through " + fmtM(months[cut]));
-  $("rng").style.setProperty("--p", (months.length > 1 ? cut / (months.length - 1) * 100 : 100) + "%");
+  $("when").textContent = cut < 0 ? "Start" : fmtM(months[cut]); $("rng").setAttribute("aria-valuetext", cut < 0 ? "Before the first answer" : "Through " + fmtM(months[cut]));
+  $("rng").style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%");
   const svg = $("hsvg"), W2 = svg.clientWidth, H2 = svg.clientHeight;
   if (!W2 || !months.length) return;
   const cnt = months.map(m => APPS.filter(a => a.date.startsWith(m)).length), mx = Math.max(1, ...cnt);
@@ -1207,7 +1272,7 @@ function renderHist() {
   // A month's count shows only while its point is hovered (the current month already has its own label)
   histGeo = {pts, cnt};
   const hv = hhov != null && hhov !== cut && pts[hhov] ? `<circle cx="${pts[hhov][0]}" cy="${pts[hhov][1]}" r="3.5" fill="var(--gold)"/><text class="v" x="${pts[hhov][0]}" y="${pts[hhov][1] - S[3]}" text-anchor="middle">${cnt[hhov]}</text>` : "";
-  const cx = X(cut), cy = Y(cnt[cut]), lab = part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${fmtM(months[cut])}`;
+  const on0 = cut >= 0, cx = X(Math.max(0, cut)), cy = Y(cnt[Math.max(0, cut)]), lab = !on0 ? "" : part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${fmtM(months[cut])}`;
   const anchor = cx > W2 - 110 ? "end" : cx < HM.l + 70 ? "start" : "middle";
   histGeo.rings = [];
   const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i), y = sy + j * (S[2] + 1), on = hring === a; histGeo.rings.push({x, y, a}); return life(x, y, on ? 4.5 : 3.2, histGeo.rings.length, `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="${on ? "url(#shim)" : "var(--bg)"}" stroke="url(#shim)" stroke-width="1.4"/>`); }).join("")}</g>` : ""; }).join("");
@@ -1222,8 +1287,8 @@ function renderHist() {
     ${pastDash ? `<path d="${line(pastDash)}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="4 5"/>` : ""}
     ${past.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--gold)"${ENTER.hist ? ` class="fd" style="--i:${i}"` : ""}/>`).join("")}
     ${hv}
-    <line x1="${cx}" x2="${cx}" y1="${HM.t}" y2="${sy + 6}" stroke="var(--gold)" stroke-dasharray="2 3" opacity=".8"/>
-    <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="var(--gold)" stroke-width="2"/>
+    ${on0 ? `<line x1="${cx}" x2="${cx}" y1="${HM.t}" y2="${sy + 6}" stroke="var(--gold)" stroke-dasharray="2 3" opacity=".8"/>
+    <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="var(--gold)" stroke-width="2"/>` : ""}
     ${ivm}
     <text class="hl" x="${cx + (anchor === "end" ? -S[2] : anchor === "start" ? S[2] : 0)}" y="${HM.t - S[3]}" text-anchor="${anchor}">${esc(lab)}</text>${ticks}`;
 }
@@ -1255,10 +1320,10 @@ function load(rows, label) {
   const first = parsed[0].date.slice(0,7), lastM = parsed[parsed.length-1].date.slice(0,7);
   months = []; let [y, m] = first.split("-").map(Number);
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
-  needFit = true; const rng = $("rng"); rng.max = months.length - 1; cut = months.length - 1; rng.value = cut;
+  needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : -1; loaded = true; rng.value = cut; // first load starts empty: Play builds it up
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   document.title = `${APPS.length} No's, ${INTS.length} Yeses-ish · My job search, in data`;
-  $("ttl").innerHTML = `${APPS.length} No's,<br><span class="shw"><span class="shim">${INTS.length} Yeses-ish</span><svg class="tsp" style="left:4%;top:6%;--t:-0.4s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg><svg class="tsp" style="left:58%;top:-14%;--t:-2.6s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg><svg class="tsp" style="left:96%;top:48%;--t:-4.4s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg></span>`;
+  $("ttl").innerHTML = `${APPS.length} No's,<br><span class="shw"><span>${INTS.length} Yeses-ish</span><svg class="tsp" style="left:4%;top:6%;--t:-0.4s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg><svg class="tsp" style="left:58%;top:-14%;--t:-2.6s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg><svg class="tsp" style="left:96%;top:48%;--t:-4.4s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg></span>`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span>`;
   build();
 }
@@ -1293,12 +1358,12 @@ syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv
 const rng = $("rng"), playB = $("play");
 rng.addEventListener("input", () => { cut = +rng.value; build(); });
 let timer = null;
-const setPlay = on => { playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline"; };
+const setPlay = on => { if (playing && !on) playEnd = performance.now(); playing = on; playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline"; };
 const stop = () => { clearInterval(timer); timer = null; setPlay(false); };
 const play = () => {
   if (timer) return stop();
   sel = null; hover = null;
-  if (cut >= months.length - 1) { cut = 0; rng.value = 0; }
+  if (cut >= months.length - 1) { cut = -1; rng.value = -1; }
   build(); setPlay(true);
   // bring the heading row (where Play lives) and the chart into view together
   { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
