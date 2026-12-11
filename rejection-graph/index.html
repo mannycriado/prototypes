@@ -453,6 +453,7 @@ svg text{font-family:var(--txt)}
 /* Phones: the data leads. Headline stacks, the tally slides in only once the title is gone (or Play runs), and the chart's legend sits under it */
 @media(max-width:600px){
   .mast{grid-template-columns:minmax(0,1fr);gap:var(--s-2)}.mast>h1,#intro{grid-column:1}#intro{align-self:start;justify-self:start;margin:0;font:var(--t-cap);color:var(--ink2)}#intro br{display:none}
+  #ttl{white-space:nowrap;font-size:min(36px,calc((100vw - 2 * var(--edge)) / 9.6))}#ttl br{display:none} /* one line: sized to the screen so "307 No's, 7 Yeses-ish" always fits */
   .hud{position:fixed;left:0;right:0;top:0;margin:0;transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .hud.on{transform:none;opacity:1}
   #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#vcap{display:none}
@@ -481,7 +482,7 @@ svg text{font-family:var(--txt)}
 <main class="sheet">
 <header class="mast">
   <p class="byl"><a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a> · designer</p>
-  <h1 id="ttl">307 No's,<br><span>7 Yeses-ish</span></h1>
+  <h1 id="ttl">307 No's, <br><span>7 Yeses-ish</span></h1>
   <p id="intro">Every answer since Jul 2025. <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
@@ -1651,7 +1652,7 @@ function load(rows, label) {
   needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; loaded = true; rng.value = cut; rng.style.setProperty("--p", "100%"); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   document.title = `${APPS.length} No's, ${INTS.length} Yeses-ish · My job search, in data`;
-  $("ttl").innerHTML = `${APPS.length} No's,<br><span class="shw"><span>${INTS.length} Yeses-ish</span></span>`;
+  $("ttl").innerHTML = `${APPS.length} No's, <br><span class="shw"><span>${INTS.length} Yeses-ish</span></span>`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span>`;
   build();
 }
