@@ -221,7 +221,7 @@ h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 /* the totals: one small line under the title (the big ones stay for screen readers only) that sticks to the top as you scroll,
    so they stay in sight while the timeline plays */
 .mast{border-bottom:0;padding:var(--s-8) 0 var(--s-3);align-items:last baseline}
-@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-4)}#where .ctop{margin-bottom:var(--s-3)}#intro{line-height:var(--lh-snug)}
+@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-6)}#where .ctop{margin-bottom:var(--s-3);row-gap:var(--s-2)} /* the summary line sits with the chart: more air above it, less below */#intro{line-height:var(--lh-snug)}
   /* phones: the intro sits in a second column beside the headline, bottoms aligned */
   .mast{grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4)}.mast>h1{grid-column:1}#intro{grid-column:2;justify-self:start;align-self:end;font:var(--t-body-sm);margin-bottom:.3em}
 }
