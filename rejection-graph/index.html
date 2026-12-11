@@ -101,14 +101,14 @@ table.sr-only{display:block}
 @media(max-width:600px){:root{--cols:4;--gut:var(--s-4);--fs-fig:28px}}
 .mast,.ctop,.duo,.end,.foot{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
 .mast>h1{grid-column:1/span 4}
-#intro{grid-column:span 3;max-width:32ch}
+#intro{grid-column:8/-1;justify-self:end;max-width:none}
 .stats{grid-column:span 5;justify-self:end;display:grid;grid-template-columns:repeat(2,auto);gap:var(--s-2) var(--s-6)}
 .ctop>:first-child{grid-column:1/span 5}.ctop>.tools{grid-column:6/-1;justify-self:end}
 .duo>.wkb{grid-column:1/span 5}.duo>.ivb{grid-column:7/-1}
 .endt{grid-column:1/span 6}.end>.site{grid-column:8/-1}
 .foot>div{grid-column:1/span 8}.foot>.sig{grid-column:9/-1;justify-self:end}
 @media(max-width:999px){
-  .mast>h1,#intro{grid-column:span 3}.stats{grid-column:1/-1;justify-self:start;grid-template-columns:repeat(4,auto)}
+  .mast>h1{grid-column:span 3}#intro{grid-column:4/-1;justify-self:start}.stats{grid-column:1/-1;justify-self:start;grid-template-columns:repeat(4,auto)}
   .ctop>:first-child,.ctop>.tools{grid-column:1/-1;justify-self:start}
   .duo>.wkb{grid-column:1/span 3}.duo>.ivb{grid-column:4/-1}
   .endt{grid-column:1/-1}.end>.site{grid-column:1/span 4}
@@ -144,10 +144,10 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
 #fcv2{pointer-events:none}
 #intro{margin:0;font:var(--t-body);color:var(--ink2)}
-.topbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--s-2) var(--s-3);padding-top:var(--s-4)}
-.topbar .lbl{font:var(--t-cap);color:var(--ink3);margin-right:var(--s-1)}
+.src{display:flex;align-items:center;justify-content:flex-end;gap:var(--s-2);margin:calc(-1 * var(--s-1)) 0}
 
-.topbar .btn{--bh:var(--h-ctl-sm);padding:0 var(--s-3);font-size:var(--fs-cap)}
+.src .btn{--bh:var(--h-ctl-sm);padding:0;font-size:var(--fs-cap);color:var(--ink3);background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.src .btn:hover{color:var(--ink);background:none;border-color:var(--glass-line)}
 .btn.ic{display:inline-grid;place-items:center;width:var(--bh);padding:0}
 .btn.ic[hidden]{display:none}
 .btn.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -185,13 +185,15 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 }
 /* the totals: one small line under the title (the big ones stay for screen readers only) that sticks to the top as you scroll,
    so they stay in sight while the timeline plays */
-.mast{border-bottom:0;padding-bottom:var(--s-2)}
+.mast{border-bottom:0;padding:var(--s-8) 0 var(--s-3);align-items:last baseline}
+@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-4)}#where .ctop{margin-bottom:var(--s-3)}#intro{line-height:var(--lh-snug)}}
 .mast .stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.hud{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-start;gap:var(--s-5);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:#000;border-bottom:1px solid var(--rule)}
-.hud>span{display:flex;align-items:baseline;gap:var(--s-1);white-space:nowrap}
+.hud{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:var(--s-2);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:#000;border-bottom:1px solid var(--rule)}
+.hud>span{display:flex;justify-content:center;align-items:baseline;gap:var(--s-1);white-space:nowrap}
+.hud>span:first-child b{font-variant-numeric:lining-nums proportional-nums}
 .hud b{position:relative;font:500 14px/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .hud i{font:var(--t-cap);font-style:normal;color:var(--ink3)}
-@media(max-width:600px){.hud{justify-content:space-between;gap:var(--s-2)}.hud b{font-size:13px}.hud i{font:var(--t-meta)}} /* phones: one line, spread edge to edge */
+@media(max-width:600px){.hud{gap:var(--s-1);padding-top:var(--s-2);padding-bottom:var(--s-2)}.hud b{font-size:13px}.hud i{font:var(--t-meta)}} /* phones: one line, spread edge to edge */
 /* phone nav: a glass pill of section tabs pinned to the bottom (the current one fills and shows its name), with Play/Pause
    in its own disc beside it. It rides in over the charts and leaves the title and the closing note clear. */
 .mnav{display:none}
@@ -408,7 +410,7 @@ svg text{font-family:var(--txt)}
   .card::before{content:"";position:absolute;top:var(--s-3);left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--glass-line-h)}
   /* the footer credit link gets a full-height tap area without moving the lines around it */
   .sig a{position:relative}.sig a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:var(--h-tap);transform:translateY(-50%)}
-  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
+  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.src .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.src{justify-content:flex-start}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   /* phones: toggle, Play, scrubber and month share one row. The toggle drops to icons (names stay for screen readers), the month shortens */
   .tools{width:100%;flex-wrap:nowrap;gap:var(--s-2)}.seg{flex:none}.tlrow{flex:1 1 auto;gap:var(--s-2)}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
   #when{min-width:0;flex:none}#rng{min-width:56px}
@@ -423,13 +425,12 @@ svg text{font-family:var(--txt)}
 <body>
 <svg class="shimdefs" id="shimdefs" aria-hidden="true" focusable="false"><defs><linearGradient id="shim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sh1)"/><stop offset=".33" style="stop-color:var(--sh2)"/><stop offset=".66" style="stop-color:var(--sh3)"/><stop offset="1" style="stop-color:var(--sh4)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient></defs></svg>
 <main class="sheet">
-<div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></div>
 <header class="mast">
   <h1 id="ttl">307 No's,<br><span>7 Yeses-ish</span></h1>
-  <p id="intro">Every application that got an answer since Jul 2025. Silence counts as a no.</p>
+  <p id="intro">Every answer since Jul 2025.<br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
-<div class="hud" id="hud" aria-hidden="true"><span><b></b><i>no's</i></span><span><b></b><i>interviews</i></span><span><b></b><i>companies</i></span><span><b></b><i>months</i></span></div>
+<div class="hud" id="hud" aria-hidden="true"><span><b id="hmo">Start</b></span><span><b></b><i>no's</i></span><span><b></b><i>interviews</i></span><span><b></b><i>companies</i></span></div>
 <section class="band viz" id="where" aria-labelledby="vh">
   <div class="ctop">
     <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
@@ -476,7 +477,7 @@ svg text{font-family:var(--txt)}
   <div class="sig">
     <p class="by">Made by Manny Criado</p>
     <ul>
-      <li>Data as of <span id="asof">Dec 10, 2026</span></li>
+      <li class="src"><span id="fresh">Data as of Dec 10, 2026</span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></li>
       <li>Chart habits from <a href="https://www.reddit.com/r/dataisbeautiful/" target="_blank" rel="noopener">r/dataisbeautiful</a></li>
       <li>Shimmer from Annihilation</li>
     </ul>
@@ -1140,11 +1141,10 @@ function renderStats(vis) {
   const iv = intsNow(), cos = new Set([...vis, ...iv].map(a => a.ck));
   const st = $("stats"); if (!st.querySelector("b")) st.innerHTML = `<span><b></b> no's</span> <span><b></b> interviews</span> <span><b></b> companies</span> <span><b></b> months</span>`;
   const sb = st.querySelectorAll("b"); odo(sb[0], vis.length, "sno", true); odo(sb[1], iv.length, "siv", true); odo(sb[2], cos.size, "sco"); odo(sb[3], cut + 1, "smo");
-  const hb = $("hud").querySelectorAll("b"); odo(hb[0], vis.length, "hno", true); odo(hb[1], iv.length, "hiv", true); odo(hb[2], cos.size, "hco"); odo(hb[3], cut + 1, "hmo");
+  const hb = $("hud").querySelectorAll(":scope>span>b"); hb[0].textContent = cut < 0 ? "Start" : `${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}`; odo(hb[1], vis.length, "hno", true); odo(hb[2], iv.length, "hiv", true); odo(hb[3], cos.size, "hco");
 }
 function renderIntro() {
-  const last = cut === months.length - 1;
-  $("intro").textContent = !months.length ? "" : cut < 0 ? `Press play to watch ${months.length} months of answers pile up. Silence counts as a no.` : `Every application that got an answer ${last ? "since " + fmtM(months[0]) : "from " + fmtM(months[0]) + " through " + fmtM(months[cut])}. Silence counts as a no.`;
+  $("intro").innerHTML = months.length ? `Every answer since ${fmtM(months[0])}.<br>Silence counts as a no.` : ""; // fixed length: the totals line under it does the counting
 }
 let wkPrev = null; // last bar tops, so a scrub eases bars to their new height
 function renderWeek(vis) {
@@ -1629,9 +1629,8 @@ document.fonts?.ready.then(() => { draw(); renderFlow(); });
 readColors(); stage.dataset.view = view; size();
 let saved = null; try { saved = JSON.parse(localStorage.getItem(LS)); } catch {}
 const SNAP_ON = "Dec 10, 2026"; // keep in step with the SNAP header comment
-$("asof").textContent = SNAP_ON;
-try { if (saved?.rows) load(saved.rows, saved.label?.replace(/^refreshed/, "Refreshed")); else load(snapRows(), "Updated " + SNAP_ON.replace(/, \d+$/, "")); }
-catch { load(snapRows(), "Updated " + SNAP_ON.replace(/, \d+$/, "")); }
+try { if (saved?.rows) load(saved.rows, saved.label?.replace(/^refreshed/, "Refreshed")); else load(snapRows(), "Data as of " + SNAP_ON); }
+catch { load(snapRows(), "Data as of " + SNAP_ON); }
 setView(view, false);
 requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.add("ready"))); // no slide on first paint
 }
