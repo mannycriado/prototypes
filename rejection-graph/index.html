@@ -203,6 +203,8 @@ h1{font:var(--t-display);letter-spacing:-.02em}
   #where,#months,#ivp{scroll-margin-top:var(--s-4)}
 }
 @media(max-width:600px) and (prefers-reduced-motion:reduce){.mnav,.mt{transition:none}}
+@keyframes sheetup{from{transform:translateY(100%)}}
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){.card{animation:sheetup 280ms var(--ease)}}
 .btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .btn.ghost:hover{background:var(--glass-sheen),var(--glass-bg);border-color:var(--glass-line-h)}
 /* icons: one set (lucide-style line icons), one size and stroke, colored by their text */
@@ -390,7 +392,13 @@ svg text{font-family:var(--txt)}
 @media(max-width:600px){
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}
   
-  .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
+  /* details become a bottom sheet: pinned to the screen's foot over the nav, a grab handle on top, swipe it down to close */
+  .card{position:fixed;z-index:30;top:auto;left:0;right:0;bottom:0;width:auto;max-height:72svh;margin:0;overscroll-behavior:contain;
+    border-radius:var(--r-stage) var(--r-stage) 0 0;border-bottom:0;padding:var(--s-7) var(--s-5) calc(var(--s-6) + env(safe-area-inset-bottom));
+    background:#101010;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--glass-hi),0 -16px 48px rgba(0,0,0,.7)}
+  .card::before{content:"";position:absolute;top:var(--s-3);left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--glass-line-h)}
+  /* the footer credit link gets a full-height tap area without moving the lines around it */
+  .sig a{position:relative}.sig a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:var(--h-tap);transform:translateY(-50%)}
   .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   /* phones: toggle, Play, scrubber and month share one row. The toggle drops to icons (names stay for screen readers), the month shortens */
   .tools{width:100%;flex-wrap:nowrap;gap:var(--s-2)}.seg{flex:none}.tlrow{flex:1 1 auto;gap:var(--s-2)}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
@@ -1531,6 +1539,14 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
 };
 playB.addEventListener("click", () => play());
+// Phone details sheet: drag it down from the top (when its list isn't scrolled) and let go past 80px to close
+{ const p = $("panel"), ph = matchMedia("(max-width:600px)"); let sy = null, dy = 0;
+  p.addEventListener("touchstart", e => { if (!ph.matches || p.scrollTop > 0 || e.target.closest("button,a")) return; sy = e.touches[0].clientY; dy = 0; p.style.transition = "none"; }, {passive: true});
+  p.addEventListener("touchmove", e => { if (sy == null) return; dy = Math.max(0, e.touches[0].clientY - sy); p.style.transform = dy ? `translateY(${dy}px)` : ""; }, {passive: true});
+  const end = () => { if (sy == null) return; sy = null; const t = calm.matches ? 0 : 200; p.style.transition = `transform ${t}ms cubic-bezier(.2,.7,.2,1)`;
+    if (dy > 80) { p.style.transform = "translateY(100%)"; setTimeout(() => { select(null); p.style.transform = p.style.transition = ""; }, t); }
+    else { p.style.transform = ""; setTimeout(() => { p.style.transition = ""; }, t); } };
+  p.addEventListener("touchend", end); p.addEventListener("touchcancel", end); }
 // Phone nav: section tabs that follow the scroll, and Play/Pause that works from anywhere on the page
 { const nav = $("mnav"), mp = $("mplay"), tabs = [...nav.querySelectorAll(".mt")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
   mp.innerHTML = ICON.play; mp.addEventListener("click", () => play(true));
