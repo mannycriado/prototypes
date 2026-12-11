@@ -96,7 +96,6 @@ h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
 .stats b{font:600 var(--fs-fig)/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .stats>span{white-space:nowrap}
 .ring{display:inline-block;width:.8em;height:.8em;vertical-align:-.02em;margin:0 .1em;fill:none;stroke:var(--ink);stroke-width:1.5}
-.stats .ring{width:.7em;height:.7em;stroke-width:1.6}
 /* the Shimmer: only the interviews get it. An iridescent sweep (pink, violet, teal, gold) that slowly drifts */
 .ring{stroke:url(#shim)}
 .spk,.tsp{fill:var(--ink);opacity:0;pointer-events:none}
@@ -987,7 +986,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && sel) { sel
 // ---------- words around the charts ----------
 function renderStats(vis) {
   const iv = intsNow(), cos = new Set([...vis, ...iv].map(a => a.ck));
-  const st = $("stats"); if (!st.querySelector("b")) st.innerHTML = `<span><b></b> no's</span> <span><b></b> ${RING} interviews</span> <span><b></b> companies</span> <span><b></b> months</span>`;
+  const st = $("stats"); if (!st.querySelector("b")) st.innerHTML = `<span><b></b> no's</span> <span><b></b> interviews</span> <span><b></b> companies</span> <span><b></b> months</span>`;
   const sb = st.querySelectorAll("b"); odo(sb[0], vis.length, "sno", true); odo(sb[1], iv.length, "siv", true); odo(sb[2], cos.size, "sco"); odo(sb[3], cut + 1, "smo");
 }
 function renderIntro() {
