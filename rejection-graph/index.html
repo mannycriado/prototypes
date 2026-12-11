@@ -1663,6 +1663,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
   new ResizeObserver(() => { if (chipK < 0) return; chip.classList.remove("ready"); placeChip(chipK); requestAnimationFrame(() => requestAnimationFrame(() => chip.classList.add("ready"))); }).observe(pill); // the pill resizes as Play opens: the chip follows it frame by frame, no spring chase
   new MutationObserver(() => placeChip(chipK)).observe(nav, {attributes: true, attributeFilter: ["class"]}); // Play on/off changes the tab shares: the chip springs to the new size
   let lock = -1, lt = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { lock = -1; spy(); }, 160); };
+  const cta = $("portl");
   tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); const bh = calm.matches ? "auto" : "smooth";
     if (i === 0) { /* Where: lift the chart clear of this nav, as long as its controls stay below the totals bar */
       const st = stage.getBoundingClientRect(), tl = document.querySelector("#where .tools").getBoundingClientRect(), hb = 0;
@@ -1670,11 +1671,14 @@ playB.addEventListener("click", () => { userTL = true; play(); });
       const base = secs[0].getBoundingClientRect().top - parseFloat(getComputedStyle(secs[0]).scrollMarginTop || 0);
       const lift = Math.max(0, Math.min(st.bottom - base - navTop, tl.top - base - hb - S[2]));
       return window.scrollTo({top: scrollY + base + lift, behavior: bh}); }
-    secs[i].scrollIntoView({behavior: bh, block: "start"}); }));
+    /* other tabs land their section at the top. If that would park "See my work" under this nav, stop short so the link stays below the fold, as long as the whole section still clears the nav */
+    const sr = secs[i].getBoundingClientRect(), y = scrollY + sr.top - parseFloat(getComputedStyle(secs[i]).scrollMarginTop || 0), d = y - scrollY;
+    const navTop = innerHeight - nav.offsetHeight - parseFloat(getComputedStyle(nav).bottom) - S[2], cr = cta?.offsetParent ? cta.getBoundingClientRect() : null;
+    let ty = y; if (cr && cr.top - d < innerHeight && cr.bottom - d > navTop) { const y2 = y - (innerHeight - (cr.top - d)); if (sr.bottom - (y2 - scrollY) <= navTop) ty = y2; }
+    window.scrollTo({top: Math.max(0, ty), behavior: bh}); }));
   /* the nav steps aside while the closing link passes underneath it, so "See my work" is never covered */
-  const cta = $("portl"), ctaUnder = () => { if (!cta || !cta.offsetParent) return false; const r = cta.getBoundingClientRect(), top = innerHeight - nav.offsetHeight - parseFloat(getComputedStyle(nav).bottom) - S[2]; return r.bottom > top && r.top < innerHeight; };
   let q = 0; const spy = () => { q = 0; const vh = innerHeight;
-    nav.classList.toggle("on", (scrolled || revealed) && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3 && !ctaUnder()); // in over the charts, out for the title and the closing note
+    nav.classList.toggle("on", (scrolled || revealed) && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
     let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; }); if (lock >= 0) k = lock;
     if (k !== chipK) placeChip(k); tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
   addEventListener("scroll", () => { if (scrollY > 24) scrolled = true; if (lock >= 0) unlockSoon(); if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
