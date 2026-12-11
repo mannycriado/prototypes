@@ -43,7 +43,7 @@
    an inner top highlight and a backdrop blur. Floating panels use a darker, near-opaque pane of the same glass. */
 --glass-bg:rgba(255,255,255,.065);--glass-bg-h:rgba(255,255,255,.11);--glass-bg-on:rgba(255,255,255,.18);
 --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 60%);
---glass-pane:rgba(14,14,14,.78);
+--glass-pane:rgba(14,14,14,.94);
 --glass-line:rgba(255,255,255,.13);--glass-line-h:rgba(255,255,255,.2);
 --glass-hi:inset 0 1px 0 rgba(255,255,255,.12);
 --glass-blur:blur(14px);
@@ -153,6 +153,20 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .glass,.btn,.seg{border:1px solid var(--glass-line);background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 .btn{--bh:var(--h-ctl);min-height:var(--bh);padding:0 var(--s-4);border-radius:var(--r-ctl);color:var(--ink);font:var(--t-ui);letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:border-color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
 .btn:hover{background-color:var(--glass-bg-h);border-color:var(--glass-line-h)}
+/* hover: the Shimmer edges the control (an iridescent hairline) with a soft soapy glow behind it; the colours slowly turn */
+@property --sha{syntax:"<angle>";inherits:false;initial-value:0deg}
+.btn,.seg{position:relative;isolation:isolate}
+.btn::before,.btn::after,.seg::before,.seg::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--d-base) var(--ease);background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
+.btn::after,.seg::after{padding:1px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn::before,.seg::before{z-index:-1;inset:0;filter:blur(10px)}
+@media(hover:hover){
+  .btn:hover::after,.seg:hover::after{opacity:.9}
+  .btn:hover::before,.seg:hover::before{opacity:.32}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  @keyframes shspin{to{--sha:360deg}}
+  .btn:hover::before,.btn:hover::after,.seg:hover::before,.seg:hover::after{animation:shspin 4s linear infinite}
+}
 .btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .btn.ghost:hover{background:var(--glass-sheen),var(--glass-bg);border-color:var(--glass-line-h)}
 /* icons: one set (lucide-style line icons), one size and stroke, colored by their text */
@@ -212,7 +226,8 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 #fcv{cursor:crosshair;touch-action:pan-y}
 #cv{cursor:grab}
 /* COMPONENT pane. Tooltips and the detail card share one dark glass pane */
-.pane,.ftip,.card{background:var(--glass-pane);border:1px solid var(--glass-line);box-shadow:var(--glass-hi),var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+/* no backdrop blur on panes: Safari mis-paints and mis-hit-tests blurred, scrollable boxes over a live canvas */
+.pane,.ftip,.card{background:var(--glass-pane);border:1px solid var(--glass-line);box-shadow:var(--glass-hi),var(--card-sh)}
 .ftip{position:absolute;width:max-content;pointer-events:none;border-radius:var(--r-ctl);padding:var(--s-2) var(--s-3) var(--s-3);font:var(--t-cap);color:var(--ink2);max-width:260px;z-index:3}
 .ftip b{display:block;font:var(--t-h4);color:var(--ink);margin-bottom:var(--s-1)}
 .ftip .r{display:block;color:var(--ink)}
@@ -265,6 +280,8 @@ svg text{font-family:var(--txt)}
 .ivr .fig b{display:block;margin-bottom:var(--s-1);font:var(--t-fig);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .ivr svg{display:block;max-width:100%;height:auto}
 .mtl text{font-size:var(--fs-meta);fill:var(--ink3)}
+/* empty states inside the interview charts: muted text on a black halo so it reads over the axis or the grid */
+.ivr text.em{font:var(--t-meta);fill:var(--ink3);stroke:var(--bg);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
 .wk{position:relative;height:152px;margin-top:var(--s-2)}
 .wk>svg{position:absolute;inset:0;width:100%;height:100%}
 .wk text{font-size:var(--fs-meta);fill:var(--ink3)}
@@ -893,7 +910,7 @@ function size() {
   if (nodes.length && simGo()) sim.alpha(Math.max(sim.alpha(), .3)).restart();
   draw();
 }
-function fit() { if (!nodes.length || !W || !webOn()) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const n of nodes) { x0=Math.min(x0,n.x-n.r); y0=Math.min(y0,n.y-n.r); x1=Math.max(x1,n.x+n.r); y1=Math.max(y1,n.y+n.r+18); } const k = Math.max(1, Math.min(2.2, (W-40)/(x1-x0), (H-B.t-B.b)/(y1-y0))); d3.select(cv).transition().duration(dur(700)).call(zoom.transform, d3.zoomIdentity.translate(W/2,(H + B.t - B.b)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)); }
+function fit() { if (!nodes.length || !W || !webOn()) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for (const n of nodes) { x0=Math.min(x0,n.x-n.r); y0=Math.min(y0,n.y-n.r); x1=Math.max(x1,n.x+n.r); y1=Math.max(y1,n.y+n.r+18); } const k = Math.max(1, Math.min(2.2, (W-40)/(x1-x0), (H-B.t-B.b)/(y1-y0))); d3.select(cv).transition().duration(dur(700)).call(zoom.transform, d3.zoomIdentity.translate(W/2,(H + B.t - B.b)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2)).on("end", () => { if (sel) reveal(sel); }); } // a selection made elsewhere (Flow) never ends up under the card
 
 function build() {
   const gv = allNow();
@@ -985,7 +1002,9 @@ function draw() {
     const show = n.hub || n.iv || (f && a === 1) || (n.n > 2 && tr.k > 1.5) || (n.n > 1 && tr.k > 2) || tr.k > 2.8;
     if (show) cand.push(n);
   }
-  cand.sort((a, b) => (b.hub - a.hub) || (!!b.iv - !!a.iv) || (b === f) - (a === f) || b.r - a.r);
+  // labels already on screen keep priority, so names don't reshuffle while nodes move or drag
+  cand.sort((a, b) => (b.hub - a.hub) || (!!b.iv - !!a.iv) || (b === f) - (a === f) || (shownPrev.has(b.id) - shownPrev.has(a.id)) || b.r - a.r);
+  const shownNow = new Set();
   const ph = W < 600, boxes = [], hit = (x0, y0, x1, y1) => boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
   // hub discs carry their count, so no label may cross one
   for (const n of nodes) if (n.hub && (!f || lit(n.id) === 1)) boxes.push([n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]);
@@ -1002,20 +1021,25 @@ function draw() {
     for (const [sx, t] of spots) if (!hit(sx - hw, t - fs, sx + hw, t + fs * .25)) { at = [sx, t]; break; }
     if (at === null) { if (!n.hub && n !== f) continue; at = spots[0]; }
     const [lxx, y] = at;
-    boxes.push([lxx - hw, y - fs, lxx + hw, y + fs * .25]);
+    boxes.push([lxx - hw, y - fs, lxx + hw, y + fs * .25]); shownNow.add(n.id);
     ctx.globalAlpha = 1;
     ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 4/tr.k; ctx.strokeText(n.label, lxx, y);
     ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lxx, y);
   }
+  shownPrev = shownNow;
   ctx.globalAlpha = 1;
 }
 function findAt(px, py) { const [x, y] = tr.invert([px, py]); let best = null, bd = 1e9; for (const n of nodes) { const d = Math.hypot(n.x - x, n.y - y); if (d < n.r + 6/tr.k && d < bd) { bd = d; best = n; } } return best; }
 d3.select(cv).call(zoom).on("dblclick.zoom", null);
-let dragging = false; // no hover dimming while a node is being dragged
+let shownPrev = new Set();
+let dragging = false; // while a node is dragged, hover tracking pauses and the dragged node stays in focus
 d3.select(cv).call(d3.drag().container(cv).subject(e => findAt(e.x, e.y))
-  .on("start", e => { if (!e.active && simGo()) sim.alphaTarget(0.25).restart(); e.subject.fx = e.subject.x; e.subject.fy = e.subject.y; cv.style.cursor = "grabbing"; })
-  .on("drag", e => { if (!dragging) { dragging = true; if (hover) { hover = null; draw(); } } const [x, y] = tr.invert([e.x, e.y]); const m = e.subject.r + 2; e.subject.fx = Math.max(B.l + m, Math.min(W - B.r - m, x)); e.subject.fy = Math.max(B.t + m, Math.min(H - B.b - m, y)); })
-  .on("end", e => { if (!e.active) sim.alphaTarget(calm.matches ? 0 : 0.008); e.subject.fx = null; e.subject.fy = null; cv.style.cursor = "grab"; dragging = false; }));
+  .on("start", e => { if (!e.active && simGo()) sim.alphaTarget(0.25).restart(); e.subject.fx = e.subject.x; e.subject.fy = e.subject.y; cv.style.cursor = "grabbing"; if (hover !== e.subject) { hover = e.subject; draw(); } })
+  .on("drag", e => { dragging = true; // the dragged node keeps its highlight the whole way
+    const [x, y] = tr.invert([e.x, e.y]); const m = e.subject.r + 2; e.subject.fx = Math.max(B.l + m, Math.min(W - B.r - m, x)); e.subject.fy = Math.max(B.t + m, Math.min(H - B.b - m, y)); })
+  .on("end", e => { if (!e.active) sim.alphaTarget(calm.matches ? 0 : 0.008); e.subject.fx = null; e.subject.fy = null; dragging = false;
+    const se = e.sourceEvent, touch = !!se && (se.type?.startsWith("touch") || se.pointerType === "touch");
+    const n = touch ? null : findAt(e.x, e.y); hover = n; cv.style.cursor = n ? "pointer" : "grab"; draw(); }));
 cv.style.touchAction = "pan-y"; // one finger scrolls the page, two fingers pinch the web
 cv.addEventListener("pointermove", e => { if (e.pointerType === "touch" || dragging) return; const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n !== hover) { hover = n; cv.style.cursor = n ? "pointer" : "grab"; draw(); } });
 cv.addEventListener("pointerleave", () => { if (dragging) return; hover = null; draw(); });
@@ -1151,26 +1175,30 @@ function renderInterviews() {
   // Each figure gets a companion: one ring per interview, and every answered application as a dot with the interviews in gold
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
   ivGeo = null; ivHov = null;
-  if (!ni) { $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3><p class="cap">None yet in this range</p>`; return; }
+  // Empty states keep both rows in place: the axis says "No interviews yet", the grid says "No answers yet" (or shows the answers, none lit)
   // mini timeline: the whole search on one axis, a ring at each interview (stacked when two land in the same month)
-  const CW = $("ivp").clientWidth || 240, TW = phoneW() ? CW : Math.min(30 * S[2], CW), ms = months.slice(0, cut + 1), mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
+  const CW = $("ivp").clientWidth || 240, TW = phoneW() ? CW : Math.min(30 * S[2], CW), ms = cut >= 0 ? months.slice(0, cut + 1) : months, mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
   const TX = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return S[2] + (i + (dd - .5) / 31) / span * (TW - 2 * S[2]); };
   const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
   let marksN = 0; const tlPts = [];
   const stack = new Map(), AY = S[3] + Math.max(1, ...per.values()) * S[3];
-  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; tlPts.push({x, y: cy, a, t: ix}); return life(x, cy, 4.5, ix, `<circle data-t="${ix}" cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
+  const em = (x, y, t) => `<text class="em" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+  const marks = !ni ? em(TW / 2, AY - S[2], "No interviews yet") : [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; tlPts.push({x, y: cy, a, t: ix}); return life(x, cy, 4.5, ix, `<circle data-t="${ix}" cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
   const lab = (t, x, an) => `<text x="${x}" y="${AY + S[4]}" text-anchor="${an}">${esc(t)}</text>`;
   const short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4);
-  const rings = `<svg class="mtl" width="${TW}" height="${AY + S[5]}" viewBox="0 0 ${TW} ${AY + S[5]}" role="img" aria-label="${plural(ni, "interview")} between ${fmtM(ms[0])} and ${fmtM(ms[ms.length - 1])}">
+  const rings = `<svg class="mtl" width="${TW}" height="${AY + S[5]}" viewBox="0 0 ${TW} ${AY + S[5]}" role="img" aria-label="${ni ? plural(ni, "interview") : "No interviews yet"} between ${fmtM(ms[0])} and ${fmtM(ms[ms.length - 1])}">
     <line x1="0" x2="${TW}" y1="${AY}" y2="${AY}" stroke="var(--rule)"/>${ms.map((m, i) => `<line x1="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" x2="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" y1="${AY}" y2="${AY + (m.endsWith("-01") ? 5 : 3)}" stroke="var(--rule)"/>`).join("")}
     ${marks}${lab(short(ms[0]), 0, "start")}${lab(short(ms[ms.length - 1]), TW, "end")}</svg>`;
   const all = [...vis.map(a => [a.date, 0, a]), ...iv.map(a => [a.date, 1, a])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
   const full = phoneW(), Q = full ? S[3] : S[2], C = Math.max(12, Math.min(full ? 60 : 30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
-  const waffle = `<svg${ENTER.iv ? ' class="sweep"' : ""} width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; return k ? life(x, y, 3, 3 + w++, `<circle cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".45"/>`; }).join(""); })()}</svg>`;
+  const ghost = !all.length, gr = ghost ? 3 : rows, gC = C;
+  const waffle = ghost
+    ? `<svg class="wf" width="${gC * Q}" height="${gr * Q}" viewBox="0 0 ${gC * Q} ${gr * Q}" role="img" aria-label="No answers yet">${Array.from({length: gC * gr}, (_, i) => `<circle cx="${(i % gC) * Q + Q / 2}" cy="${Math.floor(i / gC) * Q + Q / 2}" r="2.4" fill="none" stroke="var(--ink3)" stroke-width=".8" opacity=".35"/>`).join("")}${em(gC * Q / 2, gr * Q / 2 + 4, "No answers yet")}</svg>`
+    : `<svg class="wf${ENTER.iv ? " sweep" : ""}" width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; return k ? life(x, y, 3, 3 + w++, `<circle cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".45"/>`; }).join(""); })()}</svg>`;
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b data-odo="ivn"></b>interviews</p>${rings}</div>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b data-odo="ivp"></b>of answered applications</p>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
-  odo($("ivp").querySelector('[data-odo="ivn"]'), ni, "ivn", true); odo($("ivp").querySelector('[data-odo="ivp"]'), (ni / tot * 100).toFixed(1) + "%", "ivpct");
+  odo($("ivp").querySelector('[data-odo="ivn"]'), ni, "ivn", true); odo($("ivp").querySelector('[data-odo="ivp"]'), tot && ni ? (ni / tot * 100).toFixed(1) + "%" : "0%", "ivpct");
   const svgs = $("ivp").querySelectorAll(".ivr svg");
   ivGeo = {tl: svgs[0], tlPts, wf: svgs[1], C, Q, items: all.map(x => x[2])};
 }
@@ -1413,7 +1441,7 @@ function setView(v, save) {
   moveThumb();
   if (save) try { localStorage.setItem("rejgraph-view", v); } catch {}
   hover = null; fhov = null; ftip.hidden = true;
-  if (v === "web") { size(); if (!settled) { sim.alpha(1); needFit = true; } if (simGo()) sim.restart(); draw(); }
+  if (v === "web") { size(); if (!settled) { sim.alpha(1); needFit = true; } if (simGo()) sim.restart(); draw(); if (settled && sel) reveal(sel); }
   else { sim.stop(); renderFlow(); }
   renderCaption();
 }
