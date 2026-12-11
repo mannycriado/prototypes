@@ -324,7 +324,10 @@ svg text{font-family:var(--txt)}
   .ivb .sweep{animation:sweep 700ms var(--ease) both;animation-delay:120ms}
   .ivb .pt{transform-box:fill-box;transform-origin:center;animation:ptpop var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 70ms + 200ms)}
 }
-.sig{font:var(--t-h4);color:var(--ink2);margin:0}
+.sig{font:var(--t-h4);color:var(--ink2);margin:0;text-align:right}
+.sig span{display:block;margin-top:var(--s-1);font:var(--t-cap);color:var(--ink3)}
+.sig a{color:inherit}
+@media(max-width:600px){.sig{text-align:left}}
 @media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.view{height:68svh;min-height:400px}}
 @media(max-width:600px){
@@ -388,7 +391,7 @@ svg text{font-family:var(--txt)}
     <h2>About the data</h2>
     <p>From my own Application Pipeline sheet. A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p>
   </div>
-  <p class="sig">Manny Criado</p>
+  <p class="sig">Made by Manny Criado.<span>Chart habits from <a href="https://www.reddit.com/r/dataisbeautiful/" target="_blank" rel="noopener">r/dataisbeautiful</a>, shimmer from Annihilation</span></p>
 </footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
