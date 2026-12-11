@@ -183,27 +183,15 @@ h1{font:var(--t-display);letter-spacing:-.02em}
   .epburst::before{animation:epglow 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
   .epburst::after{animation:epring 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
 }
-/* the four totals ride along at the top once the header's own totals scroll away, so they stay in sight while the timeline plays */
-.hud{position:fixed;z-index:20;top:calc(var(--s-3) + env(safe-area-inset-top));left:50%;display:flex;gap:var(--s-6);padding:var(--s-2) var(--s-5);border-radius:var(--r-float);
-  background:var(--glass-sheen),rgba(24,24,24,.86);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-hi),var(--card-sh);
-  transform:translate(-50%,calc(-100% - var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
-.hud.on{transform:translate(-50%,0);opacity:1}
+/* the totals: one small line under the title (the big ones stay for screen readers only) that sticks to the top as you scroll,
+   so they stay in sight while the timeline plays */
+.mast{border-bottom:0;padding-bottom:var(--s-2)}
+.mast .stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hud{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-start;gap:var(--s-5);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:#000;border-bottom:1px solid var(--rule)}
 .hud>span{display:flex;align-items:baseline;gap:var(--s-1);white-space:nowrap}
-.hud b{position:relative;font:500 var(--fs-fig-sm)/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
-.hud i{font:var(--t-cap);font-style:normal;color:var(--ink2)}
-@media(max-width:600px){
-  /* phones: the totals are this one small line under the title (the big ones stay for screen readers only), and it sticks to the top as you scroll */
-  .mast{border-bottom:0;padding-bottom:var(--s-2)}
-  .mast .stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .hud{position:sticky;top:0;left:auto;right:auto;margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);justify-content:flex-start;gap:var(--s-4);
-    border-radius:0;background:#000;border-bottom:1px solid var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;opacity:1;pointer-events:auto;transition:none}
-  .hud.on{transform:none}
-  .hud b{font:500 13px/1 var(--disp)}
-  .hud i{font:var(--t-meta);color:var(--ink3)}
-}
-
-
-@media(prefers-reduced-motion:reduce){.hud{transition:none}}
+.hud b{position:relative;font:500 14px/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.hud i{font:var(--t-cap);font-style:normal;color:var(--ink3)}
+@media(max-width:600px){.hud{gap:var(--s-4)}.hud b{font-size:13px}.hud i{font:var(--t-meta)}}
 /* phone nav: a glass pill of section tabs pinned to the bottom (the current one fills and shows its name), with Play/Pause
    in its own disc beside it. It rides in over the charts and leaves the title and the closing note clear. */
 .mnav{display:none}
@@ -1561,13 +1549,11 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   build(); setPlay(true);
   // bring the heading row (where Play lives) and the chart into view together
   if (!stay) { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
-    window.scrollTo({top: scrollY + top - Math.max(S[4] + (phoneW() ? 40 : 64), (innerHeight - h) / 2), /* room for the totals bar */ behavior: calm.matches ? "auto" : "smooth"}); }
+    window.scrollTo({top: scrollY + top - Math.max(S[4] + 44, (innerHeight - h) / 2), /* room for the totals bar */ behavior: calm.matches ? "auto" : "smooth"}); }
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
 };
 playB.addEventListener("click", () => play());
-{ const hud = $("hud"), st = $("stats"), end = document.querySelector(".end"); let q = 0;
-  const spy = () => { q = 0; hud.classList.toggle("on", st.getBoundingClientRect().bottom < innerHeight * .12 && end.getBoundingClientRect().top > innerHeight * .3); };
-  addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); spy(); }
+
 // Phone details sheet: drag it down from the top (when its list isn't scrolled) and let go past 80px to close
 { const p = $("panel"), ph = matchMedia("(max-width:600px)"); let sy = null, dy = 0;
   p.addEventListener("touchstart", e => { if (!ph.matches || p.scrollTop > 0 || e.target.closest("button,a")) return; sy = e.touches[0].clientY; dy = 0; p.style.transition = "none"; }, {passive: true});
