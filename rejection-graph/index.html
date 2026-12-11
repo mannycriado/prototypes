@@ -718,6 +718,8 @@ const pal = u => { if (!SH.length) return colors["--ink"]; u = ((u % 1) + 1) % 1
 const shimT = () => calm.matches ? 0 : performance.now() / 4000;
 // interview pulse: w breathes 0..1 (~4s), q is a ripple that grows out and fades (~2.6s); both still under reduced motion
 const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / 650 + ph), ripple = ph => calm.matches ? 1 : ((performance.now() / 2600 + ph / 6.283) % 1);
+// the stream: dash offset that grows with time, so dashes travel toward the start of the path
+const flowOff = () => calm.matches ? 0 : performance.now() / 45;
 // a sheen across a circle: the palette laid along a diameter that turns with u
 const sheen = (c, x, y, r, u) => { const a = u * 6.283, g = c.createLinearGradient(x + Math.cos(a) * r, y + Math.sin(a) * r, x - Math.cos(a) * r, y - Math.sin(a) * r); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); return g; };
 
@@ -850,6 +852,15 @@ function draw() {
     ctx.strokeStyle = fc(l.fam);
     ctx.lineWidth = (on ? 1.3 : 0.7 + (l.w-1)*0.4) / Math.sqrt(tr.k);
     ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
+  }
+  // interviewed companies get fed: a sheen stream runs along each of their links into the node
+  for (const l of links) {
+    const iv = l.target.iv ? l.target : l.source.iv ? l.source : null; if (!iv || iv.hub) continue;
+    const o = iv === l.target ? l.source : l.target, on = f && (o.id === f.id || iv.id === f.id), u = shimT() + (iv.ph || 0) / 6.283;
+    const g = ctx.createLinearGradient(o.x, o.y, iv.x, iv.y); g.addColorStop(0, fc(l.fam)); g.addColorStop(.25, fc(l.fam)); g.addColorStop(.7, pal(u)); g.addColorStop(1, pal(u + .33)); // hub color into the sheen
+    ctx.globalAlpha = f ? .85 + ((on ? 1 : .08) - .85) * fk : .85; ctx.strokeStyle = g; ctx.lineWidth = 2.2 / tr.k; ctx.lineCap = "round";
+    ctx.setLineDash([4 / tr.k, 9 / tr.k]); ctx.lineDashOffset = -flowOff() / tr.k;
+    ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(iv.x, iv.y); ctx.stroke(); ctx.setLineDash([]);
   }
   for (const n of nodes) {
     ctx.globalAlpha = lit(n.id);
@@ -1105,8 +1116,9 @@ function drawIv() {
   const c = fctx2, t = shimT(); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W2, H2); c.lineCap = "round";
   fIv.forEach((s, i) => {
     const u = t + i * .17, g = c.createLinearGradient(s.x, s.y, s.tx, s.ty);
-    for (let k = 0; k <= 4; k++) g.addColorStop(k / 4, pal(u + k * .22));
-    c.globalAlpha = s.sa; c.strokeStyle = g; c.lineWidth = 2; c.beginPath(); c.moveTo(s.x, s.y); c.bezierCurveTo(s.mxp, s.y, s.mxp, s.ty, s.tx, s.ty); c.stroke();
+    for (let k = 0; k <= 2; k++) g.addColorStop(k * .2, pal(u + k * .22)); g.addColorStop(.82, s.col); g.addColorStop(1, s.col); // sheen at the interview, settling into the dock's role color before it converges
+    c.globalAlpha = s.sa * .55; c.strokeStyle = g; c.lineWidth = 1.6; c.beginPath(); c.moveTo(s.x, s.y); c.bezierCurveTo(s.mxp, s.y, s.mxp, s.ty, s.tx, s.ty); c.stroke();
+    c.globalAlpha = s.sa; c.lineWidth = 3; c.setLineDash([5, 11]); c.lineDashOffset = flowOff() + i * 7; c.stroke(); c.setLineDash([]); // a visible stream feeding the node
     const ph = i * 1.9, dr = 4.5 * (.3 + .7 * s.g) * (1 + .18 * breathe(ph)); c.globalAlpha = s.da; c.fillStyle = sheen(c, s.x, s.y, dr, u + .5); c.beginPath(); c.arc(s.x, s.y, dr, 0, 7); c.fill();
     const a = u * 6.283, rr = 7 * (.5 + .5 * s.g), rg = c.createLinearGradient(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr, s.x - Math.cos(a) * rr, s.y - Math.sin(a) * rr);
     rg.addColorStop(0, pal(u)); rg.addColorStop(.5, pal(u + .33)); rg.addColorStop(1, pal(u + .66));
