@@ -379,7 +379,7 @@ button.row{cursor:pointer}button.row:hover .nm{text-decoration:underline;text-de
 .asof svg{width:var(--i-sm);height:var(--i-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
 .asof .am{color:var(--ink)}.asof .am:empty{display:none}.asof .am::after{content:" ·";color:var(--ink3)}
 .tlh .asof span{color:inherit}.tlh .asof .am{color:var(--ink)}
-body:not(.past) .asof{visibility:hidden}body.past .tlr .ikey{visibility:hidden}
+body:not(.past) .asof{visibility:hidden}
 @media(max-width:379px){.asof .am{display:none}.ivb .asof svg,.ivb .asof .bt{display:none}.ivb .asof .bs{display:inline}}
 .asof .bs{display:none}
 /* desktop first look: the finished chart, with a small invitation to watch it happen */
@@ -452,7 +452,6 @@ svg text{font-family:var(--txt)}
 .wk .n{font:var(--t-num);fill:var(--ink2);font-variant-numeric:tabular-nums}
 .wk .hi{fill:var(--ink)}
 .wk .up{font-size:.62em;fill:var(--no)}
-.ikey .up{color:var(--no);font-size:.8em}
 .end{padding:var(--s-11) 0 var(--s-2);display:grid;gap:var(--s-8) var(--gut);align-items:center}
 .endt{max-width:var(--w-text)}
 /* the portfolio, shown as a small browser window that links to it */
@@ -587,7 +586,7 @@ svg text{font-family:var(--txt)}
   <p class="sr-only" id="say" aria-live="polite"></p>
 </section>
 <section class="band tl" id="months" aria-labelledby="th">
-  <div class="tlh"><h2 id="th">No's by month</h2><span class="tlr"><span class="ikey"><svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg> = interview</span><button class="asof" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/></svg><span class="am"></span><span class="bt">Back to today</span><span class="bs">Today</span></button></span></div>
+  <div class="tlh"><h2 id="th">No's by month</h2><span class="tlr"><button class="asof" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/></svg><span class="am"></span><span class="bt">Back to today</span><span class="bs">Today</span></button></span></div>
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg><div class="ftip" id="htip" hidden></div></div>
   <div class="duo">
     <div class="wkb">
