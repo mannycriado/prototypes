@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oxanium:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Oxanium:wght@500;600&family=Martian+Mono:wght@500;600&family=Chakra+Petch:wght@500;600&family=Space+Grotesk:wght@500;600&family=Unbounded:wght@500;600&display=swap">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 /* VOICE editorial data poster, quiet and exact
@@ -118,6 +118,19 @@ h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
 #intro{margin:0;font-size:var(--fs-body);color:var(--ink2)}
 .topbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--s-2) var(--s-3);padding-top:var(--s-4)}
 .topbar .lbl{font-size:var(--fs-cap);color:var(--ink3);margin-right:var(--s-1)}
+/* temporary display-font picker */
+.fsel{margin-right:auto}
+/* empty state: the stage starts blank with one way in */
+.eplay{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:var(--s-2);pointer-events:none;text-align:center}
+.eplay[hidden]{display:none}
+.eplay .btn{pointer-events:auto;min-height:var(--h-ctl);padding:0 var(--s-5);gap:var(--s-2);font-size:var(--fs-ui)}
+.eplay .btn svg.i{width:13px;height:13px;fill:currentColor;stroke-width:1}
+.eplay p{margin:0;font-size:var(--fs-cap);color:var(--ink3)}
+.fsel select{min-height:var(--h-ctl-sm);padding:0 var(--s-6) 0 var(--s-3);border:1px solid var(--btn-line);border-radius:var(--r-ctl);background:var(--btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9B2A5' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right var(--s-2) center/14px;color:var(--ink);font:500 var(--fs-cap) var(--txt);-webkit-appearance:none;appearance:none;cursor:pointer}
+.fsel select:hover{background-color:var(--btn-h)}
+.fsel select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* the wide faces need a smaller headline to stay in their grid columns */
+:root[data-font=mm] h1,:root[data-font=ub] h1{font-size:calc(var(--fs-h1) * .74);letter-spacing:-.03em}
 .topbar .btn{min-height:var(--h-ctl-sm);padding:0 var(--s-3);font-size:var(--fs-cap)}
 .btn.ic{display:inline-grid;place-items:center;width:var(--h-ctl-sm);padding:0}
 .btn.ic[hidden]{display:none}
@@ -281,7 +294,7 @@ svg text{font-family:var(--txt)}
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}
   .stats b,.ivr .fig b{font-size:28px}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
-  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
+  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{display:none}.fsel select{min-height:var(--h-tap)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   .tools{width:100%;flex-wrap:wrap}.tlrow{flex:1 1 100%}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
 }
 </style>
@@ -289,7 +302,7 @@ svg text{font-family:var(--txt)}
 <body>
 <svg class="shimdefs" id="shimdefs" aria-hidden="true" focusable="false"><defs><linearGradient id="shim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sh1)"/><stop offset=".33" style="stop-color:var(--sh2)"/><stop offset=".66" style="stop-color:var(--sh3)"/><stop offset="1" style="stop-color:var(--sh4)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient></defs></svg>
 <main class="sheet">
-<div class="topbar"><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></div>
+<div class="topbar"><label class="fsel" title="Try a display font (temporary)"><span class="sr-only">Display font</span><select id="fontpick"><option value="ox">Oxanium</option><option value="mm">Martian Mono</option><option value="cp">Chakra Petch</option><option value="sg">Space Grotesk</option><option value="ub">Unbounded</option></select></label><span class="lbl">Source: my Application Pipeline sheet · <span id="fresh">Updated Dec 10</span></span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></div>
 <header class="mast">
   <h1 id="ttl">307 No's,<br><span>7 Yeses-ish</span></h1>
   <p id="intro">Every application that got an answer since Jul 2025. Silence counts as a no.</p>
@@ -307,6 +320,7 @@ svg text{font-family:var(--txt)}
     <div class="view graph" id="fig"><canvas id="cv" role="img" aria-label="Network of companies tied to role types"></canvas><span class="key" id="wkey"></span>
       <div class="zb" role="group" aria-label="Zoom"><button class="btn" id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button class="btn" id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button><button class="btn" id="fitb" type="button" aria-label="Fit everything in view" title="Fit everything in view"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div></div>
     
+    <div class="eplay" id="eplay"><button class="btn" id="eplayb" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>Play the timeline</button><p id="eplayc"></p></div>
     <aside class="card" id="panel" hidden aria-live="polite"></aside>
   </div>
   <table class="sr-only" id="srt"></table>
@@ -667,7 +681,7 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 // Shown in place of the company for interviews still waiting on an answer
 const HIDDEN = "Still open";
 // fonts: Oxanium for titles, figures and chart labels; IBM Plex Sans for text. Canvas text uses the same faces
-const DISP = '"Oxanium", system-ui, sans-serif', TXT = '"IBM Plex Sans", system-ui, sans-serif';
+let DISP = '"Oxanium", system-ui, sans-serif'; const TXT = '"IBM Plex Sans", system-ui, sans-serif';
 const ICON = {
   play: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>', pause: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
   check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
@@ -1253,6 +1267,7 @@ let hhov = null, hring = null, histGeo = null;
 const ENTER = {hist: false, wk: false, iv: false};
 const HM = {l:S[7], r:S[4], t:S[7], b:S[10]};
 function renderHist() {
+  { const ep = $("eplay"); if (ep) { ep.hidden = cut >= 0 || playing; $("eplayc").textContent = `${months.length} months, one at a time`; } }
   $("when").textContent = cut < 0 ? "Start" : fmtM(months[cut]); $("rng").setAttribute("aria-valuetext", cut < 0 ? "Before the first answer" : "Through " + fmtM(months[cut]));
   $("rng").style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%");
   const svg = $("hsvg"), W2 = svg.clientWidth, H2 = svg.clientHeight;
@@ -1352,6 +1367,13 @@ const root = document.documentElement;
 root.dataset.mc = "dark"; const isDark = () => true; // dark everywhere, whatever the system or host asks for
 const restyle = () => { readColors(); draw(); if (months.length) { renderHist(); renderFlow(); } };
 Promise.all([document.fonts.load(`600 24px ${DISP}`), document.fonts.load(`500 14px ${TXT}`)]).then(restyle, () => {}); // redraw canvases once the fonts arrive
+// temporary: try the display face live; canvases redraw once the face has loaded
+{ const FONTS = {ox: "Oxanium", mm: "Martian Mono", cp: "Chakra Petch", sg: "Space Grotesk", ub: "Unbounded"}, fp = $("fontpick");
+  const setFont = k => { if (!FONTS[k]) k = "ox"; fp.value = k; DISP = `"${FONTS[k]}", system-ui, sans-serif`; root.style.setProperty("--disp", DISP); root.dataset.font = k; try { localStorage.setItem("rejgraph-font", k); } catch {}
+    restyle(); document.fonts.load(`600 24px ${DISP}`).then(() => { restyle(); renderInterviews(); }, () => {}); };
+  let k0 = "ox"; try { k0 = localStorage.getItem("rejgraph-font") || "ox"; } catch {}
+  if (k0 !== "ox") setFont(k0); else root.dataset.font = "ox";
+  fp.addEventListener("change", () => setFont(fp.value)); }
 const shimDefs = $("shimdefs"), syncShim = () => { try { calm.matches ? shimDefs.pauseAnimations() : shimDefs.unpauseAnimations(); } catch {} };
 syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv(); });
 
@@ -1371,6 +1393,7 @@ const play = () => {
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
 };
 playB.addEventListener("click", play);
+$("eplayb").addEventListener("click", () => { play(); playB.focus({preventScroll: true}); });
 
 
 function payloadRows(res) {
