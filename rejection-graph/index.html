@@ -196,6 +196,14 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .kroles button{min-height:32px;padding:0 var(--s-3);border-radius:var(--r-ctl);border:1px solid var(--rule2);background:none;color:var(--ink2);font:var(--t-ui);cursor:pointer;display:inline-flex;align-items:center;gap:var(--s-2)}
 .kroles button i{width:8px;height:8px;border-radius:50%;background:var(--k)}
 .kroles button[aria-pressed=true]{color:var(--ink);border-color:var(--ink3);background:var(--glass-bg-on)}
+/* focus mode: while a group's details are open, everything but the chart, its details and the tally steps back */
+.mast,#where .ctop,#months,.end,.foot{transition:opacity var(--d-base) var(--ease)}
+body.focus .mast,body.focus #where .ctop,body.focus #months,body.focus .end,body.focus .foot{opacity:.3}
+body.focus .key:not(.must){opacity:0}
+@media(max-width:600px){body.focus .mast,body.focus #where .ctop,body.focus #months,body.focus .end,body.focus .foot{opacity:.12}
+  body.focus .mnav,body.focus .mnav.on{transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none}
+  body.focus .card{max-height:min(52svh,calc(100svh - 300px))}}
+@media(prefers-reduced-motion:reduce){.mast,#where .ctop,#months,.end,.foot{transition:none}}
 .mast .stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hud{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:var(--s-2);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:#000;border-bottom:1px solid var(--rule)}
 .hud>span{display:flex;justify-content:center;align-items:baseline;gap:var(--s-1);white-space:nowrap}
@@ -1162,11 +1170,14 @@ d3.select(cv).call(d3.drag().container(cv).clickDistance(6).subject(e => findAt(
 cv.style.touchAction = "pan-y"; // one finger scrolls the page, two fingers pinch the web
 cv.addEventListener("pointermove", e => { if (e.pointerType === "touch" || dragging) return; const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n !== hover) { hover = n; cv.style.cursor = n ? "pointer" : "grab"; draw(); } });
 cv.addEventListener("pointerleave", () => { if (dragging) return; hover = null; draw(); });
+const fBand = () => { if (!phoneW() || !sel) return null; const p = $("panel"), hb = $("hud").offsetHeight; /* the tally is sticky: once scrolled it sits at the very top */
+  return {top: hb, bottom: innerHeight - (p.hidden ? 0 : p.offsetHeight) - S[2]}; };
 function zoomTo(n) {
   if (!webOn() || !W) return;
   const {x0, y0, x1, y1} = grpBox(n), fx = freeX(), fw = W - fx;
-  const k = Math.max(1, Math.min(4, (fw-96)/(x1-x0), (H-96)/(y1-y0)));
-  d3.select(cv).transition().duration(dur(650)).call(zoom.transform, d3.zoomIdentity.translate(fx + fw/2, H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
+  const b = fBand(), vh = b ? Math.min(H, b.bottom - b.top) : H; /* in phone focus the canvas is lifted to the tally, so only its top part shows above the sheet */
+  const k = Math.max(1, Math.min(4, (fw-96)/(x1-x0), (vh-64)/(y1-y0)));
+  d3.select(cv).transition().duration(dur(650)).call(zoom.transform, d3.zoomIdentity.translate(fx + fw/2, vh/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
 }
 cv.addEventListener("dblclick", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n) { if (sel !== n) select(n); zoomTo(n); } else fit(); });
 cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), n = findAt(e.clientX - r.left, e.clientY - r.top);
@@ -1175,7 +1186,7 @@ cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), n = fi
 function select(n, center) {
   if (n) userTL = true; sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
   if (n && center) zoomTo(n); else if (n) reveal(n);
-  if (n && phoneW()) $("panel").scrollIntoView({block: "nearest", behavior: calm.matches ? "auto" : "smooth"});
+  if (n && phoneW()) focusLift(n);
 }
 const pickHub = k => { const n = nodes.find(n => n.id === "f:" + k); if (n) select(sel === n ? null : n, sel !== n); };
 const pickCo = ck => { const n = nodes.find(n => n.id === "c:" + ck); if (n) select(n, true); return n; };
@@ -1233,7 +1244,7 @@ function renderKRoles() { const box = $("kroles"); if (!box) return; const c = {
   box.innerHTML = ks.map(k => `<button type="button" data-k="${k}" style="--k:${kv(k)}" aria-pressed="${k === on}"><i aria-hidden="true"></i>${esc(famName(k))} <span class="sr-only">, </span>${c[k]}</button>`).join("");
   if (f) box.querySelector(`[data-k="${f}"]`)?.focus(); }
 $("kroles").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; userTL = true; krLast = b.dataset.k; pickHub(b.dataset.k);
-  if (sel) requestAnimationFrame(() => $("panel").querySelector("button, a[href]")?.focus()); });
+  if (sel) requestAnimationFrame(() => $("panel").querySelector("button, a[href]")?.focus({preventScroll: true})); });
 let krLast = null;
 function renderCaption() { renderKRoles();
   const ph = phoneW(), cos = new Map(); for (const a of visNow()) cos.set(a.ck, (cos.get(a.ck)||0) + 1);
@@ -1268,6 +1279,20 @@ function renderSR() {
 }
 
 let panelFor = null; // which selection the open panel shows, so switching between dots crossfades its content
+/* Focus mode follows the details panel: on while it's open, off when it closes (any path: close, Esc, Play, a tap outside) */
+let fOn = false, fY = 0, fQuiet = 0;
+function setFocus(on) { if (on === fOn) return; fOn = on; document.body.classList.toggle("focus", on); if (on) { fY = scrollY; fQuiet = performance.now() + 400; }
+  if (!on && webOn() && phoneW()) fit(500); }
+/* phones: lift the chart up to the tally so the selection sits in the space above the sheet */
+function focusLift(n) { fQuiet = performance.now() + 900; requestAnimationFrame(() => requestAnimationFrame(() => { if (sel === n || sel?.id === n.id) liftNow(n); })); } /* measured after the layout settles */
+function liftNow(n) { const b = fBand(); if (!b) return; const st = stage.getBoundingClientRect(), band = b.bottom - b.top;
+  let top = b.top; // web: the chart's top meets the tally, then zoomTo frames the group in what shows
+  if (!webOn()) { const e = fends.find(e => e.k === n.fam); if (e) top = Math.min(b.top, Math.max(b.bottom - st.height, b.top + band / 2 - e.y)); }
+  const y = Math.max(0, scrollY + st.top - top); fY = y; fQuiet = performance.now() + 900;
+  window.scrollTo({top: y, behavior: calm.matches ? "auto" : "smooth"});
+  if (webOn()) zoomTo(n); }
+addEventListener("scroll", () => { if (!fOn || performance.now() < fQuiet) return; if (Math.abs(scrollY - fY) > (phoneW() ? 120 : 280)) select(null); }, {passive: true});
+document.addEventListener("click", e => { if (!fOn) return; const t = e.target; if (!t.isConnected || t.closest("#stage, #hud, #panel")) return; select(null); }, true);
 function renderPanel() {
   const p = $("panel"), wasOpen = !p.hidden, close = `<button class="x" type="button" id="bk" aria-label="Close details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`, eyb = t => `<p class="eyb">${esc(t)}</p>`;
   const inCut = a => a.date.slice(0,7) <= months[cut];
@@ -1286,7 +1311,7 @@ function renderPanel() {
     const cos = new Map(); for (const a of apps) { const c = cos.get(a.ck) || {label: a.co, n: 0}; c.n++; cos.set(a.ck, c); }
     p.innerHTML = `${close}${eyb("Role type", kv(sel.fam))}<h3 style="color:${kv(sel.fam)}">${esc(sel.label)}</h3><p class="cap">${plural(apps.length, "application")} · ${plural(cos.size, "company").replace("companys", "companies")}${ni ? " · " + plural(ni, "interview") : ""}</p><ul class="rlist">${[...cos].sort((a,b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)).map(([ck, c]) => `<li><button class="rk" type="button" data-ck="${esc(ck)}"><span>${esc(c.label)}</span><b>${c.n}</b></button></li>`).join("")}</ul>`;
   }
-  p.hidden = !sel; if (!sel) p.innerHTML = "";
+  p.hidden = !sel; if (!sel) p.innerHTML = ""; setFocus(!!sel);
   if (sel && wasOpen && panelFor !== sel.id) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
   panelFor = sel ? sel.id : null;
   p.querySelector("#bk")?.addEventListener("click", () => select(null));
