@@ -1054,7 +1054,8 @@ function globe(n, al) {
   const {x, y, r} = n, fs = r * .62;
   ctx.globalAlpha = al; ctx.fillStyle = fc(n.fam); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
   if (fs * tr.k < 9) return; // the count shows only where it can be read
-  ctx.save(); ctx.fillStyle = colors["--bg"]; ctx.font = `500 ${fs}px ${DISP}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const f = focusNode(), ca = n === hover ? 1 : f ? fk * mem(n.id) : 0; if (ca < .02) return; /* counts wait until the hub is in focus */
+  ctx.save(); ctx.globalAlpha = al * ca; ctx.fillStyle = colors["--bg"]; ctx.font = `500 ${fs}px ${DISP}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(n.n, x, y + fs * .05); ctx.restore();
 }
 function draw() {
@@ -1102,8 +1103,9 @@ function draw() {
   const cand = [];
   for (const n of nodes) {
     const a = lit(n.id); if (f && a < .6) continue;
-    const show = n.hub || n.iv || (f && a === 1) || (n.n > 2 && tr.k > 1.5) || (n.n > 1 && tr.k > 2) || tr.k > 2.8;
-    if (show) cand.push(n);
+    const rest = n.hub || (n.iv && tr.k > 1.3) || (n.n > 2 && tr.k > 1.5) || (n.n > 1 && tr.k > 2) || tr.k > 2.8;
+    n.lfo = !rest && n !== hover; /* shown only because its group is in focus: fades in with it */
+    if (rest || (f && a >= .6) || n === hover) cand.push(n);
   }
   // labels already on screen keep priority, so names don't reshuffle while nodes move or drag
   cand.sort((a, b) => (b.hub - a.hub) || (!!b.iv - !!a.iv) || (b === f) - (a === f) || (shownPrev.has(b.id) - shownPrev.has(a.id)) || b.r - a.r);
@@ -1125,7 +1127,7 @@ function draw() {
     if (at === null) { if (!n.hub && n !== f) continue; at = spots[0]; }
     const [lxx, y] = at;
     boxes.push([lxx - hw, y - fs, lxx + hw, y + fs * .25]); shownNow.add(n.id);
-    ctx.globalAlpha = f ? Math.min(1, (lit(n.id) - .6) / .4) : 1; /* labels fade with their group */
+    ctx.globalAlpha = (f ? Math.min(1, (lit(n.id) - .6) / .4) : 1) * (n.lfo ? fk : 1); /* labels fade with their group */
     ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 4/tr.k; ctx.strokeText(n.label, lxx, y);
     ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lxx, y);
   }
