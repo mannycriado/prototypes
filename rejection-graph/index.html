@@ -564,7 +564,7 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-11-23|Nex|Senior Graphic Designer|g
 2026-11-05|DataCore Software|Senior Design & Brand Lead|
 2026-11-06|Monster Energy|Senior Graphic Designer, Americas|
-2026-11-06|Shutterfly|Role unknown|
+2026-11-06|Shutterfly|Designer II - Creative|
 2026-11-06|LiveKit|Senior Brand Designer|
 2026-10-29|Prochant US|Graphic Designer (B2B Marketing)|
 2026-10-28|TE Connectivity|Global Brand, Lead Designer|
@@ -621,7 +621,7 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-09-07|Harvey|Senior Designer / Senior Brand Designer|
 2026-09-05|Foundant (SmartSimple)|Senior Brand Graphic Designer|
 2026-09-04|Brex|Role unknown|
-2026-09-04|SimplePractice|Role unknown|
+2026-09-04|SimplePractice|Sr. Designer, Creative Systems|
 2026-09-04|OneSpan|Lead Brand Designer|
 2026-09-03|Frida|Senior Graphic Designer|
 2026-09-03|Circle|Senior Brand Designer|
@@ -692,9 +692,9 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-04-23|JustFoodForDogs|Senior / Graphic Designer|
 2026-04-23|Tactacam|Graphic Designer|
 2026-04-23|Edelman Financial Engines|Designer|
-2026-04-22|RadiantSecurity|Role unknown|
+2026-04-22|RadiantSecurity|Brand & Marketing Designer|
 2026-04-22|Strada|Senior Designer - Remote|
-2026-04-22|Plaid|Role unknown|
+2026-04-22|Plaid|Senior Visual Designer (Web)|
 2026-04-21|TRON DAO|Senior Brand Designer|
 2026-04-19|Jasper|Senior Brand Designer|
 2026-04-17|Pinterest|Sr. Designer, Brand & Marketing|
@@ -702,8 +702,8 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-04-03|Roblox|Brand Designer|
 2026-04-01|Zoom|Senior Designer|
 2026-03-29|Articulate|Sr. Brand Designer II|
-2026-03-18|Assured|Role unknown|
-2026-03-14|Roblox|Role unknown|
+2026-03-18|Assured|Staff Brand/Graphic Designer|
+2026-03-14|Roblox|Brand Designer|
 2026-03-13|ngrok|Senior Brand Designer|
 2026-03-11|Givebutter|Brand Designer|
 2026-03-11|Willow Health|Senior Brand Designer|
@@ -713,9 +713,9 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-03-08|VulcanForms|Visual Design Lead|
 2026-03-08|Jobgether|Senior Designer, Marketing Brand and Creative|
 2026-03-06|Virta Health|Brand Designer|
-2026-03-06|Bio-Rad|Role unknown|
+2026-03-06|Bio-Rad|Designer|
 2026-02-22|Quantum Metric|Brand Designer|
-2026-02-14|Reltio|Role unknown|
+2026-02-14|Reltio|Creative Lead, Visual Design|
 2026-02-13|Luma Health|Production Brand Designer|
 2026-02-13|Ripple|Senior Brand Designer|
 2026-01-11|InVision Communications|Senior Designer|
@@ -723,9 +723,9 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2025-12-07|Abridge|Senior Brand Designer|
 2025-11-14|Unreal Snacks|Designer|
 2025-11-13|Lightmatter|Sr Graphic Designer|
-2025-11-12|Yerba Madre|Role unknown|
+2025-11-12|Yerba Madre|Senior Designer|
 2025-11-07|Bluetext|Senior Brand Designer|
-2025-11-06|Galileo|Role unknown|
+2025-11-06|Galileo|Senior Visual Designer|
 2025-11-06|Jobgether|Digital Designer|
 2025-11-06|Galileo|Senior Visual Designer|
 2025-11-06|McAfee|Brand Designer|
@@ -755,7 +755,7 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2025-10-03|Artiuclate|Sr. Brand Designer II|
 2025-10-02|Mondoo|Senior Graphic Designer|
 2025-10-02|CitizenHealth|Growth Marketing Designer|
-2025-09-30|Drata|Role unknown|
+2025-09-30|Drata|Visual Designer (Remote)|
 2025-09-29|poppi|Senior Graphic Designer|
 2025-09-24|Haus|Sr. Brand Designer|
 2025-09-24|Motion Recruitment|Sr Visual Designer|
@@ -868,11 +868,7 @@ const ALIAS = {"gallo (e. & j. gallo winery)":"Gallo","gallo":"Gallo","ford moto
 const coName = c => { const t = c.trim(); return ALIAS[t.toLowerCase()] || t; };
 const cleanRole = r => (r||"Role unknown").replace(/GRaphic/g,"Graphic").replace(/\bSr\.{0,2}\s*/g,"Senior ").replace(/\s*\((Indeed|ZipRecruiter|Workable|iCIMS|Remote|USA|Hybrid|R-?\d[^)]*|ROC[^)]*|\d[\d-]*)\)/gi,"").replace(/\s+/g," ").trim() || "Role unknown";
 // Roles the sheet left blank that I know from elsewhere
-// Keys are "company" or "company|date" when the company has more than one blank row. Recovered from application emails.
-const ROLE_FIX = {"zest health": "Marketing Graphic Designer", "shutterfly": "Designer II - Creative", "simplepractice": "Senior Designer, Creative Systems",
-  "radiantsecurity": "Brand & Marketing Designer", "plaid|2026-04-22": "Senior Visual Designer (Web)", "assured": "Staff Brand/Graphic Designer",
-  "roblox": "Brand Designer", "bio-rad": "Designer", "reltio": "Creative Lead, Visual Design", "yerba madre": "Senior Designer",
-  "galileo": "Senior Visual Designer", "drata": "Visual Designer"};
+const ROLE_FIX = {"zest health": "Marketing Graphic Designer"};
 const fixRole = (co, role, d) => role === "Role unknown" && (ROLE_FIX[co.toLowerCase() + "|" + d] || ROLE_FIX[co.toLowerCase()]) || role;
 // Role types: checked in this order, first match wins. Product, motion and ops roles share "other".
 const FAMR = [
