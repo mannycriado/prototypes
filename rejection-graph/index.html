@@ -459,6 +459,16 @@ svg text{font-family:var(--txt)}
   #where .ctop>:first-child{display:none}
   .flw .key{top:var(--s-1);bottom:auto}.stage.used .key{opacity:1}.key .kh{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must) .kh{opacity:0}
 }
+/* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
+@media(max-width:600px){
+  .seg{padding:2px;gap:2px;border-radius:999px;border-color:var(--rule);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg button{min-height:30px;min-width:40px;border-radius:999px}
+  .seg button::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px} /* 30 + 14 = 44px to tap */
+  .seg .thumb{top:2px;bottom:2px;border-radius:999px;background:var(--glass-bg-on);box-shadow:none}
+  #play{--sq:var(--h-tap);margin:0 calc(-1 * var(--s-2));background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
+  #play:hover{background:none;border-color:transparent}#play:active{background:var(--glass-bg)}
+  #when{font:var(--t-cap);color:var(--ink2);width:3.4em}
+}
 @media(max-width:600px) and (prefers-reduced-motion:reduce){.hud{transition:none}}
 </style>
 </head>
