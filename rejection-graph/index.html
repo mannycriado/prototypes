@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>I've applied to 314 design jobs. 3 said yes-ish.</title>
+<title>I've applied to 314 design jobs. 3 went somewhere.</title>
 <meta name="description" content="Every job application I sent from Jul 2025 on that got an answer: 311 no's and 3 interviews, drawn as a flow by role type and a month-by-month line.">
 <meta name="claude:search" content="An editorial data poster of one designer's job search: 311 rejections and 3 interviews. A flow chart sends each application by date to its role type, and a month-by-month line chart plays back the search, and the 3 interviews get their own cards.">
-<meta property="og:title" content="I've applied to 314 design jobs. 3 said yes-ish.">
-<meta name="twitter:title" content="I've applied to 314 design jobs. 3 said yes-ish.">
+<meta property="og:title" content="I've applied to 314 design jobs. 3 went somewhere.">
+<meta name="twitter:title" content="I've applied to 314 design jobs. 3 went somewhere.">
 <meta property="og:description" content="311 no's, 3 interviews. Every application that got an answer since Jul 2025, drawn as a flow and a timeline.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://manny-job-search.netlify.app/og.png">
@@ -136,7 +136,7 @@ table.sr-only{display:block}
 @media(max-width:999px){:root{--cols:6;--gut:var(--s-5)}}
 @media(max-width:600px){:root{--cols:4;--gut:var(--s-4);--fs-fig:28px}}
 .mast,.ctop,.duo,.end,.foot{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
-.mast>h1{grid-column:1/span 5}@media(min-width:601px){#ttl .t1>span{display:block;white-space:nowrap}#ttl br{display:none}} /* three set lines: "I've applied to / 314 design jobs. / 7 said yes-ish." */
+.mast>h1{grid-column:1/span 5}@media(min-width:601px){#ttl .t1>span{display:block;white-space:nowrap}#ttl br{display:none}} /* three set lines: "I've applied to / 314 design jobs. / 7 went somewhere." */
 #intro{grid-column:8/-1;justify-self:end;max-width:none}
 .stats{grid-column:span 5;justify-self:end;display:grid;grid-template-columns:repeat(2,auto);gap:var(--s-2) var(--s-6)}
 .ctop>:first-child{grid-column:1/span 5}.ctop>.tools{grid-column:6/-1;justify-self:end}
@@ -565,7 +565,7 @@ svg text{font-family:var(--txt)}
 <main class="sheet">
 <header class="mast">
   <p class="byl">Hi, I'm <a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a>, a seasoned designer looking for work.</p>
-  <h1 id="ttl"><span class="t1"><span>I've applied to</span> <span>314 design jobs.</span></span> <br><span><span class="yn">3</span> said yes-ish.</span></h1>
+  <h1 id="ttl"><span class="t1"><span>I've applied to</span> <span>314 design jobs.</span></span> <br><span><span class="yn">3</span> went somewhere.</span></h1>
   <p id="intro"><span class="il">Every answer since Jul 2025.</span><span class="is">Since Jul ’25.</span> <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
@@ -1595,8 +1595,8 @@ function load(rows, label) {
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
   const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; if (!loaded && months.includes(HS.get("month"))) { cut = months.indexOf(HS.get("month")); userTL = true; } loaded = true; rng.value = cut; rng.style.setProperty("--p", Math.max(0, cut + 1) / months.length * 100 + "%"); markIv(); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
-  $("ttl").innerHTML = `<span class="t1"><span>I've applied to</span> <span>${APPS.length + INTS.length + SCRS.length} design jobs.</span></span> <br><span class="shw"><span><span class="yn">${INTS.length}</span> said yes-ish.</span></span>`; // says what this is with no other context; counts stay live from the sheet
-  document.title = `I've applied to ${APPS.length + INTS.length + SCRS.length} design jobs. ${INTS.length} said yes-ish.`;
+  $("ttl").innerHTML = `<span class="t1"><span>I've applied to</span> <span>${APPS.length + INTS.length + SCRS.length} design jobs.</span></span> <br><span class="shw"><span><span class="yn">${INTS.length}</span> went somewhere.</span></span>`; // says what this is with no other context; counts stay live from the sheet
+  document.title = `I've applied to ${APPS.length + INTS.length + SCRS.length} design jobs. ${INTS.length} went somewhere.`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span>`;
   build();
 }
