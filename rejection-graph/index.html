@@ -1263,11 +1263,12 @@ function renderFlow() {
   const d = window.devicePixelRatio || 1; if (fcv.width !== Math.round(W2 * d) || fcv.height !== Math.round(H2 * d)) { fcv.width = Math.round(W2 * d); fcv.height = Math.round(H2 * d); }
   const c = fctx; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W2, H2);
   const data = allNow();
-  const phone = W2 < 600, T = S[4], Bm = S[7], L0 = S[3], L1 = W2 * .5, ih = H2 - T - Bm;
+  const phone = W2 < 600, T = S[4], Bm = S[7], L0 = S[3], L1 = W2 * (phone ? .6 : .5), ih = H2 - T - Bm, HR = phone ? 7 : 13; // HR: how much a hub grows past its 3px core
   // the dock reserves exactly what it needs: biggest dot, the number slot, and the longest role name
-  c.font = `600 ${phone ? 19 : 24}px ${DISP}`; const slotW = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width;
-  c.font = `${phone ? 12 : 13.5}px ${TXT}`; const labW = Math.max(0, ...ORDER.map(k => c.measureText(phone ? SHORT[k] : famName(k)).width));
-  const NX = W2 - (3 + (phone ? 9 : 13) + (phone ? S[2] : S[3]) + slotW + (phone ? S[1] : S[2]) + labW + (phone ? S[2] : S[3]));
+  // on phones the count sits above the role name, so the dock is only as wide as the longer of the two
+  c.font = `600 ${phone ? 15 : 24}px ${DISP}`; const slotW = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width;
+  c.font = `${phone ? 11 : 13.5}px ${TXT}`; const labW = Math.max(0, ...ORDER.map(k => c.measureText(phone ? SHORT[k] : famName(k)).width));
+  const NX = W2 - (3 + HR + (phone ? S[2] : S[3]) + (phone ? Math.max(slotW, labW) : slotW + S[2] + labW) + (phone ? S[1] : S[3]));
   $("stage").style.setProperty("--dock", Math.round(W2 - NX + (phone ? S[1] : S[3])) + "px");
   const mi = new Map(months.map((m, i) => [m, i])), span = Math.max(1, months.length);
   const X = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return L0 + (i + (dd - .5) / 31) / span * (L1 - L0); };
@@ -1275,7 +1276,7 @@ function renderFlow() {
   // end nodes keep their final ranking, so nothing reshuffles while the timeline plays
   const fams = ORDER.filter(k => FINAL[k] && !(hideUnk && k === "unk")), nf = Math.max(1, fams.length), gap = ih / nf;
   const fi = new Map(fams.map((k, i) => [k, i]));
-  const mx = Math.max(1, ...fams.map(k => FINAL[k])), nr = k => 3 + Math.sqrt((cnt[k]||0) / mx) * (phone ? 9 : 13);
+  const mx = Math.max(1, ...fams.map(k => FINAL[k])), nr = k => 3 + Math.sqrt((cnt[k]||0) / mx) * HR;
   fends = fams.map((k, i) => ({k, x: NX, y: T + gap * (i + .5), r: nr(k)})); const ey = new Map(fends.map(e => [e.k, e]));
   fpts = data.map(a => ({a, x: X(a), y: T + 4 + ((fi.get(a.fam) + .5) / nf * .55 + hsh(a.ck + "|" + a.role + "|" + a.date) * .45) * (ih - 8)}));
   const now = performance.now(), still = calm.matches; let busy = false; const seen = new Set();
@@ -1285,7 +1286,7 @@ function renderFlow() {
   for (const k of fBorn.keys()) if (!seen.has(k)) fBorn.delete(k);
   for (const k of fams) { const tg = cnt[k] || 0; if (fInit && !still && fTg[k] != null && tg !== fTg[k]) { if (tg > fTg[k]) fDl[k] = {n: tg - fTg[k], t0: now}; else delete fDl[k]; } fTg[k] = tg; if (fDl[k] && now - fDl[k].t0 < DL_MS) busy = true; if (fShow[k] == null || still || !fInit) fShow[k] = tg; else { fShow[k] += (tg - fShow[k]) * .14; if (Math.abs(tg - fShow[k]) < .4) fShow[k] = tg; } if (fShow[k] !== tg) busy = true; }
   fInit = true;
-  for (const e of fends) e.r = 3 + Math.sqrt(fShow[e.k] / mx) * (phone ? 9 : 13);
+  for (const e of fends) e.r = 3 + Math.sqrt(fShow[e.k] / mx) * HR;
   // each focus test captures its own values, so it still works while fading out after the selection clears
   const fNow = fhov ? (ha => p => p.a === ha)(fhov.a) : sel ? (sel.hub ? (fm => p => p.a.fam === fm)(sel.fam) : (ck => p => p.a.ck === ck)(sel.ck)) : null;
   const skNow = sel?.hub ? sel.fam : null, ftg = fNow ? 1 : 0;
@@ -1314,13 +1315,15 @@ function renderFlow() {
   const sk = skNow || (ffk > 0 && !fNow ? fLastSk : null);
   for (const e of fends) { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
     c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
-    const tx = e.x + 3 + (phone ? 9 : 13) + (phone ? S[2] : S[3]); // one left edge for every role: past the largest possible dot, so labels never shift as dots grow
-    const fs = phone ? 19 : 24, by = e.y + (phone ? 2 : 5); c.fillStyle = cc; c.font = `600 ${fs}px ${DISP}`;
-    // numbers right-align in a fixed slot as wide as the biggest final count, so every role name starts on the same line
-    const slot = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width; odoCanvas(c, fShow[e.k], tx + slot, by, fs, true); const nw = slot + (phone ? S[1] : S[2]);
-    { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.fillStyle = pal(shimT() + hsh(e.k)); c.font = `600 ${phone ? 11 : 13}px ${DISP}`; c.fillText("+" + dl.n, tx + nw - S[1], by - fs * .8 - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
-    c.fillStyle = colors["--ink2"]; c.font = `${phone ? 12 : 13.5}px ${TXT}`;
-    c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 1 : 1));
+    const tx = e.x + 3 + HR + (phone ? S[2] : S[3]); // one left edge for every role: past the largest possible dot, so labels never shift as dots grow
+    const fs = phone ? 15 : 24, by = e.y + (phone ? 0 : 5); c.fillStyle = cc; c.font = `600 ${fs}px ${DISP}`;
+    // desktop: numbers right-align in a slot as wide as the biggest final count, so every role name starts on one line.
+    // phones: number and name stack, both flush left
+    const dw = c.measureText("0").width, slot = phone ? String(Math.round(fShow[e.k])).length * dw : String(Math.max(1, ...Object.values(FINAL))).length * dw;
+    odoCanvas(c, fShow[e.k], tx + slot, by, fs, true); const nw = phone ? 0 : slot + S[2];
+    { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.fillStyle = pal(shimT() + hsh(e.k)); c.font = `600 ${phone ? 10 : 13}px ${DISP}`; c.fillText("+" + dl.n, phone ? tx + slot + S[1] : tx + nw - S[1], by - (phone ? fs * .35 : fs * .8) - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
+    c.fillStyle = colors["--ink2"]; c.font = `${phone ? 11 : 13.5}px ${TXT}`;
+    c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 13 : 1));
   }
   c.globalAlpha = 1;
   if (busy && !fRaf) fRaf = requestAnimationFrame(() => { fRaf = 0; renderFlow(); });
@@ -1362,7 +1365,7 @@ function ivLoop(now) { ivRaf = 0; if (calm.matches || view !== "flow" || !flowSe
 function ivGo() { if (!ivRaf) ivRaf = requestAnimationFrame(ivLoop); }
 new IntersectionObserver(es => { flowSeen = es[0].isIntersecting; if (flowSeen) ivGo(); }).observe($("flw"));
 document.addEventListener("visibilitychange", ivGo);
-const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + 8 || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y) < 16));
+const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + 8 || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < 600 ? 3 : 0)) < (fcv.clientWidth < 600 ? 20 : 16)));
 const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = e.pointerType === "touch" ? 18 : 9; for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = p; } } return [best, x, y]; };
 const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not named" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
 const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not named" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
