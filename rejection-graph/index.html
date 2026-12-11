@@ -229,10 +229,8 @@ body.focus .key:not(.must){opacity:0}
   .mpill{position:relative}
   .mthumb{position:absolute;top:var(--s-1);bottom:var(--s-1);left:0;width:var(--mw,0);transform:translateX(var(--mx,0));border-radius:var(--r-ctl);background:var(--glass-bg-on);pointer-events:none}
   .mnav.wide{--mt-grow:4.8} /* with the month showing there is less room: the open tab takes most of it, the others stay icon-wide (44px+) */
-  .mnav.playing{--mt-grow:1.35}
   @media(max-width:379px){.mnav{--mt-grow:3}} @media(max-width:339px){.mnav{--mt-grow:4.4}} /* narrow phones: the open tab needs a bigger share for its label */
-  @media(max-width:379px){.mnav.playing{--mt-grow:1.35}}
-  @media(max-width:339px){.mnav.wide{--mt-grow:1.35}.mnav.wide .mt.on span{max-width:0;margin-left:0;opacity:0}} /* smallest phones: with the month always showing, the tabs stay icon-only */.mnav.playing .mt.on span{max-width:0;margin-left:0;opacity:0} /* during Play the month takes the room: tabs go icon-only, the chip still marks your place */
+  @media(max-width:339px){.mnav.wide{--mt-grow:1.35}.mnav.wide .mt.on span{max-width:0;margin-left:0;opacity:0}} /* smallest phones: with the month always showing, the tabs stay icon-only */
   .mthumb.ready{transition:transform var(--d-spring) var(--ease-spring),width var(--d-spring) var(--ease-spring)} /* one chip slides between tabs instead of each tab lighting up */
   .mt .i{width:var(--i-lg);height:var(--i-lg);flex:none}
   .mt span{display:block;max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width var(--d-base) var(--ease),margin-left var(--d-base) var(--ease),opacity var(--d-fast) var(--ease)} /* the label grows with its tab instead of popping in */
@@ -320,6 +318,7 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .key{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must){opacity:0} /* hints step aside once you've used the chart */
 .zb{position:absolute;right:var(--inset);bottom:var(--inset);display:flex;flex-direction:column;gap:var(--s-2);align-items:stretch}
 .zb .btn{min-width:var(--h-tap);min-height:var(--h-tap);padding:0}
+@media(max-width:600px){#zin,#zout{display:none}}
 #zin,#zout,#fitb{display:grid;place-items:center}
 #zin svg,#zout svg{width:var(--i);height:var(--i);stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;fill:none}
 .card{position:absolute;top:var(--inset);left:var(--inset);z-index:var(--z-card);width:min(var(--w-card),calc(100% - 2 * var(--inset)));max-height:calc(100% - 2 * var(--inset) - var(--s-9));overflow:auto;border-radius:var(--r-float);padding:var(--s-4) var(--s-5) var(--s-5)}
@@ -404,6 +403,16 @@ svg text{font-family:var(--txt)}
 .duo h3{font:var(--t-h3);color:var(--ink);margin-bottom:var(--s-1)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
 .ivr:first-of-type,.tlh+.ivr{margin-top:var(--s-3);padding-top:0;border-top:0}
+.ivl{list-style:none;margin:var(--s-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:var(--s-2)}
+.ivc{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--s-1) var(--s-2);padding:var(--s-3);border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--glass-bg);transition:opacity var(--d-base) var(--ease),border-color var(--d-base) var(--ease)}
+.ivc svg{width:var(--i);height:var(--i);overflow:visible}
+.ivc .ivm{font:var(--t-num);color:var(--ink);font-variant-numeric:tabular-nums}
+.ivc .ivf{grid-column:1/-1;font:var(--t-cap);color:var(--k)}
+.ivc .ivs{grid-column:1/-1;display:flex;align-items:center;gap:var(--s-1);font:var(--t-meta);color:var(--ink3)}
+.ivc .ivs svg{width:var(--i-sm);height:var(--i-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke)}
+.ivc.gh{border-style:dashed;background:none}.ivc.gh>*{visibility:hidden}
+.ivc.hot{border-color:var(--glass-line-h)}
+@media(max-width:600px){.ivl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ivr .fig{margin:0;font:var(--t-fig-label-sm);color:var(--ink2)}
 .ivr .figs{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-7)}
 .ivr .fig b{display:block;margin-bottom:var(--s-1);font:var(--t-fig);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
@@ -1243,6 +1252,7 @@ function draw() {
     const [lxx, y] = at;
     boxes.push([lxx - hw, y - fs, lxx + hw, y + fs * .25]); shownNow.add(n.id);
     ctx.globalAlpha = (f ? Math.min(1, (lit(n.id) - .6) / .4) : 1) * (n.lfo ? fk : 1); /* labels fade with their group */
+    if (n.hub) { const ga = ctx.globalAlpha, pd = 4/tr.k; ctx.globalAlpha = ga * .78; ctx.fillStyle = colors["--bg"]; ctx.beginPath(); ctx.roundRect(lxx - hw - pd, y - fs * .95, 2 * (hw + pd), fs * 1.3, 4/tr.k); ctx.fill(); ctx.globalAlpha = ga; } /* hub names sit on a dark plate so their own cluster never reads through */
     ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = LW.halo/tr.k; ctx.strokeText(n.label, lxx, y);
     ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lxx, y);
     if (n === wPick) { const cs = FS.meta / tr.k; ctx.font = `500 ${cs}px ${DISP}`; ctx.strokeText("Details ›", lxx, y + cs * 1.4); ctx.fillStyle = colors["--ink2"]; ctx.fillText("Details ›", lxx, y + cs * 1.4); boxes.push([lxx - hw, y, lxx + hw, y + cs * 1.7]); } /* the cue for the second tap */
@@ -1442,6 +1452,10 @@ function odo(el, val, key, delta) {
   if (delta && old != null && !calm.matches) { const d = parseFloat(s) - parseFloat(old); if (d > 0) odoLive[key] = {n: d, t0: now}; else if (d < 0) delete odoLive[key]; }
   const lv = odoLive[key]; if (lv && now - lv.t0 < DL_MS) { const sp = document.createElement("span"); sp.className = "dl"; sp.setAttribute("aria-hidden", "true"); sp.textContent = "+" + lv.n; sp.style.animationDelay = -(now - lv.t0) + "ms"; sp.addEventListener("animationend", () => sp.remove()); el.appendChild(sp); }
 }
+const ivCards = seen => { const all = [...INTS].sort((x, y) => x.date < y.date ? -1 : 1), on = new Set(seen);
+  return `<ol class="ivl" aria-label="The ${all.length} interviews">${all.map((a, i) => { const lit = on.has(a), m = a.date.slice(0,7);
+    return lit ? `<li class="ivc" data-iv="${i}" style="--k:${kv(a.fam)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="url(#shim)" stroke-width="2"/></svg><span class="ivm">${MON[+m.slice(5)-1]} ’${m.slice(2,4)}</span><span class="ivf">${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</span><span class="ivs">${a.pend ? ICON.clock + "Still open" : "Interviewed"}</span></li>`
+      : `<li class="ivc gh" aria-hidden="true"><svg viewBox="0 0 16 16"></svg><span class="ivm">–</span><span class="ivf">–</span><span class="ivs">–</span></li>`; }).join("")}</ol>`; };
 function renderInterviews() {
   // every answered application as a dot, with the interviews in the shimmer
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
@@ -1459,7 +1473,7 @@ function renderInterviews() {
     : `<svg class="wf${ENTER.iv ? " sweep" : ""}" width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; const nw = i >= seenN0 ? ' class="nw"' : ""; return k ? life(x, y, 3, 3 + w++, `<circle${nw} cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle${nw} cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".75"/>`; }).join(""); })()}</svg>`;
   // one row: both figures over the dot grid (the month chart above already places each interview in time)
   $("ivp").innerHTML = `<div class="tlh"><h3 id="ih">Made it to interviews</h3><span class="tlr"><button class="asof" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/></svg><span class="am"></span><span class="bt">Back to today</span><span class="bs">Today</span></button></span></div>
-    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><div class="figs"><p class="fig"><b data-odo="ivn"></b>interviews</p><p class="fig"><b data-odo="ivp"></b>of answered applications</p></div>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
+    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><div class="figs"><p class="fig"><b data-odo="ivn"></b>interviews</p><p class="fig"><b data-odo="ivp"></b>of answered applications</p></div>${waffle}</div>${ivCards(iv)}<div class="ftip" id="itip" hidden></div>`;
   odo($("ivp").querySelector('[data-odo="ivn"]'), ni, "ivn", true); odo($("ivp").querySelector('[data-odo="ivp"]'), tot && ni ? (ni / tot * 100).toFixed(1) + "%" : "0%", "ivpct");
   const svgs = $("ivp").querySelectorAll(".ivr svg");
   ivGeo = {tl: null, tlPts, wf: svgs[0], C, Q, items: all.map(x => x[2])}; ivPrev = {cut, n: all.length};
@@ -1754,7 +1768,7 @@ function setView(v, save) {
   else { sim.stop(); renderFlow(); }
   renderCaption();
 }
-document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && b.dataset.v !== view) setView(b.dataset.v, true); });
+document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b && b.dataset.v !== view) { epGone = true; setView(b.dataset.v, true); syncTime(); } });
 $("fitb").addEventListener("click", () => fit());
 const zstep = f => d3.select(cv).transition().duration(dur(MO.slow)).call(zoom.scaleBy, f, [W/2, (H + B.t - B.b)/2]);
 $("zin").addEventListener("click", () => zstep(1.6));
