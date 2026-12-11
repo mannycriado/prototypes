@@ -288,6 +288,7 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .ftip .m{display:block;margin-top:var(--s-h);font:var(--t-meta);color:var(--ink3);font-variant-numeric:tabular-nums}
 .key{position:absolute;left:var(--s-4);bottom:var(--inset);font:var(--t-meta);color:var(--ink3);pointer-events:none}
 .flw .key{left:auto;right:var(--s-4);text-align:right}
+.key{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must){opacity:0} /* hints step aside once you've used the chart */
 .zb{position:absolute;right:var(--inset);bottom:var(--inset);display:flex;flex-direction:column;gap:var(--s-2);align-items:stretch}
 .zb .btn{min-width:var(--h-tap);min-height:var(--h-tap);padding:0}
 #zin,#zout,#fitb{display:grid;place-items:center}
@@ -331,6 +332,7 @@ svg text{font-family:var(--txt)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
 .ivr:first-of-type{margin-top:var(--s-3);padding-top:0;border-top:0}
 .ivr .fig{margin:0;font:var(--t-fig-label-sm);color:var(--ink2)}
+.ivr .figs{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-7)}
 .ivr .fig b{display:block;margin-bottom:var(--s-1);font:var(--t-fig);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .ivr svg{display:block;max-width:100%;height:auto}
 .mtl text{font-size:var(--fs-meta);fill:var(--ink3)}
@@ -360,6 +362,12 @@ svg text{font-family:var(--txt)}
 .foot{display:grid;gap:var(--s-4) var(--gut);align-items:start;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
 .foot h2{font:var(--t-h4);margin-bottom:var(--s-1)}
 .foot p{margin:0;font:var(--t-cap);color:var(--ink3);max-width:80ch}
+.how{margin-top:var(--s-1)}.how p{margin-top:var(--s-1)}
+.how summary{display:inline-flex;align-items:center;gap:var(--s-1);min-height:var(--h-tap);font:var(--t-cap);color:var(--ink2);cursor:pointer;list-style:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:"›";font-size:1.2em;line-height:1;transition:transform var(--d-base) var(--ease)}
+.how[open] summary::after{transform:rotate(90deg)}
+.how summary:hover{color:var(--ink)}
 /* Motion. Overlays and views animate their persistent container (it restarts each time [hidden] or display flips), never content that re-renders.
    Data entrances run once, on a class the script adds for a moment; the resting state is always fully drawn. */
 @media(prefers-reduced-motion:no-preference){
@@ -482,7 +490,8 @@ svg text{font-family:var(--txt)}
 <footer class="foot">
   <div>
     <h2>About the data</h2>
-    <p>From my own Application Pipeline sheet. A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p>
+    <p>From my own Application Pipeline sheet. Silence counts as a no.</p>
+    <details class="how"><summary>How I counted</summary><p>A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p></details>
   </div>
   <div class="sig">
     <p class="by">Made by Manny Criado</p>
@@ -1203,7 +1212,7 @@ function renderCaption() {
   $("vcap").innerHTML = webOn()
     ? `Bigger dots said no more than once. A ring ${RING} is an interview.`
     : `Each dot is an application. A ring ${RING} is an interview.`;
-  $("fkey").textContent = ph ? (fPick ? `Tap ${SHORT[fPick]} again for details` : "Tap a role to highlight it, or a dot for details") : "Hover a dot for details · click a role to highlight it";
+  $("fkey").classList.toggle("must", !!fPick); $("fkey").textContent = ph ? (fPick ? "Tap again for details" : "Tap a role or a dot") : "Hover a dot for details · click a role to highlight it";
   $("wkey").textContent = ph ? "Tap a dot for details · pinch to zoom" : "Click a dot for details · drag to move · double-click to zoom";
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
@@ -1276,44 +1285,32 @@ function odo(el, val, key, delta) {
   const lv = odoLive[key]; if (lv && now - lv.t0 < DL_MS) { const sp = document.createElement("span"); sp.className = "dl"; sp.setAttribute("aria-hidden", "true"); sp.textContent = "+" + lv.n; sp.style.animationDelay = -(now - lv.t0) + "ms"; sp.addEventListener("animationend", () => sp.remove()); el.appendChild(sp); }
 }
 function renderInterviews() {
-  // Each figure gets a companion: one ring per interview, and every answered application as a dot with the interviews in the shimmer
+  // every answered application as a dot, with the interviews in the shimmer
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
   ivGeo = null; ivHov = null;
   // during Play only the marks new this month pop in; the rest stay put
-  const grow = !ENTER.iv && !calm.matches && ivPrev && ivPrev.cut < cut, seenR = grow ? ivPrev.rings : null, seenN0 = grow ? ivPrev.n : Infinity;
-  // Empty states keep both rows in place: the axis says "No interviews yet", the grid says "No answers yet" (or shows the answers, none lit)
-  // mini timeline: the whole search on one axis, a ring at each interview (stacked when two land in the same month)
-  const CW = $("ivp").clientWidth || 240, TW = phoneW() ? CW : Math.min(30 * S[2], CW), ms = months, mi = new Map(ms.map((m, i) => [m, i])), span = Math.max(1, ms.length);
-  const TX = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return S[2] + (i + (dd - .5) / 31) / span * (TW - 2 * S[2]); };
-  const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
-  let marksN = 0; const tlPts = [];
-  const perAll = new Map(); for (const a of INTS) { const m = a.date.slice(0,7); perAll.set(m, (perAll.get(m) || 0) + 1); }
-  const stack = new Map(), AY = S[3] + Math.max(1, ...perAll.values()) * S[3]; // tall enough for the busiest month of the whole search, so the row never grows mid-Play
+  const grow = !ENTER.iv && !calm.matches && ivPrev && ivPrev.cut < cut, seenN0 = grow ? ivPrev.n : Infinity;
+  // Empty state: the grid says "No answers yet" (or shows the answers, none lit)
+  const CW = $("ivp").clientWidth || 240, tlPts = [];
   const em = (x, y, t) => `<text class="em" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
-  const marks = !ni ? em(TW / 2, AY - S[2], "No interviews yet") : [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; tlPts.push({x, y: cy, a, t: ix}); return life(x, cy, 4.5, ix, `<circle${seenR && !seenR.has(a) ? ' class="nw"' : ""} data-t="${ix}" cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
-  const lab = (t, x, an) => `<text x="${x}" y="${AY + S[4]}" text-anchor="${an}">${esc(t)}</text>`;
-  const short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4);
-  const rings = `<svg class="mtl" width="${TW}" height="${AY + S[5]}" viewBox="0 0 ${TW} ${AY + S[5]}" role="img" aria-label="${ni ? plural(ni, "interview") : "No interviews yet"} between ${fmtM(ms[0])} and ${fmtM(ms[ms.length - 1])}">
-    <line x1="0" x2="${TW}" y1="${AY}" y2="${AY}" stroke="var(--rule)"/>${ms.map((m, i) => `<line x1="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" x2="${(S[2] + i / span * (TW - 2 * S[2])).toFixed(1)}" y1="${AY}" y2="${AY + (m.endsWith("-01") ? 5 : 3)}" stroke="var(--rule)"/>`).join("")}
-    ${marks}${lab(short(ms[0]), 0, "start")}${lab(short(ms[ms.length - 1]), TW, "end")}</svg>`;
   const all = [...vis.map(a => [a.date, 0, a]), ...iv.map(a => [a.date, 1, a])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
   const full = phoneW(), Q = full ? S[3] : S[2], C = Math.max(12, Math.min(full ? 60 : 30, Math.floor(CW / Q))), rows = Math.max(1, Math.ceil((APPS.length + INTS.length) / C)); // room for every answer up front, so Play never pushes the page down
   const ghost = !all.length, gr = rows, gC = C;
   const waffle = ghost
     ? `<svg class="wf" width="${gC * Q}" height="${gr * Q}" viewBox="0 0 ${gC * Q} ${gr * Q}" role="img" aria-label="No answers yet">${Array.from({length: gC * gr}, (_, i) => `<circle cx="${(i % gC) * Q + Q / 2}" cy="${Math.floor(i / gC) * Q + Q / 2}" r="2.4" fill="none" stroke="var(--ink3)" stroke-width=".8" opacity=".35"/>`).join("")}${em(gC * Q / 2, gr * Q / 2 + 4, "No answers yet")}</svg>`
     : `<svg class="wf${ENTER.iv ? " sweep" : ""}" width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; const nw = i >= seenN0 ? ' class="nw"' : ""; return k ? life(x, y, 3, 3 + w++, `<circle${nw} cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle${nw} cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".45"/>`; }).join(""); })()}</svg>`;
+  // one row: both figures over the dot grid (the month chart above already places each interview in time)
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
-    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b data-odo="ivn"></b>interviews</p>${rings}</div>
-    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b data-odo="ivp"></b>of answered applications</p>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
+    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><div class="figs"><p class="fig"><b data-odo="ivn"></b>interviews</p><p class="fig"><b data-odo="ivp"></b>of answered applications</p></div>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
   odo($("ivp").querySelector('[data-odo="ivn"]'), ni, "ivn", true); odo($("ivp").querySelector('[data-odo="ivp"]'), tot && ni ? (ni / tot * 100).toFixed(1) + "%" : "0%", "ivpct");
   const svgs = $("ivp").querySelectorAll(".ivr svg");
-  ivGeo = {tl: svgs[0], tlPts, wf: svgs[1], C, Q, items: all.map(x => x[2])}; ivPrev = {cut, rings: new Set(iv), n: all.length};
+  ivGeo = {tl: null, tlPts, wf: svgs[0], C, Q, items: all.map(x => x[2])}; ivPrev = {cut, n: all.length};
 }
 // interview overlay: hover (or tap) a ring on the timeline or any dot in the grid to see what it was.
 // The card sits above the point and stays inside the section; with no room above it drops below.
 { const ivp = $("ivp");
   const pick = e => { if (!ivGeo) return null; const {tl, wf, C, Q, items} = ivGeo;
-    for (const [svg, kind] of [[tl, "tl"], [wf, "wf"]]) { const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width), x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx;
+    for (const [svg, kind] of [[tl, "tl"], [wf, "wf"]]) { if (!svg) continue; const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width), x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx;
       if (x < -8 || y < -8 || x > r.width / sx + 8 || y > r.height / sx + 8) continue;
       if (kind === "tl") { let best = null, bd = 12 * 12; for (const p of ivGeo.tlPts) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } } if (best) return {a: best.a, svg, t: best.t, x: best.x * sx + r.left, y: best.y * sx + r.top}; }
       else { const c = Math.floor(x / Q), rw = Math.floor(y / Q), i = rw * C + c; if (c >= 0 && c < C && rw >= 0 && items[i]) return {a: items[i], svg, i, x: (c + .5) * Q * sx + r.left, y: (rw + .5) * Q * sx + r.top}; } }
@@ -1383,10 +1380,12 @@ function renderFlow() {
   ffk = still ? ftg : ffk + (ftg - ffk) * .3; if (Math.abs(ftg - ffk) < .02) ffk = ftg; if (ffk !== ftg) busy = true;
   const focus = fNow || (ffk > 0 ? fLast : null), f = ffk;
   const dark = isDark(); c.lineCap = "round";
-  c.strokeStyle = colors["--rule"]; c.lineWidth = 1; c.beginPath(); c.moveTo(L0, H2 - Bm + 4); c.lineTo(L1, H2 - Bm + 4); c.stroke();
-  c.font = `12px ${TXT}`; c.fillStyle = colors["--ink3"]; c.textAlign = "center";
-  const step = phone ? 6 : 3;
-  months.forEach((m, i) => { if (i % step) return; const x = L0 + (i + .5) / span * (L1 - L0); const t = MON[+m.slice(5)-1] + (i === 0 || m.endsWith("-01") ? " '" + m.slice(2,4) : ""); c.fillText(t, Math.max(c.measureText(t).width / 2 + 1, x), H2 - 8); c.fillRect(x - .5, H2 - Bm + 4, 1, 4); });
+  // time axis, kept quiet: where the search starts, where it is now, and a tick where the year turns
+  { const ay = H2 - 8, short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4), last = months.length - 1;
+    c.font = `12px ${TXT}`; c.fillStyle = colors["--ink3"];
+    c.textAlign = "left"; c.fillText(short(months[0]), L0, ay); c.textAlign = "right"; c.fillText(short(months[last]), L1, ay); c.textAlign = "center";
+    months.forEach((m, i) => { if (!i || !m.endsWith("-01")) return; const x = L0 + i / span * (L1 - L0);
+      c.globalAlpha = .6; c.fillRect(x - .5, H2 - Bm + 2, 1, 6); c.globalAlpha = 1; c.fillText(m.slice(0, 4), x, ay); }); }
   const strand = (p, al, lw, col) => { const e = ey.get(p.a.fam); if (!e) return; const tx = e.x - e.r, ty = e.y, mxp = p.x + (tx - p.x) * .55; c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(p.x, p.y); c.bezierCurveTo(mxp, p.y, mxp, ty, tx, ty); c.stroke(); };
   c.globalCompositeOperation = dark ? "lighter" : "source-over";
   const base = dark ? .17 : .2;
@@ -1463,6 +1462,7 @@ const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not named" : a.role)}</b
 const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not named" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
+stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); });
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
 fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top);
   if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); return; }
