@@ -172,6 +172,17 @@ h1{font:var(--t-display);letter-spacing:-.02em}
   .btn.won::after,.seg.won::after{animation:shwin 1.2s var(--ease) both,shsweep 1.2s cubic-bezier(.2,.7,.2,1) both}
   .btn.won::before,.seg.won::before{animation:shbloom 1.2s var(--ease) both,shsweep 1.2s cubic-bezier(.2,.7,.2,1) both}
 }
+/* the big Play gets the same reward: the button hides at once, so a stand-in (.epburst) blooms where it was and fades */
+.epburst{position:fixed;z-index:3;pointer-events:none;border-radius:50%}
+.epburst::before,.epburst::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
+.epburst::before{filter:blur(18px);animation:shbloom 1s var(--ease) both}
+.epburst::after{inset:-2px;padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:shwin 1s var(--ease) both}
+@keyframes epglow{0%{opacity:0;transform:scale(.9)}15%{opacity:.6}100%{opacity:0;transform:scale(1.6)}}
+@keyframes epring{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+@media(prefers-reduced-motion:no-preference){
+  .epburst::before{animation:epglow 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
+  .epburst::after{animation:epring 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
+}
 .btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .btn.ghost:hover{background:var(--glass-sheen),var(--glass-bg);border-color:var(--glass-line-h)}
 /* icons: one set (lucide-style line icons), one size and stroke, colored by their text */
@@ -1488,7 +1499,12 @@ const play = () => {
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
 };
 playB.addEventListener("click", play);
-$("eplayb").addEventListener("click", () => { play(); playB.focus({preventScroll: true}); });
+const epBurst = () => { const eb = document.querySelector("#eplayb .eb"); if (!eb) return;
+  const a = eb.getBoundingClientRect(), d = document.createElement("div");
+  d.className = "epburst"; d.setAttribute("aria-hidden", "true");
+  Object.assign(d.style, {left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px"});
+  document.body.append(d); setTimeout(() => d.remove(), 1100); };
+$("eplayb").addEventListener("click", () => { epBurst(); play(); playB.focus({preventScroll: true}); });
 
 
 function payloadRows(res) {
