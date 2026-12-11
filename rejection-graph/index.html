@@ -47,7 +47,8 @@
    an inner top highlight and a backdrop blur. Floating panels use a darker, near-opaque pane of the same glass. */
 --glass-bg:rgba(255,255,255,.065);--glass-bg-h:rgba(255,255,255,.11);--glass-bg-on:rgba(255,255,255,.18);
 --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 60%);
---glass-pane:rgba(14,14,14,.94);
+--glass-pane:rgba(14,14,14,.94);--glass-float:rgba(24,24,24,.86); /* the phone nav bar: lighter, so it floats over the chart */
+--pane-solid:#101010;--sheet-sh:0 -16px 48px rgba(0,0,0,.7); /* the phone sheet: opaque, lifted off the page */
 --glass-line:rgba(255,255,255,.13);--glass-line-h:rgba(255,255,255,.2);
 --glass-hi:inset 0 1px 0 rgba(255,255,255,.12);
 --glass-blur:blur(14px);
@@ -78,25 +79,40 @@
 --d-sheen:9s;     /* ambient: the slow shimmer sweep on text */
 --stagger:50ms;   /* gap between items entering in a row */
 /* dots in lists */
---dot:8px;
+--dot:8px; --thumb:14px; /* scrubber knob; 20px on phones */ --tick:3px; /* interview marks under the scrubber */
+/* icons: three sizes and one line stroke. Canvas lines read the stroke ladder too (LW in the script) */
+--i-sm:14px;--i:16px;--i-lg:20px;
+--stroke-thin:1.2;--stroke:1.5;--stroke-bold:1.8;--halo:4; /* halo: the dark outline behind canvas labels */
+/* fixed blocks: page and text measures, panels, chart heights */
+--w-page:1320px;--w-text:640px;--w-keys:720px;--w-tip:260px;--w-card:320px;--w-eb:clamp(84px,9vw,112px);
+--h-stage:min(76vh,740px);--h-stage-min:440px;--h-stage-min-sm:400px;--h-hist:192px;--h-wk:152px;--h-float:var(--s-10);--h-sheet:72svh;
+--bp-phone:600px; /* read by the script; CSS media queries can't use tokens, so they repeat 600px */
+/* layers: one stacking ladder, low to high */
+--z-under:-1;--z-raise:1;--z-over:3;--z-card:5;--z-key:6;--z-nav:20;--z-sheet:30;
+/* opacity steps: ghost, faded, dim, half, near-full */
+--o-ghost:.12;--o-fade:.3;--o-dim:.45;--o-half:.6;--o-near:.9;
+/* glow blur for the Shimmer blooms (glass uses --glass-blur) */
+--blur-1:blur(6px);--blur-2:blur(8px);
 /* type: one size scale, three text roles (--ink primary, --ink2 secondary, --ink3 muted), weights 400/500/600 */
 --fs-meta:12px;--fs-cap:13px;--fs-ui:15px;--fs-body:16px;--fs-fig-sm:17px;--fs-h3:12px;--fs-h2:22px;--fs-fig:34px;
 --fs-h1:clamp(36px,4.4vw,56px);--fs-end:clamp(30px,3.6vw,46px);--fs-close:clamp(22px,2.4vw,30px);
---lh-tight:1.1;--lh-snug:1.35;--lh-body:1.55;
+--fs-micro:11px;--fs-fig-md:24px; /* canvas only: phone row labels, desktop flow figures */
+--lh-solid:1;--lh-tight:1.1;--lh-head:1.2;--lh-ui:1.3;--lh-snug:1.35;--lh-body:1.55;
+--ls-tight:-.02em;--ls-ui:.01em;--fw-strong:600;
 /* type styles: every text on the page reads one of these. Display face for titles and figures, Barlow for reading and UI */
---t-display:500 var(--fs-h1)/1 var(--disp);
+--t-display:500 var(--fs-h1)/var(--lh-solid) var(--disp);
 --t-title:500 var(--fs-end)/var(--lh-tight) var(--disp);
---t-lead:400 var(--fs-close)/1.3 var(--disp);
---t-h2:500 var(--fs-h2)/1.2 var(--disp);
---t-h3:500 var(--fs-h3)/1.3 var(--disp); /* card label: small caps, tracked (see .eyb-caps) */
---t-h4:500 var(--fs-fig-sm)/1.2 var(--disp);
---t-fig:400 var(--fs-fig)/1 var(--disp);
+--t-lead:400 var(--fs-close)/var(--lh-ui) var(--disp);
+--t-h2:500 var(--fs-h2)/var(--lh-head) var(--disp);
+--t-h3:500 var(--fs-h3)/var(--lh-ui) var(--disp); /* card label: small caps, tracked (see .eyb-caps) */
+--t-h4:500 var(--fs-fig-sm)/var(--lh-head) var(--disp);
+--t-fig:400 var(--fs-fig)/var(--lh-solid) var(--disp);
 --t-fig-label:400 var(--fs-body)/var(--lh-snug) var(--txt);
---t-fig-label-sm:400 var(--fs-body)/1.3 var(--txt);
---t-num:500 var(--fs-body)/1.2 var(--disp);
+--t-fig-label-sm:400 var(--fs-body)/var(--lh-ui) var(--txt);
+--t-num:500 var(--fs-body)/var(--lh-head) var(--disp);
 --t-body:400 var(--fs-body)/var(--lh-body) var(--txt);
 --t-body-sm:400 var(--fs-ui)/var(--lh-snug) var(--txt);
---t-ui:500 var(--fs-ui)/1.3 var(--txt);
+--t-ui:500 var(--fs-ui)/var(--lh-ui) var(--txt);
 --t-cap:400 var(--fs-cap)/var(--lh-snug) var(--txt);
 --t-meta:400 var(--fs-meta)/var(--lh-snug) var(--txt)}
 /* locked to dark: the explicit palette wins even where a host page forces color-scheme */
@@ -106,10 +122,10 @@ body{background:var(--bg);color:var(--ink);font:var(--t-body);overflow-x:clip}
 ::selection{background:color-mix(in srgb,var(--gold) 40%,transparent);color:var(--ink)}
 a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}
 a:hover{text-decoration-color:var(--ink)}
-h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;text-wrap:balance}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:var(--fw-strong);text-wrap:balance}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 table.sr-only{display:block}
-.sheet{max-width:1320px;margin:0 auto;padding:0 var(--edge) var(--s-7);display:block}
+.sheet{max-width:var(--w-page);margin:0 auto;padding:0 var(--edge) var(--s-7);display:block}
 /* Layout grid: one 12-column track for every section (6 on tablets, 4 on phones); sections place their parts on it */
 :root{--cols:12;--gut:var(--s-6)}
 @media(max-width:999px){:root{--cols:6;--gut:var(--s-5)}}
@@ -135,11 +151,11 @@ table.sr-only{display:block}
 }
 .go .btn svg.i{margin-left:0;vertical-align:0}
 .mast{display:grid;gap:var(--s-4) var(--gut);align-items:end;padding:var(--s-2) 0 var(--s-6);border-bottom:1px solid var(--rule)}
-h1{font:var(--t-display);letter-spacing:-.02em}
+h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 .stats{margin:0 0 var(--s-2);font:var(--t-fig-label);color:var(--ink2)}
 .stats b{font:var(--t-fig);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .stats>span{white-space:nowrap}
-.ring{display:inline-block;width:.8em;height:.8em;vertical-align:-.02em;margin:0 .1em;fill:none;stroke:var(--ink);stroke-width:1.5}
+.ring{display:inline-block;width:.8em;height:.8em;vertical-align:-.02em;margin:0 .1em;fill:none;stroke:var(--ink);stroke-width:var(--stroke)}
 /* the Shimmer: only the interviews get it. An iridescent sweep (pink, violet, teal, gold) that slowly drifts */
 .ring{stroke:url(#shim)}
 .shw{position:relative;display:inline-block}
@@ -153,10 +169,10 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .od{position:relative;display:inline-block;clip-path:inset(0 -.05em)}
 .odp{visibility:hidden}
 .ods{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;text-align:center}
-.ods>span{height:1em;line-height:1}
+.ods>span{height:1em;line-height:var(--lh-solid)}
 .stats b,.ivr .fig b{position:relative}
-.dl{position:absolute;left:100%;top:-.1em;margin-left:.08em;font-size:.4em;line-height:1;white-space:nowrap;opacity:0;pointer-events:none;background:linear-gradient(100deg,var(--sh1),var(--sh2),var(--sh3),var(--sh4));-webkit-background-clip:text;background-clip:text;color:transparent}
-#itip{max-width:min(260px,100%)}
+.dl{position:absolute;left:100%;top:-.1em;margin-left:.08em;font-size:.4em;line-height:var(--lh-solid);white-space:nowrap;opacity:0;pointer-events:none;background:linear-gradient(100deg,var(--sh1),var(--sh2),var(--sh3),var(--sh4));-webkit-background-clip:text;background-clip:text;color:transparent}
+#itip{max-width:min(var(--w-tip),100%)}
 #ivp .ivr svg{touch-action:pan-y}#ivp.scrub .ivr svg{touch-action:none}
 .shim{background:linear-gradient(100deg,var(--sh1) 0%,var(--sh2) 12.5%,var(--sh3) 25%,var(--sh4) 37.5%,var(--sh1) 50%,var(--sh2) 62.5%,var(--sh3) 75%,var(--sh4) 87.5%,var(--sh1) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
@@ -169,11 +185,11 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .sync .btn:hover{color:var(--ink);background:none;border-color:var(--glass-line)}
 .btn.ic{display:inline-grid;place-items:center;width:var(--bh);padding:0}
 .btn.ic[hidden]{display:none}
-.btn.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.btn.ic svg{width:var(--i);height:var(--i);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
 #vcap{max-width:none}
 /* COMPONENT button. One glass surface, sized by --bh. Variants: .ghost (outline, glass on hover), .ic (square icon) */
 .glass,.btn,.seg{border:1px solid var(--glass-line);background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-.btn{--bh:var(--h-ctl);min-height:var(--bh);padding:0 var(--s-4);border-radius:var(--r-ctl);color:var(--ink);font:var(--t-ui);letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:border-color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
+.btn{--bh:var(--h-ctl);min-height:var(--bh);padding:0 var(--s-4);border-radius:var(--r-ctl);color:var(--ink);font:var(--t-ui);letter-spacing:var(--ls-ui);text-decoration:none;cursor:pointer;transition:border-color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
 .btn:hover{background-color:var(--glass-bg-h);border-color:var(--glass-line-h)}
 /* reward: a click or tap sets .won for a moment. The Shimmer edges the control (an iridescent hairline), a soft soapy glow
    blooms behind it and the colours sweep round once, then it all fades. Plain hover stays quiet glass. */
@@ -181,9 +197,9 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .btn,.seg{position:relative;isolation:isolate}
 .btn::before,.btn::after,.seg::before,.seg::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
 .btn::after,.seg::after{padding:1px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.btn::before,.seg::before{z-index:-1;inset:2px;filter:blur(6px)}
-@keyframes shwin{0%{opacity:0}12%{opacity:1}55%{opacity:.9}100%{opacity:0}}
-@keyframes shbloom{0%{opacity:0}12%{opacity:.3}100%{opacity:0}}
+.btn::before,.seg::before{z-index:var(--z-under);inset:var(--s-h);filter:var(--blur-1)}
+@keyframes shwin{0%{opacity:0}12%{opacity:1}55%{opacity:var(--o-near)}100%{opacity:0}}
+@keyframes shbloom{0%{opacity:0}12%{opacity:var(--o-fade)}100%{opacity:0}}
 @keyframes shsweep{from{--sha:0deg}to{--sha:300deg}}
 .btn.won::after,.seg.won::after{animation:shwin var(--d-reward) var(--ease) both}
 .btn.won::before,.seg.won::before{animation:shbloom var(--d-reward) var(--ease) both}
@@ -192,11 +208,11 @@ h1{font:var(--t-display);letter-spacing:-.02em}
   .btn.won::before,.seg.won::before{animation:shbloom var(--d-reward) var(--ease) both,shsweep var(--d-reward) var(--ease) both}
 }
 /* the big Play gets the same reward: the button hides at once, so a stand-in (.epburst) blooms where it was and fades */
-.epburst{position:fixed;z-index:3;pointer-events:none;border-radius:50%}
-.epburst::before,.epburst::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
-.epburst::before{filter:blur(8px);animation:shbloom var(--d-reward) var(--ease) both}
-.epburst::after{inset:-2px;padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:shwin var(--d-reward) var(--ease) both}
-@keyframes epglow{0%{opacity:0;transform:scale(.95)}15%{opacity:.4}100%{opacity:0;transform:scale(1.2)}}
+.epburst{position:fixed;z-index:var(--z-over);pointer-events:none;border-radius:var(--r-dot)}
+.epburst::before,.epburst::after{content:"";position:absolute;inset:0;border-radius:var(--r-dot);opacity:0;background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
+.epburst::before{filter:var(--blur-2);animation:shbloom var(--d-reward) var(--ease) both}
+.epburst::after{inset:calc(-1 * var(--s-h));padding:var(--s-h);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:shwin var(--d-reward) var(--ease) both}
+@keyframes epglow{0%{opacity:0;transform:scale(.95)}15%{opacity:var(--o-dim)}100%{opacity:0;transform:scale(1.2)}}
 @keyframes epring{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
 @media(prefers-reduced-motion:no-preference){
   .epburst::before{animation:epglow var(--d-reward) var(--ease) both,shsweep var(--d-reward) var(--ease) both}
@@ -210,42 +226,42 @@ h1{font:var(--t-display);letter-spacing:-.02em}
   .mast{grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4)}.mast>h1{grid-column:1}#intro{grid-column:2;justify-self:start;align-self:end;font:var(--t-cap);margin-bottom:.3em}
 }
 .byl{grid-column:1/-1;margin:0 0 calc(-1 * var(--s-2));font:var(--t-cap);color:var(--ink3)}.byl a{color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--rule2);transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}.byl a:hover{color:var(--ink);border-color:var(--ink3)}
-.kroles{position:absolute;z-index:6;left:0;top:0;display:flex;flex-wrap:wrap;gap:var(--s-1);max-width:min(100%,720px);padding:var(--s-2);border-radius:var(--r-ctl);background:rgba(16,16,16,.92);box-shadow:var(--card-sh);clip-path:inset(50%);opacity:0;pointer-events:none}
+.kroles{position:absolute;z-index:var(--z-key);left:0;top:0;display:flex;flex-wrap:wrap;gap:var(--s-1);max-width:min(100%,var(--w-keys));padding:var(--s-2);border-radius:var(--r-ctl);background:var(--glass-pane);box-shadow:var(--card-sh);clip-path:inset(50%);opacity:0;pointer-events:none}
 .kroles:focus-within{clip-path:none;opacity:1;pointer-events:auto}
-.kroles button{min-height:32px;padding:0 var(--s-3);border-radius:var(--r-ctl);border:1px solid var(--rule2);background:none;color:var(--ink2);font:var(--t-ui);cursor:pointer;display:inline-flex;align-items:center;gap:var(--s-2)}
-.kroles button i{width:8px;height:8px;border-radius:50%;background:var(--k)}
+.kroles button{min-height:var(--h-row);padding:0 var(--s-3);border-radius:var(--r-ctl);border:1px solid var(--rule2);background:none;color:var(--ink2);font:var(--t-ui);cursor:pointer;display:inline-flex;align-items:center;gap:var(--s-2)}
+.kroles button i{width:var(--dot);height:var(--dot);border-radius:var(--r-dot);background:var(--k)}
 .kroles button[aria-pressed=true]{color:var(--ink);border-color:var(--ink3);background:var(--glass-bg-on)}
 /* focus mode: while a group's details are open, everything but the chart, its details and the tally steps back */
 .mast,#where .ctop,#months,.end,.foot{transition:opacity var(--d-base) var(--ease)}
-body.focus .mast,body.focus #where .ctop,body.focus #months,body.focus .end,body.focus .foot{opacity:.3}
+body.focus .mast,body.focus #where .ctop,body.focus #months,body.focus .end,body.focus .foot{opacity:var(--o-fade)}
 body.focus .key:not(.must){opacity:0}
-@media(max-width:600px){body.focus .mast,body.focus #where .ctop,body.focus #months,body.focus .end,body.focus .foot{opacity:.12}
+@media(max-width:600px){body.focus .mast,body.focus #where .ctop,body.focus #months,body.focus .end,body.focus .foot{opacity:var(--o-ghost)}
   body.focus .mnav,body.focus .mnav.on{transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none}
   body.focus .card{max-height:min(52svh,calc(100svh - 300px))}}
 @media(prefers-reduced-motion:reduce){.mast,#where .ctop,#months,.end,.foot{transition:none}}
 .mast .stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.hud{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:var(--s-2);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:#000;border-bottom:1px solid var(--rule)}
+.hud{position:sticky;top:0;z-index:var(--z-nav);display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:var(--s-2);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:var(--bg);border-bottom:1px solid var(--rule)}
 .hud>span{display:flex;justify-content:center;align-items:baseline;gap:var(--s-1);white-space:nowrap}
 .hud>span:first-child b{font-variant-numeric:lining-nums proportional-nums}
-.hud b{position:relative;font:500 14px/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.hud b{position:relative;font:500 var(--fs-ui)/var(--lh-solid) var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .hud i{font:var(--t-cap);font-style:normal;color:var(--ink3)}
-@media(max-width:600px){.hud{gap:var(--s-1);padding-top:var(--s-2);padding-bottom:var(--s-2)}.hud b{font-size:13px}.hud i{font:var(--t-meta)}} /* phones: one line, spread edge to edge */
+@media(max-width:600px){.hud{gap:var(--s-1);padding-top:var(--s-2);padding-bottom:var(--s-2)}.hud b{font-size:var(--fs-cap)}.hud i{font:var(--t-meta)}} /* phones: one line, spread edge to edge */
 /* phone nav: a glass pill of section tabs pinned to the bottom (the current one fills and shows its name), with Play/Pause
    in its own disc beside it. It rides in over the charts and leaves the title and the closing note clear. */
 .mnav{display:none}
 @media(max-width:600px){
-  .mnav{display:flex;position:fixed;z-index:20;left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
+  .mnav{display:flex;position:fixed;z-index:var(--z-nav);left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
     transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .mnav.on{transform:none;opacity:1;pointer-events:auto}
-  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-float);background:var(--glass-sheen),rgba(24,24,24,.86);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-hi),var(--card-sh)}
+  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-float);background:var(--glass-sheen),var(--glass-float);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-hi),var(--card-sh)}
   .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);transition:background-color var(--d-base) var(--ease),color var(--d-base) var(--ease),flex-grow var(--d-base) var(--ease)}
-  .mt .i{width:20px;height:20px;flex:none}
+  .mt .i{width:var(--i-lg);height:var(--i-lg);flex:none}
   .mt span{display:block;max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width var(--d-base) var(--ease),margin-left var(--d-base) var(--ease),opacity var(--d-fast) var(--ease)} /* the label grows with its tab instead of popping in */
   .mt.on{flex-grow:2.2;background:var(--glass-bg-on);color:var(--ink);box-shadow:var(--glass-hi)}
   .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,var(--stagger)}
   .mt .shr{stroke:url(#shim)}
-  .mplay{--bh:56px;width:56px;height:56px;padding:0;border-radius:var(--r-float);flex:none;background:var(--glass-sheen),rgba(24,24,24,.86)}
-  .mplay svg.i{width:18px;height:18px;fill:currentColor;stroke-width:1}
+  .mplay{--bh:var(--h-float);width:var(--h-float);height:var(--h-float);padding:0;border-radius:var(--r-float);flex:none;background:var(--glass-sheen),var(--glass-float)}
+  .mplay svg.i{width:var(--i-lg);height:var(--i-lg);fill:currentColor;stroke-width:1}
   .foot{padding-bottom:calc(var(--s-4) + env(safe-area-inset-bottom))}
   #where,#months,#ivp{scroll-margin-top:calc(var(--s-4) + 40px)} /* clear of the totals line */
 }
@@ -255,21 +271,21 @@ body.focus .key:not(.must){opacity:0}
 .btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .btn.ghost:hover{background:var(--glass-sheen),var(--glass-bg);border-color:var(--glass-line-h)}
 /* icons: one set (lucide-style line icons), one size and stroke, colored by their text */
-svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+svg.i{width:var(--i);height:var(--i);flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 .btn,.seg button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2)}
-.seg button svg.i{width:15px;height:15px}
-#play svg.i{width:13px;height:13px;fill:currentColor;stroke-width:1}
-.go a svg.i{width:14px;height:14px;margin-left:var(--s-1);vertical-align:-2px}
-#fresh svg.i{width:14px;height:14px;margin-right:var(--s-1);vertical-align:-2px}
+.seg button svg.i{width:var(--i);height:var(--i)}
+#play svg.i{width:var(--i-sm);height:var(--i-sm);fill:currentColor;stroke-width:1}
+.go a svg.i{width:var(--i-sm);height:var(--i-sm);margin-left:var(--s-1);vertical-align:-2px}
+#fresh svg.i{width:var(--i-sm);height:var(--i-sm);margin-right:var(--s-1);vertical-align:-2px}
 .ftip b svg.i,.card h3 svg.i{width:.8em;height:.8em;margin-right:var(--s-1);vertical-align:-.05em;stroke-width:2}
 .btn:active,.seg button:active{transform:scale(.97)}
 :focus-visible{outline:1.5px solid var(--gold);outline-offset:var(--s-h)}
-.btn:disabled{opacity:.5;cursor:progress}
+.btn:disabled{opacity:var(--o-dim);cursor:progress}
 .err{color:var(--errc)}
 [hidden]{display:none!important}
 h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .cap{font:var(--t-cap);color:var(--ink2);margin:0 0 var(--s-3);max-width:62ch}
-.sw{display:inline-block;width:18px;height:2px;background:var(--ink);vertical-align:middle;margin:0 var(--s-h) var(--s-h)}
+.sw{display:inline-block;width:var(--s-5);height:var(--s-h);background:var(--ink);vertical-align:middle;margin:0 var(--s-h) var(--s-h)}
 .band{padding:var(--section) 0 0}
 /* header row: fixed breakpoints (not wrap-when-full) so the controls never jump between Flow and Web */
 .ctop{display:grid;gap:var(--s-3) var(--gut);align-items:end;margin-bottom:var(--s-4)}
@@ -278,23 +294,23 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .tools{display:flex;flex-wrap:nowrap;gap:var(--s-2) var(--s-3);align-items:center}
 /* COMPONENT toggle. A glass rail; the pressed side is a brighter glass chip (.thumb) that slides between options */
 .seg{position:relative;display:inline-flex;border-radius:var(--r-group);padding:var(--s-h);gap:var(--s-h)}
-.seg button{min-height:var(--h-ctl-sm);min-width:64px;padding:0 var(--s-4);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font:var(--t-ui);cursor:pointer}
+.seg button{min-height:var(--h-ctl-sm);min-width:var(--s-11);padding:0 var(--s-4);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font:var(--t-ui);cursor:pointer}
 .seg button{transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
 .seg button:hover{color:var(--ink);background:var(--glass-bg)}
-.seg button{position:relative;z-index:1}
+.seg button{position:relative;z-index:var(--z-raise)}
 .seg button[aria-pressed=true]{color:var(--ink)}
 .seg button[aria-pressed=true]:hover{background:transparent}
 /* the raised chip is one element that slides to whichever side is pressed */
 .seg .thumb{position:absolute;top:var(--s-h);bottom:var(--s-h);left:0;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:var(--r-ctl);background:var(--glass-sheen),var(--glass-bg-on);box-shadow:var(--chip-sh);pointer-events:none}
 .stage{position:relative}
-.eplay{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none}
+.eplay{position:absolute;inset:0;display:grid;place-items:center;z-index:var(--z-over);pointer-events:none}
 .eplay[hidden]{display:none}
 .stage[data-view=flow] .eplay{right:var(--dock,0)}
 #eplayb{pointer-events:auto;display:grid;justify-items:center;gap:var(--s-2);padding:var(--s-4);background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;border-radius:var(--r-float)}
 #eplayb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.eb{position:relative;display:grid;place-items:center;width:clamp(84px,9vw,112px);aspect-ratio:1;margin-bottom:var(--s-2);border-radius:50%;background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:transform var(--d-base) var(--ease),background-color var(--d-fast) var(--ease)}
-.eb::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:2px;background:conic-gradient(var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.eb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid var(--sh2);opacity:0}
+.eb{position:relative;display:grid;place-items:center;width:var(--w-eb);aspect-ratio:1;margin-bottom:var(--s-2);border-radius:var(--r-dot);background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:transform var(--d-base) var(--ease),background-color var(--d-fast) var(--ease)}
+.eb::before{content:"";position:absolute;inset:calc(-1 * var(--s-h));border-radius:var(--r-dot);padding:var(--s-h);background:conic-gradient(var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.eb::after{content:"";position:absolute;inset:calc(-1 * var(--s-3));border-radius:var(--r-dot);border:1px solid var(--sh2);opacity:0}
 .eb svg{width:38%;height:38%;margin-left:6%;fill:var(--ink)}
 #eplayb:hover .eb{transform:scale(1.05);background-color:var(--glass-bg-h)}
 #eplayb:active .eb{transform:scale(.97)}
@@ -303,9 +319,9 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 @media(prefers-reduced-motion:no-preference){
   .eb::before{animation:spin var(--d-drift) linear infinite}
   .eb::after{animation:eping var(--d-breathe) var(--ease) infinite}
-  @keyframes eping{0%{opacity:.6;transform:scale(.82)}100%{opacity:0;transform:scale(1.12)}}
+  @keyframes eping{0%{opacity:var(--o-half);transform:scale(.82)}100%{opacity:0;transform:scale(1.12)}}
 }
-.view{position:relative;height:min(76vh,740px);min-height:440px;background:var(--bg);border-radius:var(--r-stage)}
+.view{position:relative;height:var(--h-stage);min-height:var(--h-stage-min);background:var(--bg);border-radius:var(--r-stage)}
 .view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage[data-view=flow] #fig,.stage[data-view=web] #flw{display:none}
 #fcv{cursor:crosshair;touch-action:pan-y}
@@ -313,7 +329,7 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 /* COMPONENT pane. Tooltips and the detail card share one dark glass pane */
 /* no backdrop blur on panes: Safari mis-paints and mis-hit-tests blurred, scrollable boxes over a live canvas */
 .pane,.ftip,.card{background:var(--glass-pane);border:1px solid var(--glass-line);box-shadow:var(--glass-hi),var(--card-sh)}
-.ftip{position:absolute;width:max-content;pointer-events:none;border-radius:var(--r-ctl);padding:var(--s-2) var(--s-3) var(--s-3);font:var(--t-cap);color:var(--ink2);max-width:260px;z-index:3}
+.ftip{position:absolute;width:max-content;pointer-events:none;border-radius:var(--r-ctl);padding:var(--s-2) var(--s-3) var(--s-3);font:var(--t-cap);color:var(--ink2);max-width:var(--w-tip);z-index:var(--z-over)}
 .ftip b{display:block;font:var(--t-h4);color:var(--ink);margin-bottom:var(--s-1)}
 .ftip .r{display:block;color:var(--ink)}
 .ftip .m{display:block;margin-top:var(--s-h);font:var(--t-meta);color:var(--ink3);font-variant-numeric:tabular-nums}
@@ -323,14 +339,14 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .zb{position:absolute;right:var(--inset);bottom:var(--inset);display:flex;flex-direction:column;gap:var(--s-2);align-items:stretch}
 .zb .btn{min-width:var(--h-tap);min-height:var(--h-tap);padding:0}
 #zin,#zout,#fitb{display:grid;place-items:center}
-#zin svg,#zout svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
-.card{position:absolute;top:var(--inset);left:var(--inset);z-index:5;width:min(320px,calc(100% - 2 * var(--inset)));max-height:calc(100% - 2 * var(--inset) - var(--s-9));overflow:auto;border-radius:var(--r-float);padding:var(--s-4) var(--s-5) var(--s-5)}
+#zin svg,#zout svg{width:var(--i);height:var(--i);stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;fill:none}
+.card{position:absolute;top:var(--inset);left:var(--inset);z-index:var(--z-card);width:min(var(--w-card),calc(100% - 2 * var(--inset)));max-height:calc(100% - 2 * var(--inset) - var(--s-9));overflow:auto;border-radius:var(--r-float);padding:var(--s-4) var(--s-5) var(--s-5)}
 .card .eyb{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-1);padding-right:var(--s-8);font:var(--t-meta);color:var(--ink3)}
 .card h3{font:var(--t-h2);margin:0 0 var(--s-1);padding-right:var(--s-7)}
 .card>.cap{font-variant-numeric:tabular-nums}
 .card .x{position:absolute;top:var(--s-2);right:var(--s-2);display:grid;place-items:center;width:var(--h-row);height:var(--h-row);padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--ink3);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
 .card .x:hover{color:var(--ink);background:var(--glass-bg-h)}
-.card .x svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;fill:none}
+.card .x svg{width:var(--i);height:var(--i);stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;fill:none}
 .apps{list-style:none;margin:var(--s-4) 0 0;padding:var(--s-4) 0 0;border-top:1px solid var(--rule2);display:grid;gap:var(--s-3)}
 .apps li{font:var(--t-ui);color:var(--ink);display:grid;gap:var(--s-h)}
 .apps .d{color:var(--ink3);font:var(--t-meta);font-variant-numeric:tabular-nums}
@@ -342,7 +358,7 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .rk:hover span{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 .tlh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s-1) var(--s-4);align-items:baseline}
 .tlh span{font:var(--t-cap);color:var(--ink3)}
-.hist{position:relative;height:192px;cursor:pointer;touch-action:pan-y}
+.hist{position:relative;height:var(--h-hist);cursor:pointer;touch-action:pan-y}
 .hist>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font-family:var(--txt)}
 .hist text{font-size:var(--fs-meta);fill:var(--ink3)}
@@ -352,11 +368,13 @@ svg text{font-family:var(--txt)}
 /* Play is a true square, the same height as the Flow/Web group beside it */
 #play{--sq:calc(var(--h-ctl-sm) + 2 * var(--s-h) + 2px);width:var(--sq);height:var(--sq);min-width:0;min-height:0;flex:none}
 #rng{flex:0 1 clamp(120px,16vw,220px);min-width:0;height:var(--h-tap);margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:100%}
-#rng::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p))}
-#rng::-moz-range-track{height:2px;background:var(--rule)}
-#rng::-moz-range-progress{height:2px;background:var(--ink2)}
-#rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
-#rng::-moz-range-thumb{width:14px;height:14px;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
+/* interview months: small shimmer marks under the track, each a thumb-wide tile so f*100% lands under the thumb at that month */
+#rng{background-repeat:no-repeat;background-size:var(--thumb) var(--tick)}
+#rng::-webkit-slider-runnable-track{height:var(--s-h);background:linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p))}
+#rng::-moz-range-track{height:var(--s-h);background:var(--rule)}
+#rng::-moz-range-progress{height:var(--s-h);background:var(--ink2)}
+#rng::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:calc((var(--s-h) - var(--thumb)) / 2);border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
+#rng::-moz-range-thumb{width:var(--thumb);height:var(--thumb);box-sizing:border-box;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
 /* interview month: the thumb pulses once (0.52s: it peaks as the gliding thumb lands and clears before Play's next month at 0.65s) in the Shimmer's soapy colours. A thin ring and a small glow, about twice the thumb at most */
 @keyframes thumbsoap{0%{box-shadow:0 0 0 0 transparent}22%{box-shadow:0 0 0 2px var(--sh1),0 0 6px 2px var(--sh2)}42%{box-shadow:0 0 0 3px var(--sh2),0 0 8px 3px var(--sh3)}68%{box-shadow:0 0 0 2px var(--sh3),0 0 5px 1px var(--sh4)}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes thumbsoapc{0%,100%{box-shadow:0 0 0 0 transparent}30%,60%{box-shadow:0 0 0 2px var(--sh2)}}
@@ -376,7 +394,7 @@ svg text{font-family:var(--txt)}
 .mtl text{font-size:var(--fs-meta);fill:var(--ink3)}
 /* empty states inside the interview charts: muted text on a black halo so it reads over the axis or the grid */
 .ivr text.em{font:var(--t-meta);fill:var(--ink3);stroke:var(--bg);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
-.wk{position:relative;height:152px;margin-top:var(--s-2)}
+.wk{position:relative;height:var(--h-wk);margin-top:var(--s-2)}
 .wk>svg{position:absolute;inset:0;width:100%;height:100%}
 .wk text{font-size:var(--fs-meta);fill:var(--ink3)}
 .wk rect{transform-box:fill-box;transform-origin:50% 100%;transition:fill var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
@@ -385,14 +403,14 @@ svg text{font-family:var(--txt)}
 .wk .up{font-size:.62em;fill:var(--no)}
 .ikey .up{color:var(--no);font-size:.8em}
 .end{padding:var(--s-11) 0 var(--s-2);display:grid;gap:var(--s-8) var(--gut);align-items:center}
-.endt{max-width:640px}
+.endt{max-width:var(--w-text)}
 /* the portfolio, shown as a small browser window that links to it */
 .site{display:block;overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--glass-line);border-radius:var(--r-float);background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi),var(--card-sh);transition:transform var(--d-base) var(--ease),border-color var(--d-base) var(--ease)}
 .site:hover{transform:translateY(calc(-1 * var(--s-h)));border-color:var(--glass-line-h)}
 .site:focus-visible{outline:2px solid var(--ink);outline-offset:var(--s-h)}
-.site .bar{display:flex;align-items:center;gap:6px;height:var(--h-row);padding:0 var(--s-3)}
-.site .bar i{width:var(--dot);height:var(--dot);border-radius:50%;background:var(--ink3);opacity:.45}
-.site .bar span{flex:1;margin-right:calc(3 * var(--dot) + 12px);text-align:center;font:var(--t-meta);color:var(--ink3)}
+.site .bar{display:flex;align-items:center;gap:var(--s-2);height:var(--h-row);padding:0 var(--s-3)}
+.site .bar i{width:var(--dot);height:var(--dot);border-radius:var(--r-dot);background:var(--ink3);opacity:var(--o-dim)}
+.site .bar span{flex:1;margin-right:calc(3 * var(--dot) + 2 * var(--s-2));text-align:center;font:var(--t-meta);color:var(--ink3)}
 .site img{display:block;width:100%;height:auto}
 .end p{font:var(--t-lead);margin:0 0 var(--s-3);text-wrap:pretty}
 #endl span{display:block}
@@ -404,7 +422,7 @@ svg text{font-family:var(--txt)}
 .how{margin-top:var(--s-1)}.how p{margin-top:var(--s-1)}
 .how summary{display:inline-flex;align-items:center;gap:var(--s-1);min-height:var(--h-tap);font:var(--t-cap);color:var(--ink2);cursor:pointer;list-style:none}
 .how summary::-webkit-details-marker{display:none}
-.how summary::after{content:"›";font-size:1.2em;line-height:1;transition:transform var(--d-base) var(--ease)}
+.how summary::after{content:"›";font-size:1.2em;line-height:var(--lh-solid);transition:transform var(--d-base) var(--ease)}
 .how[open] summary::after{transform:rotate(90deg)}
 .how summary:hover{color:var(--ink)}
 /* Motion. Overlays and views animate their persistent container (it restarts each time [hidden] or display flips), never content that re-renders.
@@ -454,21 +472,22 @@ svg text{font-family:var(--txt)}
 .sig a{color:inherit}
 @media(max-width:600px){.sig{text-align:left}}
 @media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.view{height:68svh;min-height:400px}}
+@media(max-width:760px){.view{height:68svh;min-height:var(--h-stage-min-sm)}}
 @media(max-width:600px){
   .key{left:var(--inset)}.flw .key{left:auto;right:var(--inset)}
   
   /* details become a bottom sheet: pinned to the screen's foot over the nav, a grab handle on top, swipe it down to close */
-  .card{position:fixed;z-index:30;top:auto;left:0;right:0;bottom:0;width:auto;max-height:72svh;margin:0;overscroll-behavior:contain;
+  .card{position:fixed;z-index:var(--z-sheet);top:auto;left:0;right:0;bottom:0;width:auto;max-height:var(--h-sheet);margin:0;overscroll-behavior:contain;
     border-radius:var(--r-stage) var(--r-stage) 0 0;border-bottom:0;padding:var(--s-7) var(--s-5) calc(var(--s-6) + env(safe-area-inset-bottom));
-    background:#101010;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--glass-hi),0 -16px 48px rgba(0,0,0,.7)}
-  .card::before{content:"";position:absolute;top:var(--s-3);left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--glass-line-h)}
+    background:var(--pane-solid);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--glass-hi),var(--sheet-sh)}
+  .card::before{content:"";position:absolute;top:var(--s-3);left:50%;width:var(--s-8);height:var(--s-1);margin-left:calc(var(--s-8) / -2);border-radius:var(--r-bar);background:var(--glass-line-h)}
   /* the footer credit link gets a full-height tap area without moving the lines around it */
   .sig a{position:relative}.sig a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:var(--h-tap);transform:translateY(-50%)}
   .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.sync .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   /* phones: toggle, Play, scrubber and month share one row. The toggle drops to icons (names stay for screen readers), the month shortens */
   .tools{width:100%;flex-wrap:nowrap;gap:var(--s-2)}.seg{flex:none}.tlrow{flex:1 1 auto;gap:var(--s-2)}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
-  #when{min-width:0;flex:none;width:3.7em;text-align:right} /* fixed, so the slider keeps one length as month names change */#rng{min-width:56px}
+  #rng{--thumb:20px;touch-action:pan-y}
+  #when{min-width:0;flex:none;width:3.7em;text-align:right} /* fixed, so the slider keeps one length as month names change */#rng{min-width:var(--s-10)}
   #vcap{min-height:calc(2em * var(--lh-snug))} /* the Web caption runs to two lines here, so both views reserve two */
 }
 @media(max-width:480px){
@@ -489,7 +508,7 @@ svg text{font-family:var(--txt)}
 @media(max-width:600px){
   /* same radii as everywhere: the rail is --r-group, the buttons and thumb inside it --r-ctl (rail = ctl + its padding) */
   .seg{--sb:calc(var(--h-ctl-sm) - 2 * var(--s-h) - 2px);border-color:var(--rule);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .seg button{min-height:var(--sb);min-width:40px}
+  .seg button{min-height:var(--sb);min-width:var(--s-8)}
   .seg button::after{content:"";position:absolute;left:0;right:0;top:calc((var(--h-tap) - var(--sb)) / -2);bottom:calc((var(--h-tap) - var(--sb)) / -2)} /* 44px to tap */
   .seg .thumb{background:var(--glass-bg-on);box-shadow:none}
   #play{--sq:var(--h-tap);margin:0 calc(-1 * var(--s-2));background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
@@ -980,7 +999,7 @@ const visNow = () => APPS.filter(a => a.date.slice(0,7) <= months[cut]);
 const intsNow = () => INTS.filter(a => a.date.slice(0,7) <= months[cut]);
 const allNow = () => { const a = [...visNow(), ...intsNow()]; return hideUnk ? a.filter(x => x.fam !== "unk") : a; };
 const webOn = () => view === "web";
-const phoneW = () => stage.clientWidth < 600;
+const phoneW = () => stage.clientWidth < BP;
 // iPhone Safari reports a tap's click as pointerType "mouse", so taps are told apart by the pointerdown that started them
 let lastPtr = "mouse"; addEventListener("pointerdown", e => { lastPtr = e.pointerType || "mouse"; }, true);
 const isTouch = e => (e.type === "click" ? lastPtr : e.pointerType) === "touch";
@@ -1025,6 +1044,9 @@ const simGo = () => webOn() && onScreen;
 function drift() { if (calm.matches) return; t0 += 0.016; for (const n of nodes) { if (n.fx != null || n.hub) continue; n.ph ??= Math.random() * 6.283; n.vx += Math.cos(t0 * 0.35 + n.ph) * 0.016; n.vy += Math.sin(t0 * 0.3 + n.ph * 1.3) * 0.016; } }
 // Spacing tokens, read once from the CSS scale so canvas and SVG gutters match the page
 const CSSV = getComputedStyle(document.documentElement), tok = n => parseFloat(CSSV.getPropertyValue(n)) || 0;
+// canvas type, lines and the phone breakpoint, from the same tokens as the CSS
+const FS = Object.fromEntries(["micro","meta","cap","ui","body","fig-md"].map(k => [k, tok("--fs-" + k)])), FW = tok("--fw-strong") || 600, BP = tok("--bp-phone") || 600,
+  LW = {thin: tok("--stroke-thin"), base: tok("--stroke"), bold: tok("--stroke-bold"), halo: tok("--halo")};
 const S = Object.fromEntries(["h",1,2,3,4,5,6,7,8,9,10,11].map(k => [k, tok("--s-" + k)])), R_BAR = tok("--r-bar");
 const B = {l:S[2], r:S[2], t:S[4], b:S[9]};
 function clampAll() { for (const n of nodes) { const m = n.r + 2; const x0 = B.l + m, x1 = W - B.r - m, y0 = B.t + m, y1 = H - B.b - m - (n.hub ? 14 : 0); if (x1 <= x0 || y1 <= y0) continue; if (n.x < x0) { n.x = x0; n.vx = Math.abs(n.vx) * .3; } else if (n.x > x1) { n.x = x1; n.vx = -Math.abs(n.vx) * .3; } if (n.y < y0) { n.y = y0; n.vy = Math.abs(n.vy) * .3; } else if (n.y > y1) { n.y = y1; n.vy = -Math.abs(n.vy) * .3; } } }
@@ -1060,7 +1082,7 @@ function reveal(n) {
   // screen extent of the group, labels included (labels draw at a fixed screen size)
   let sx0 = 1e9, sx1 = -1e9;
   for (const m of [n, ...nodes.filter(m => adj.get(n.id)?.has(m.id))]) {
-    ctx.font = `500 ${m.hub ? 16 : 14.5}px ${DISP}`;
+    ctx.font = `500 ${m.hub ? FS.body : FS.ui}px ${DISP}`;
     const half = Math.max(m.r * tr.k, ctx.measureText(m.label).width / 2 + 2), x = tr.applyX(m.x);
     sx0 = Math.min(sx0, x - half); sx1 = Math.max(sx1, x + half);
   }
@@ -1155,22 +1177,22 @@ function draw() {
     const o = iv === l.target ? l.source : l.target, m = f ? memL(l) : 0, u = shimT() + (iv.ph || 0) / 6.283;
     const g = ctx.createLinearGradient(o.x, o.y, iv.x, iv.y); g.addColorStop(0, fc(l.fam)); g.addColorStop(.25, fc(l.fam)); g.addColorStop(.7, pal(u)); g.addColorStop(1, pal(u + .33)); // hub color into the sheen
     const al = f ? .7 + (.06 + .94 * m - .7) * fk : .7, gp = glintP(iv.ph || 0);
-    ctx.globalAlpha = al * .7; ctx.strokeStyle = g; ctx.lineWidth = 1.2 / tr.k; ctx.lineCap = "round";
+    ctx.globalAlpha = al * .7; ctx.strokeStyle = g; ctx.lineWidth = LW.thin / tr.k; ctx.lineCap = "round";
     ctx.save(); ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.arc(iv.x, iv.y, iv.r + 3 / tr.k, 0, 7, true); ctx.clip("evenodd"); // stop at the ring
     ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(iv.x, iv.y); ctx.stroke();
-    if (gp >= 0) { ctx.globalAlpha = al * glintA(gp); ctx.strokeStyle = glint(ctx, o.x, o.y, iv.x, iv.y, gp, pal(u + .5)); ctx.lineWidth = 1.6 / tr.k; ctx.stroke(); }
+    if (gp >= 0) { ctx.globalAlpha = al * glintA(gp); ctx.strokeStyle = glint(ctx, o.x, o.y, iv.x, iv.y, gp, pal(u + .5)); ctx.lineWidth = LW.base / tr.k; ctx.stroke(); }
     ctx.restore();
   }
   for (const n of nodes) {
     ctx.globalAlpha = lit(n.id);
-    if (n.hub) { globe(n, ctx.globalAlpha); if (ring(n)) { ctx.globalAlpha = 1; ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 1/tr.k, 0, 7); ctx.stroke(); } continue; } // selected hub: outline sits flush on the globe, no gap
+    if (n.hub) { globe(n, ctx.globalAlpha); if (ring(n)) { ctx.globalAlpha = 1; ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = LW.bold/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 1/tr.k, 0, 7); ctx.stroke(); } continue; } // selected hub: outline sits flush on the globe, no gap
     const nr = n.iv ? n.r * (1 + .12 * breathe(n.ph || 0)) : n.r;
-    if (n.iv && !ring(n)) { const q = ripple(n.ph || 0), ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - q) * .55; ctx.strokeStyle = sheen(ctx, n.x, n.y, n.r + 16/tr.k, shimT() + .25 + (n.ph || 0) / 6.283); ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (4 + 12 * q)/tr.k, 0, 7); ctx.stroke(); ctx.globalAlpha = ga; }
+    if (n.iv && !ring(n)) { const q = ripple(n.ph || 0), ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - q) * .55; ctx.strokeStyle = sheen(ctx, n.x, n.y, n.r + 16/tr.k, shimT() + .25 + (n.ph || 0) / 6.283); ctx.lineWidth = LW.thin/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (4 + 12 * q)/tr.k, 0, 7); ctx.stroke(); ctx.globalAlpha = ga; }
     ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fcm(n.fam, f ? 1 - fk * mem(n.id) : 1); // interviewed companies wear the sheen and breathe
     ctx.beginPath(); ctx.arc(n.x, n.y, nr, 0, 7); ctx.fill();
     // one mark only: a thin ink ring means an interview; size alone shows repeat no's
-    if (n.iv && !ring(n)) { const rr = n.r + 3/tr.k, u = shimT() + (n.ph || 0) / 6.283, a = u * 6.283, g = ctx.createLinearGradient(n.x + Math.cos(a) * rr, n.y + Math.sin(a) * rr, n.x - Math.cos(a) * rr, n.y - Math.sin(a) * rr); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); ctx.strokeStyle = g; ctx.lineWidth = 1.6/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.stroke(); }
-    if (ring(n)) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
+    if (n.iv && !ring(n)) { const rr = n.r + 3/tr.k, u = shimT() + (n.ph || 0) / 6.283, a = u * 6.283, g = ctx.createLinearGradient(n.x + Math.cos(a) * rr, n.y + Math.sin(a) * rr, n.x - Math.cos(a) * rr, n.y - Math.sin(a) * rr); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); ctx.strokeStyle = g; ctx.lineWidth = LW.base/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.stroke(); }
+    if (ring(n)) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = LW.bold/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
   }
   ctx.textAlign = "center"; ctx.lineJoin = "round";
   const cand = [];
@@ -1183,12 +1205,12 @@ function draw() {
   // labels already on screen keep priority, so names don't reshuffle while nodes move or drag
   cand.sort((a, b) => (b.hub - a.hub) || (!!b.iv - !!a.iv) || (b === f) - (a === f) || (shownPrev.has(b.id) - shownPrev.has(a.id)) || b.r - a.r);
   const shownNow = new Set();
-  const ph = W < 600, boxes = [], hit = (x0, y0, x1, y1) => boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
+  const ph = W < BP, boxes = [], hit = (x0, y0, x1, y1) => boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
   // hub discs carry their count, so no label may cross one
   for (const n of nodes) if (n.hub && (!f || lit(n.id) >= .6)) boxes.push([n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]);
   for (const n of cand) {
-    const scr = n.hub ? (ph ? 13 : 16) : n.iv ? (ph ? 12.5 : 14.5) : (ph ? 12.5 : 13.5), fs = scr / tr.k;
-    ctx.font = `${n.hub || n.iv ? 600 : 500} ${fs}px ${DISP}`;
+    const scr = n.hub ? (ph ? FS.cap : FS.body) : n.iv ? (ph ? FS.meta : FS.ui) : (ph ? FS.meta : FS.cap), fs = scr / tr.k;
+    ctx.font = `${n.hub || n.iv ? FW : 500} ${fs}px ${DISP}`;
     const hw = ctx.measureText(n.label).width / 2 + 2/tr.k, lx = Math.max(tr.invertX(6) + hw, Math.min(tr.invertX(W - 6) - hw, n.x));
     const ys = [n.y + n.r + fs + 1, n.y - n.r - 4/tr.k];
     if (n.hub) for (let i = 1; i < 5; i++) ys.push(ys[0] + i * fs * 1.05, ys[1] - i * fs * 1.05);
@@ -1201,9 +1223,9 @@ function draw() {
     const [lxx, y] = at;
     boxes.push([lxx - hw, y - fs, lxx + hw, y + fs * .25]); shownNow.add(n.id);
     ctx.globalAlpha = (f ? Math.min(1, (lit(n.id) - .6) / .4) : 1) * (n.lfo ? fk : 1); /* labels fade with their group */
-    ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 4/tr.k; ctx.strokeText(n.label, lxx, y);
+    ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = LW.halo/tr.k; ctx.strokeText(n.label, lxx, y);
     ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lxx, y);
-    if (n === wPick) { const cs = 12 / tr.k; ctx.font = `500 ${cs}px ${DISP}`; ctx.strokeText("Details ›", lxx, y + cs * 1.4); ctx.fillStyle = colors["--ink2"]; ctx.fillText("Details ›", lxx, y + cs * 1.4); boxes.push([lxx - hw, y, lxx + hw, y + cs * 1.7]); } /* the cue for the second tap */
+    if (n === wPick) { const cs = FS.meta / tr.k; ctx.font = `500 ${cs}px ${DISP}`; ctx.strokeText("Details ›", lxx, y + cs * 1.4); ctx.fillStyle = colors["--ink2"]; ctx.fillText("Details ›", lxx, y + cs * 1.4); boxes.push([lxx - hw, y, lxx + hw, y + cs * 1.7]); } /* the cue for the second tap */
   }
   shownPrev = shownNow;
   ctx.globalAlpha = 1;
@@ -1467,11 +1489,11 @@ function renderFlow() {
   const d = window.devicePixelRatio || 1; if (fcv.width !== Math.round(W2 * d) || fcv.height !== Math.round(H2 * d)) { fcv.width = Math.round(W2 * d); fcv.height = Math.round(H2 * d); }
   const c = fctx; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W2, H2);
   const data = allNow();
-  const phone = W2 < 600, T = S[4], Bm = S[7], L0 = S[3], L1 = W2 * (phone ? .6 : .5), ih = H2 - T - Bm, HR = phone ? 7 : 13; // HR: how much a hub grows past its 3px core
+  const phone = W2 < BP, T = S[4], Bm = S[7], L0 = S[3], L1 = W2 * (phone ? .6 : .5), ih = H2 - T - Bm, HR = phone ? 7 : 13; // HR: how much a hub grows past its 3px core
   // the dock reserves exactly what it needs: biggest dot, the number slot, and the longest role name
   // on phones the count sits above the role name, so the dock is only as wide as the longer of the two
-  c.font = `500 ${phone ? 15 : 24}px ${DISP}`; const slotW = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width;
-  c.font = `${phone ? 11 : 13.5}px ${TXT}`; const labW = Math.max(0, ...ORDER.map(k => c.measureText(phone ? SHORT[k] : famName(k)).width));
+  c.font = `500 ${phone ? FS.ui : FS["fig-md"]}px ${DISP}`; const slotW = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width;
+  c.font = `${phone ? FS.micro : FS.cap}px ${TXT}`; const labW = Math.max(0, ...ORDER.map(k => c.measureText(phone ? SHORT[k] : famName(k)).width));
   const NX = W2 - (3 + HR + (phone ? S[2] : S[3]) + (phone ? Math.max(slotW, labW) : slotW + S[2] + labW) + (phone ? S[1] : S[3]));
   $("stage").style.setProperty("--dock", Math.round(W2 - NX + (phone ? S[1] : S[3])) + "px");
   const mi = new Map(months.map((m, i) => [m, i])), span = Math.max(1, months.length);
@@ -1502,7 +1524,7 @@ function renderFlow() {
   const dark = isDark(); c.lineCap = "round";
   // time axis, kept quiet: where the search starts, where it is now, and a tick where the year turns
   { const ay = H2 - 8, short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4), last = months.length - 1;
-    c.font = `12px ${TXT}`; c.fillStyle = colors["--ink3"];
+    c.font = `${FS.meta}px ${TXT}`; c.fillStyle = colors["--ink3"];
     c.textAlign = "left"; c.fillText(short(months[0]), L0, ay); c.textAlign = "right"; c.fillText(short(months[last]), L1, ay); c.textAlign = "center";
     months.forEach((m, i) => { if (!i || !m.endsWith("-01")) return; const x = L0 + i / span * (L1 - L0);
       c.globalAlpha = .6; c.fillRect(x - .5, H2 - Bm + 2, 1, 6); c.globalAlpha = 1; c.fillText(m.slice(0, 4), x, ay); }); }
@@ -1518,23 +1540,23 @@ function renderFlow() {
   for (const p of fpts) { if (p.a.iv) continue; const on = !focus || focus(p); c.globalAlpha = (on ? 1 : lerp(1, .2, f)) * p.g; c.fillStyle = fcm(p.a.fam, focus && on ? p.m * (1 - f) : p.m); /* highlighted dots get their full color back */ c.beginPath(); c.arc(p.x, p.y, (p.a.iv ? 4.5 : 2.4) * (.3 + .7 * p.g), 0, 7); c.fill();
   }
   const hl = fhov || (sel && !sel.hub && fNow && fpts.filter(fNow).length === 1 ? fpts.find(fNow) : null);
-  if (hl) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.5; c.beginPath(); c.arc(hl.x, hl.y, 6, 0, 7); c.stroke(); }
+  if (hl) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = LW.base; c.beginPath(); c.arc(hl.x, hl.y, 6, 0, 7); c.stroke(); }
   c.globalAlpha = 1; c.textAlign = "left";
   const sk = skNow || (ffk > 0 && !fNow ? fLastSk : null);
   for (const e of fends) { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
     c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
     const tx = e.x + 3 + HR + (phone ? S[2] : S[3]); // one left edge for every role: past the largest possible dot, so labels never shift as dots grow
-    const fs = phone ? 15 : 24, by = e.y + (phone ? 0 : 5); c.fillStyle = cc; c.font = `500 ${fs}px ${DISP}`;
+    const fs = phone ? FS.ui : FS["fig-md"], by = e.y + (phone ? 0 : 5); c.fillStyle = cc; c.font = `500 ${fs}px ${DISP}`;
     // desktop: numbers right-align in a slot as wide as the biggest final count, so every role name starts on one line.
     // phones: number and name stack, both flush left
     const dw = c.measureText("0").width, slot = phone ? String(Math.round(fShow[e.k])).length * dw : String(Math.max(1, ...Object.values(FINAL))).length * dw;
     odoCanvas(c, fShow[e.k], tx + slot, by, fs, true); const nw = phone ? 0 : slot + S[2];
     { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.fillStyle = pal(shimT() + hsh(e.k)); c.font = `500 ${phone ? 10 : 13}px ${DISP}`; c.fillText("+" + dl.n, phone ? tx + slot + S[1] : tx + nw - S[1], by - (phone ? fs * .35 : fs * .8) - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
-    c.fillStyle = colors["--ink2"]; c.font = `${phone ? 11 : 13.5}px ${TXT}`;
+    c.fillStyle = colors["--ink2"]; c.font = `${phone ? FS.micro : FS.cap}px ${TXT}`;
     c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 13 : 1));
     // picked on a phone: a ring on the hub and a "Details ›" cue under the name say a second tap opens more
-    if (phone && e.k === fPick && !sel) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y, e.r + 3, 0, 7); c.stroke();
-      c.fillStyle = colors["--ink"]; c.font = `500 11px ${TXT}`; c.fillText("Details ›", tx, e.y + 28); }
+    if (phone && e.k === fPick && !sel) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = LW.base; c.beginPath(); c.arc(e.x, e.y, e.r + 3, 0, 7); c.stroke();
+      c.fillStyle = colors["--ink"]; c.font = `500 ${FS.micro}px ${TXT}`; c.fillText("Details ›", tx, e.y + 28); }
   }
   c.globalAlpha = 1;
   if (busy && !fRaf) fRaf = requestAnimationFrame(() => { fRaf = 0; renderFlow(); });
@@ -1560,14 +1582,14 @@ function drawIv() {
     for (let k = 0; k <= 2; k++) g.addColorStop(k * .2, pal(u + k * .22)); g.addColorStop(.82, s.col); g.addColorStop(1, s.col); // sheen at the interview, settling into the dock's role color before it converges
     const ph = i * 1.9, gp = glintP(ph), rr0 = 7 * (.5 + .5 * s.g);
     c.save(); c.beginPath(); c.rect(0, 0, W2, H2); c.arc(s.x, s.y, rr0 + .8, 0, 7, true); c.clip("evenodd"); // the strand and its beam end at the ring
-    c.globalAlpha = s.sa * .6; c.strokeStyle = g; c.lineWidth = 1.4; c.beginPath(); c.moveTo(s.x, s.y); c.bezierCurveTo(s.mxp, s.y, s.mxp, s.ty, s.tx, s.ty); c.stroke();
+    c.globalAlpha = s.sa * .6; c.strokeStyle = g; c.lineWidth = LW.base; c.beginPath(); c.moveTo(s.x, s.y); c.bezierCurveTo(s.mxp, s.y, s.mxp, s.ty, s.tx, s.ty); c.stroke();
     if (gp >= 0) { c.globalAlpha = s.sa * glintA(gp); c.strokeStyle = glint(c, s.tx, s.ty, s.x, s.y, gp, pal(u + .5)); c.stroke(); } // light runs into the node; it lands as the ripple starts
     c.restore();
     const dr = 4.5 * (.3 + .7 * s.g) * (1 + .18 * breathe(ph)); c.globalAlpha = s.da; c.fillStyle = sheen(c, s.x, s.y, dr, u + .5); c.beginPath(); c.arc(s.x, s.y, dr, 0, 7); c.fill();
     const a = u * 6.283, rr = 7 * (.5 + .5 * s.g), rg = c.createLinearGradient(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr, s.x - Math.cos(a) * rr, s.y - Math.sin(a) * rr);
     rg.addColorStop(0, pal(u)); rg.addColorStop(.5, pal(u + .33)); rg.addColorStop(1, pal(u + .66));
-    c.globalAlpha = s.ra; c.strokeStyle = rg; c.lineWidth = 1.6; c.beginPath(); c.arc(s.x, s.y, rr, 0, 7); c.stroke();
-    { const q = ripple(ph); c.globalAlpha = s.ra * (1 - q) * .6; c.lineWidth = 1.1; c.beginPath(); c.arc(s.x, s.y, rr + 9 * q, 0, 7); c.stroke(); }
+    c.globalAlpha = s.ra; c.strokeStyle = rg; c.lineWidth = LW.base; c.beginPath(); c.arc(s.x, s.y, rr, 0, 7); c.stroke();
+    { const q = ripple(ph); c.globalAlpha = s.ra * (1 - q) * .6; c.lineWidth = LW.thin; c.beginPath(); c.arc(s.x, s.y, rr + 9 * q, 0, 7); c.stroke(); }
   });
   c.globalAlpha = 1;
 }
@@ -1575,9 +1597,9 @@ function ivLoop(now) { ivRaf = 0; if (calm.matches || view !== "flow" || !flowSe
 function ivGo() { if (!ivRaf) ivRaf = requestAnimationFrame(ivLoop); }
 new IntersectionObserver(es => { flowSeen = es[0].isIntersecting; if (flowSeen) ivGo(); }).observe($("flw"));
 document.addEventListener("visibilitychange", ivGo);
-const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + 8 || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < 600 ? 3 : 0)) < (fcv.clientWidth < 600 ? 20 : 16)));
+const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + S[2] || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < BP ? 3 : 0)) < (fcv.clientWidth < BP ? 20 : 16)));
 // Interviews win: their rings get a wider target (16px mouse, 26px touch) and beat any nearby dot or role label
-const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = isTouch(e); let best = null, bd = t ? 18 : 9, iv = null, ivd = t ? 26 : 16;
+const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = isTouch(e); let best = null, bd = t ? 18 : 9, iv = null, ivd = t ? 26 : S[4]; // finger slop: touch is wider than the pointer
   for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (p.a.iv && p.g > .3) { if (dd < ivd) { ivd = dd; iv = p; } } else if (dd < bd) { bd = dd; best = p; } } return [iv || best, x, y]; };
 const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
 const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
@@ -1682,7 +1704,7 @@ function load(rows, label) {
   const first = parsed[0].date.slice(0,7), lastM = parsed[parsed.length-1].date.slice(0,7);
   months = []; let [y, m] = first.split("-").map(Number);
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
-  needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; loaded = true; rng.value = cut; rng.style.setProperty("--p", "100%"); /* first load shows where things ended up: Play replays it from the start */
+  needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; loaded = true; rng.value = cut; rng.style.setProperty("--p", "100%"); markIv(); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   $("ttl").innerHTML = `${APPS.length} No's, <br><span class="shw"><span><span class="yn">${INTS.length}</span> Yeses-ish</span></span>`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span>`;
@@ -1717,6 +1739,17 @@ const shimDefs = $("shimdefs"), syncShim = () => { try { calm.matches ? shimDefs
 syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv(); });
 
 const rng = $("rng"), playB = $("play");
+// interview months as shimmer marks under the track (soapy colours in turn), placed where the thumb sits at that month
+const markIv = () => { const n = months.length, ms = [...new Set(INTS.map(a => a.date.slice(0,7)))].map(m => months.indexOf(m)).filter(i => i >= 0), SH = ["--sh1","--sh2","--sh3","--sh4"];
+  rng.style.backgroundImage = ms.map((i, k) => `radial-gradient(circle closest-side,var(${SH[k % 4]}) 70%,transparent)`).join(",") || "none";
+  rng.style.backgroundPosition = ms.map(i => `${(i + 1) / n * 100}% calc(50% + var(--thumb) / 2 + var(--s-1))`).join(","); };
+// touching the scrubber takes over from Play; a tap anywhere on the track jumps there (iOS only moves the thumb if you grab it)
+const rngAt = x => { const r = rng.getBoundingClientRect(), th = parseFloat(getComputedStyle(rng).getPropertyValue("--thumb")) || 14, f = Math.min(1, Math.max(0, (x - r.left - th / 2) / (r.width - th))); return Math.round(+rng.min + f * (rng.max - rng.min)); };
+rng.addEventListener("pointerdown", e => { if (timer) stop(); if (e.pointerType !== "touch") return; e.preventDefault(); rng.setPointerCapture(e.pointerId); rng.focus({preventScroll: true});
+  const go = ev => { const v = rngAt(ev.clientX); if (v !== +rng.value) { rng.value = v; rng.dispatchEvent(new Event("input", {bubbles: true})); } }; go(e);
+  const mv = ev => go(ev), up = () => { rng.removeEventListener("pointermove", mv); rng.removeEventListener("pointerup", up); rng.removeEventListener("pointercancel", up); };
+  rng.addEventListener("pointermove", mv); rng.addEventListener("pointerup", up); rng.addEventListener("pointercancel", up); });
+rng.addEventListener("keydown", () => { if (timer) stop(); });
 rng.addEventListener("input", () => { userTL = true; const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
 // Play: the thumb and the filled track slide from month to month instead of stepping
 let rngRaf = 0;
