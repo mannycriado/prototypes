@@ -253,14 +253,14 @@ body.focus .key:not(.must){opacity:0}
   .mnav{display:flex;position:fixed;z-index:var(--z-nav);left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
     transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .mnav.on{transform:none;opacity:1;pointer-events:auto}
-  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-float);background:var(--glass-sheen),var(--glass-float);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-hi),var(--card-sh)}
+  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--rule);border-radius:var(--r-float);background:var(--glass-float);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--card-sh)} /* matte, like the toggle: one edge, one fill; floating adds only blur and a soft shadow */
   .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);transition:background-color var(--d-base) var(--ease),color var(--d-base) var(--ease),flex-grow var(--d-base) var(--ease)}
   .mt .i{width:var(--i-lg);height:var(--i-lg);flex:none}
   .mt span{display:block;max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width var(--d-base) var(--ease),margin-left var(--d-base) var(--ease),opacity var(--d-fast) var(--ease)} /* the label grows with its tab instead of popping in */
-  .mt.on{flex-grow:2.2;background:var(--glass-bg-on);color:var(--ink);box-shadow:var(--glass-hi)}
+  .mt.on{flex-grow:2.2;background:var(--glass-bg-on);color:var(--ink);box-shadow:none}
   .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,var(--stagger)}
   .mt .shr{stroke:url(#shim)}
-  .mplay{--bh:var(--h-float);width:var(--h-float);height:var(--h-float);padding:0;border-radius:var(--r-float);flex:none;background:var(--glass-sheen),var(--glass-float)}
+  .mplay{--bh:var(--h-float);width:var(--h-float);height:var(--h-float);padding:0;border-radius:var(--r-float);flex:none;border-color:var(--rule);background:var(--glass-float);box-shadow:var(--card-sh)}
   .mplay svg.i{width:var(--i-lg);height:var(--i-lg);fill:currentColor;stroke-width:1}
   .foot{padding-bottom:calc(var(--s-4) + env(safe-area-inset-bottom))}
   #where,#months,#ivp{scroll-margin-top:calc(var(--s-4) + 40px)} /* clear of the totals line */
@@ -522,10 +522,10 @@ svg text{font-family:var(--txt)}
 /* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
 @media(max-width:600px){
   /* same radii as everywhere: the rail is --r-group, the buttons and thumb inside it --r-ctl (rail = ctl + its padding) */
-  .seg{--sb:calc(var(--h-ctl-sm) - 2 * var(--s-h) - 2px);border-color:var(--rule);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg{--sb:calc(var(--h-ctl-sm) - 2 * var(--s-1) - 2px);padding:var(--s-1);gap:var(--s-1);border-radius:calc(var(--r-ctl) + var(--s-1));border-color:var(--rule);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .seg button{min-height:var(--sb);min-width:var(--s-8)}
   .seg button::after{content:"";position:absolute;left:0;right:0;top:calc((var(--h-tap) - var(--sb)) / -2);bottom:calc((var(--h-tap) - var(--sb)) / -2)} /* 44px to tap */
-  .seg .thumb{background:var(--glass-bg-on);box-shadow:none}
+  .seg .thumb{top:var(--s-1);bottom:var(--s-1);background:var(--glass-bg-on);box-shadow:none}
   #play{--sq:var(--h-tap);margin:0 calc(-1 * var(--s-2));background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
   #play:hover{background:none;border-color:transparent}#play:active{background:var(--glass-bg)}
   #play::before,#play::after{display:none} /* bare icon: no box to edge, so the tap reward shows as a brief glow on the glyph */
