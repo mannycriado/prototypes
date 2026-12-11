@@ -254,9 +254,11 @@ body.focus .key:not(.must){opacity:0}
   .mt:active{transform:scale(.96)}
   .mpill{position:relative}
   .mthumb{position:absolute;top:var(--s-1);bottom:var(--s-1);left:0;width:var(--mw,0);transform:translateX(var(--mx,0));border-radius:var(--r-ctl);background:var(--glass-bg-on);pointer-events:none}
+  .mnav.wide{--mt-grow:4.8} /* with the month showing there is less room: the open tab takes most of it, the others stay icon-wide (44px+) */
   .mnav.playing{--mt-grow:1.35}
   @media(max-width:379px){.mnav{--mt-grow:3}} @media(max-width:339px){.mnav{--mt-grow:4.4}} /* narrow phones: the open tab needs a bigger share for its label */
-  @media(max-width:379px){.mnav.playing{--mt-grow:1.35}}.mnav.playing .mt.on span{max-width:0;margin-left:0;opacity:0} /* during Play the month takes the room: tabs go icon-only, the chip still marks your place */
+  @media(max-width:379px){.mnav.playing{--mt-grow:1.35}}
+  @media(max-width:339px){.mnav.wide{--mt-grow:1.35}.mnav.wide .mt.on span{max-width:0;margin-left:0;opacity:0}} /* smallest phones: with the month always showing, the tabs stay icon-only */.mnav.playing .mt.on span{max-width:0;margin-left:0;opacity:0} /* during Play the month takes the room: tabs go icon-only, the chip still marks your place */
   .mthumb.ready{transition:transform var(--d-spring) var(--ease-spring),width var(--d-spring) var(--ease-spring)} /* one chip slides between tabs instead of each tab lighting up */
   .mt .i{width:var(--i-lg);height:var(--i-lg);flex:none}
   .mt span{display:block;max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width var(--d-base) var(--ease),margin-left var(--d-base) var(--ease),opacity var(--d-fast) var(--ease)} /* the label grows with its tab instead of popping in */
@@ -264,11 +266,12 @@ body.focus .key:not(.must){opacity:0}
   .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,var(--stagger)}
   .mt .shr{stroke:url(#shim)}
   .mplay{--bh:var(--h-float);width:var(--h-float);height:var(--h-float);padding:0;border-radius:var(--r-float);flex:none;border-color:var(--rule);background:var(--glass-float);box-shadow:var(--card-sh)}
+  .mpi{display:grid;place-items:center}
   .mplay svg.i{width:var(--i-lg);height:var(--i-lg);fill:currentColor;stroke-width:1}
   .mplay{width:auto;min-width:var(--h-float);gap:0;transition:padding var(--d-spring) var(--ease-spring),gap var(--d-spring) var(--ease-spring)}
-  .mplay[aria-pressed="true"]{padding:0 var(--s-4);gap:var(--s-2)} /* while Play runs it carries the month: the live readout where your thumb is */
+  .mplay.wide{padding:0 var(--s-4);gap:var(--s-2)} /* once you press Play it opens to carry the month, and stays open: the live readout where your thumb is */
   .mpm{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font:var(--t-ui);color:var(--ink);font-variant-numeric:tabular-nums;text-align:left;transition:max-width var(--d-spring) var(--ease-spring),opacity var(--d-base) var(--ease)}
-  .mplay[aria-pressed="true"] .mpm{max-width:3.6em;width:3.6em;opacity:1}
+  .mplay.wide .mpm{max-width:3.6em;width:3.6em;opacity:1}
   .foot{padding-bottom:calc(var(--s-4) + env(safe-area-inset-bottom))}
   #where,#months,#ivp{scroll-margin-top:calc(var(--s-4) + 40px)} /* clear of the totals line */
 }
@@ -1349,7 +1352,7 @@ function renderCaption() { renderKRoles();
     const top = Object.keys(fc).filter(k => k !== "unk").sort((x, y) => fc[y] - fc[x])[0], wm = Object.keys(mc).sort((x, y) => mc[y] - mc[x] || (x < y ? 1 : -1))[0], ms = m => `${MON[+m.slice(5,7)-1]} ’${m.slice(2,4)}`;
     // while Play runs or the scrubber sits short of the end, the same line is the live tally (it took over from the sticky bar)
     const live = playing || cut < months.length - 1, iv = intsNow(), nCo = new Set([...vis, ...iv].map(a => a.ck)).size, mm = $("mplay")?.querySelector(".mpm");
-    if (mm) mm.textContent = cut < 0 ? "" : ms(months[cut]);
+    if (mm) mm.textContent = ms(months[Math.max(0, cut)]);
     $("vcap").innerHTML = cut < 0 ? "Before the first answer. Press play to watch them arrive."
       : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
       : `Most no's: <b>${esc(famName(top))}</b> (${fc[top]}). Worst month: <b>${ms(wm)}</b> (${mc[wm]}).`; }
@@ -1786,7 +1789,10 @@ const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches)
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
 const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
-  { $("mnav")?.classList.toggle("playing", on); const m = $("mplay"); if (m) { m.innerHTML = (on ? ICON.pause : ICON.play) + `<span class="mpm" aria-hidden="true">${cut < 0 ? "" : esc(MON[+months[cut].slice(5,7)-1] + " ’" + months[cut].slice(2,4))}</span>`; m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
+  { $("mnav")?.classList.toggle("playing", on); const m = $("mplay"); if (m) { // built once, so the month can slide open from nothing; only the icon swaps after that
+    if (!m.querySelector(".mpm")) m.innerHTML = `<span class="mpi"></span><span class="mpm" aria-hidden="true"></span>`;
+    m.querySelector(".mpi").innerHTML = on ? ICON.pause : ICON.play; const mm = m.querySelector(".mpm"), mi = Math.max(0, cut); if (months.length) mm.textContent = `${MON[+months[mi].slice(5,7)-1]} ’${months[mi].slice(2,4)}`;
+    if (on && !m.classList.contains("wide")) { void m.offsetWidth; m.classList.add("wide"); $("mnav").classList.add("wide"); } m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
 const stop = () => { clearInterval(timer); timer = null; cancelAnimationFrame(rngRaf); rng.step = 1; rng.value = cut; rng.style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%"); setPlay(false); };
 const play = (stay = false) => { // stay: don't scroll the chart into view (the phone nav plays from wherever you are)
   if (timer) return stop();
@@ -1821,7 +1827,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
     let x = parseFloat(cs.paddingLeft); for (let i = 0; i < k; i++) x += P + free * gr[i] / sum + g;
     chip.style.setProperty("--mx", x + "px"); chip.style.setProperty("--mw", P + free * gr[k] / sum + "px");
     if (chipK < 0) requestAnimationFrame(() => chip.classList.add("ready")); chipK = k; };
-  new ResizeObserver(() => placeChip(chipK)).observe(pill);
+  new ResizeObserver(() => { if (chipK < 0) return; chip.classList.remove("ready"); placeChip(chipK); requestAnimationFrame(() => requestAnimationFrame(() => chip.classList.add("ready"))); }).observe(pill); // the pill resizes as Play opens: the chip follows it frame by frame, no spring chase
   let lock = -1, lt = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { lock = -1; spy(); }, 160); };
   tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); const bh = calm.matches ? "auto" : "smooth";
     if (i === 0) { /* Where: lift the chart clear of this nav, as long as its controls stay below the totals bar */
