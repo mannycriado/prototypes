@@ -79,7 +79,7 @@
 --d-sheen:9s;     /* ambient: the slow shimmer sweep on text */
 --stagger:50ms;   /* gap between items entering in a row */
 /* dots in lists */
---dot:8px; --thumb:14px; /* scrubber knob; 20px on phones */ --tick:3px; /* interview marks under the scrubber */
+--dot:8px; --thumb:14px; /* scrubber knob; 20px on phones */ --tick:6px; /* interview marks: short shimmer segments in the scrubber track, revealed as the thumb passes */
 /* icons: three sizes and one line stroke. Canvas lines read the stroke ladder too (LW in the script) */
 --i-sm:14px;--i:16px;--i-lg:20px;
 --stroke-thin:1.2;--stroke:1.5;--stroke-bold:1.8;--halo:4; /* halo: the dark outline behind canvas labels */
@@ -383,11 +383,10 @@ svg text{font-family:var(--txt)}
 /* Play is a true square, the same height as the Flow/Web group beside it */
 #play{--sq:calc(var(--h-ctl-sm) + 2 * var(--s-h) + 2px);width:var(--sq);height:var(--sq);min-width:0;min-height:0;flex:none}
 #rng{flex:0 1 clamp(120px,16vw,220px);min-width:0;height:var(--h-tap);margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:100%}
-/* interview months: small shimmer marks under the track, each a thumb-wide tile so f*100% lands under the thumb at that month */
-#rng{background-repeat:no-repeat;background-size:var(--thumb) var(--tick)}
-#rng::-webkit-slider-runnable-track{height:var(--s-h);background:linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p))}
-#rng::-moz-range-track{height:var(--s-h);background:var(--rule)}
-#rng::-moz-range-progress{height:var(--s-h);background:var(--ink2)}
+/* interview months: small shimmer marks on the track, each a thumb-wide tile so f*100% lands where the thumb sits at that month. Hidden until the thumb passes them */
+#rng::-webkit-slider-runnable-track{height:var(--s-h);background:var(--ivm,none),linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p));background-repeat:no-repeat;background-size:var(--ivs,0 0),100% 100%;background-position:var(--ivp,0 0),0 0}
+#rng::-moz-range-track{height:var(--s-h);background:var(--ivm,none),linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p));background-repeat:no-repeat;background-size:var(--ivs,0 0),100% 100%;background-position:var(--ivp,0 0),0 0}
+#rng::-moz-range-progress{height:var(--s-h);background:transparent} /* the track draws the fill, so the marks sit on top of it in every browser */
 #rng::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:calc((var(--s-h) - var(--thumb)) / 2);border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
 #rng::-moz-range-thumb{width:var(--thumb);height:var(--thumb);box-sizing:border-box;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
 /* interview month: the thumb pulses once (0.52s: it peaks as the gliding thumb lands and clears before Play's next month at 0.65s) in the Shimmer's soapy colours. A thin ring and a small glow, about twice the thumb at most */
@@ -1636,7 +1635,8 @@ let hhov = null, hring = null, histGeo = null, histPrev = null; // histPrev: las
 const ENTER = {hist: false, wk: false, iv: false};
 const HM = {l:S[7], r:S[4], t:S[7], b:S[10]};
 // The scrubber's thumb gives a short soapy pulse each time the timeline lands on a month with an interview (not on load, not on redraws)
-let pulseCut = null; const ivPulse = () => { if (cut === pulseCut) return; const was = pulseCut; pulseCut = cut; if (was === null || cut < 0 || !INTS.some(a => a.date.startsWith(months[cut]))) return;
+let pulseCut = null; const ivPulse = () => { if (cut === pulseCut) return; const was = pulseCut; pulseCut = cut;
+  if (was !== null && cut >= 0) { const k = ivSeen.size; for (const a of INTS) { const i = months.indexOf(a.date.slice(0,7)); if (i >= 0 && i <= cut) ivSeen.add(i); } if (ivSeen.size !== k) markIv(); } if (was === null || cut < 0 || !INTS.some(a => a.date.startsWith(months[cut]))) return;
   const r = $("rng"); r.classList.remove("ivhit"); void r.offsetWidth; r.classList.add("ivhit"); clearTimeout(r._ivt); r._ivt = setTimeout(() => r.classList.remove("ivhit"), MO.pulse + MO.stagger); };
 function renderHist() {
   { const ep = $("eplay"); if (ep) { ep.hidden = cut >= 0 || playing; $("eplayc").textContent = `${months.length} months, one at a time`; } }
@@ -1759,9 +1759,11 @@ syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv
 
 const rng = $("rng"), playB = $("play");
 // interview months as shimmer marks under the track (soapy colours in turn), placed where the thumb sits at that month
-const markIv = () => { const n = months.length, ms = [...new Set(INTS.map(a => a.date.slice(0,7)))].map(m => months.indexOf(m)).filter(i => i >= 0), SH = ["--sh1","--sh2","--sh3","--sh4"];
-  rng.style.backgroundImage = ms.map((i, k) => `radial-gradient(circle closest-side,var(${SH[k % 4]}) 70%,transparent)`).join(",") || "none";
-  rng.style.backgroundPosition = ms.map(i => `${(i + 1) / n * 100}% calc(50% + var(--thumb) / 2 + var(--s-1))`).join(","); };
+const ivSeen = new Set(); // interview months the thumb has passed this visit: their marks show, the rest wait
+const markIv = () => { const n = months.length, all = [...new Set(INTS.map(a => a.date.slice(0,7)))].map(m => months.indexOf(m)).filter(i => i >= 0).sort((x, y) => x - y), ms = all.filter(i => ivSeen.has(i)), SH = ["--sh1","--sh2","--sh3","--sh4"];
+  const seg = c => `linear-gradient(to right,transparent calc(50% - var(--tick) / 2),var(${c}) 0 calc(50% + var(--tick) / 2),transparent 0)`;
+  rng.style.setProperty("--ivm", ms.map(i => seg(SH[all.indexOf(i) % 4])).join(",") || "none"); rng.style.setProperty("--ivs", ms.map(() => "var(--thumb) 100%").join(",") || "0 0");
+  rng.style.setProperty("--ivp", ms.map(i => `${(i + 1) / n * 100}% 0`).join(",") || "0 0"); };
 // touching the scrubber takes over from Play; a tap anywhere on the track jumps there (iOS only moves the thumb if you grab it)
 const rngAt = x => { const r = rng.getBoundingClientRect(), th = parseFloat(getComputedStyle(rng).getPropertyValue("--thumb")) || 14, f = Math.min(1, Math.max(0, (x - r.left - th / 2) / (r.width - th))); return Math.round(+rng.min + f * (rng.max - rng.min)); };
 rng.addEventListener("pointerdown", e => { if (timer) stop(); if (e.pointerType !== "touch") return; e.preventDefault(); rng.setPointerCapture(e.pointerId); rng.focus({preventScroll: true});
