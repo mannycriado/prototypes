@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>I've applied to 314 design jobs. 7 said yes-ish.</title>
-<meta name="description" content="Every job application I sent from Jul 2025 on that got an answer: 307 no's and 7 interviews, drawn as a flow by role type, a web of companies and a month-by-month line.">
-<meta name="claude:search" content="An editorial data poster of one designer's job search: 307 rejections and 7 interviews. A flow chart sends each application by date to its role type, a switchable network web ties companies to role types, and a month-by-month line chart plays back the search, and the 7 interviews get their own cards.">
-<meta property="og:title" content="I've applied to 314 design jobs. 7 said yes-ish.">
-<meta name="twitter:title" content="I've applied to 314 design jobs. 7 said yes-ish.">
-<meta property="og:description" content="307 no's, 7 interviews. Every application that got an answer since Jul 2025, drawn as a flow, a web and a timeline.">
+<title>I've applied to 314 design jobs. 4 said yes-ish.</title>
+<meta name="description" content="Every job application I sent from Jul 2025 on that got an answer: 308 no's, 2 screening calls and 4 interviews, drawn as a flow by role type, a web of companies and a month-by-month line.">
+<meta name="claude:search" content="An editorial data poster of one designer's job search: 308 rejections and 4 interviews. A flow chart sends each application by date to its role type, a switchable network web ties companies to role types, and a month-by-month line chart plays back the search, and the 4 interviews get their own cards.">
+<meta property="og:title" content="I've applied to 314 design jobs. 4 said yes-ish.">
+<meta name="twitter:title" content="I've applied to 314 design jobs. 4 said yes-ish.">
+<meta property="og:description" content="308 no's, 4 interviews. Every application that got an answer since Jul 2025, drawn as a flow, a web and a timeline.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://manny-job-search.netlify.app/og.png">
 <meta property="og:url" content="https://manny-job-search.netlify.app/">
@@ -365,7 +365,7 @@ button.row{cursor:pointer}button.row:hover .nm{text-decoration:underline;text-de
 .apps li{font:var(--t-ui);color:var(--ink);display:grid;gap:var(--s-h)}
 .apps .d{color:var(--ink3);font:var(--t-meta);font-variant-numeric:tabular-nums}
 .apps .t{font:var(--t-meta);color:var(--ink2)}
-.apps .t .ring{margin:0 .45em 0 0}
+.apps .t .ring{margin:0 .45em 0 0}.ring.sr{stroke:var(--ink2);stroke-width:var(--stroke-thin)} /* screening call: no shimmer */
 .rlist{list-style:none;margin:var(--s-4) 0 0;padding:var(--s-3) 0 0;border-top:1px solid var(--rule2);display:grid;gap:0}
 .rk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-3);align-items:baseline;width:100%;min-height:var(--h-row);background:none;border:0;padding:var(--s-1) 0;color:var(--ink);font:var(--t-body-sm);text-align:left;cursor:pointer}
 .rk b{font:var(--t-meta);text-align:right;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -559,7 +559,7 @@ svg text{font-family:var(--txt)}
 <main class="sheet">
 <header class="mast">
   <p class="byl"><a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a> · Senior Visual Designer</p>
-  <h1 id="ttl"><span class="t1"><span>I've applied to</span> <span>314 design jobs.</span></span> <br><span><span class="yn">7</span> said yes-ish.</span></h1>
+  <h1 id="ttl"><span class="t1"><span>I've applied to</span> <span>314 design jobs.</span></span> <br><span><span class="yn">4</span> said yes-ish.</span></h1>
   <p id="intro"><span class="il">Every answer since Jul 2025.</span><span class="is">Since Jul ’25.</span> <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
@@ -595,7 +595,7 @@ svg text{font-family:var(--txt)}
 </section>
 <section class="end" aria-label="Closing note">
   <div class="endt">
-    <p id="endl"><span>307 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span></p>
+    <p id="endl"><span>308 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span></p>
     <p class="go" id="port" hidden><a class="btn ghost" id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com<span class="sr-only"> (opens in a new tab)</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
   </div>
   <a class="site" href="https://mannycriado.com" target="_blank" rel="noopener" aria-label="Visit mannycriado.com (opens in a new tab)">
@@ -947,12 +947,12 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-12-07|Badge|Designer, Brand and Growth|e
 2026-12-08|Deepscribe|Product Designer|e
 2026-12-07|Rythm Health|Senior Brand & Web Designer|e
-2026-10-28|Pending#1|Graphic Designer|i
+2026-10-28|Pavago|Graphic Designer|
 2026-10-22|Zest Health|Marketing Graphic Designer|i
 2026-12-01|Pending#2|Brand Designer|i
-2026-11-10|Pending#3|Graphic Designer|i
+2026-11-10|Pending#3|Graphic Designer|s
 2026-11-23|Pending#4|Designer|i
-2026-12-01|Pending#5|Brand Designer|i`;
+2026-12-01|Pending#5|Brand Designer|s`;
 // Shown in place of the company for interviews still waiting on an answer
 const HIDDEN = "Still open";
 // fonts: Chakra Petch for titles, figures and chart labels; Barlow for text. Canvas text uses the same faces
@@ -964,9 +964,10 @@ const ICON = {
   clock: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
 };
 const RING = '<svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg>';
+const SRING = '<svg class="ring sr" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg>'; // screening call: plain ring
 
 const KIND_TXT = {e:"rejection email", g:"14-day rule", f:"position filled", "":"Closed"};
-const snapRows = () => [["Company","Role","Stage","Last touch","Next move"], ...SNAP.split("\n").map(l => { const [d,c,r,k] = l.split("|"); return [c,r,k === "i" ? "Interviewed" : "Rejected",d,k === "i" ? "" : KIND_TXT[k||""]]; })];
+const snapRows = () => [["Company","Role","Stage","Last touch","Next move"], ...SNAP.split("\n").map(l => { const [d,c,r,k] = l.split("|"); return [c,r,k === "i" ? "Interviewed" : k === "s" ? "Screening" : "Rejected",d,k === "i" || k === "s" ? "" : KIND_TXT[k||""]]; })];
 const ALIAS = {"gallo (e. & j. gallo winery)":"Gallo","gallo":"Gallo","ford motor company":"Ford","artiuclate":"Articulate","citizenhealth":"Citizen Health","jobtogether":"Jobgether","bio-rad (referral)":"Bio-Rad","zoom communications":"Zoom","unreal":"Unreal Snacks","premier nutriotion":"Premier Nutrition","mindbody / playlist":"Mindbody","ea sports":"Electronic Arts","barnes (careers@onebarnes.com)":"Barnes","govcio llc":"GovCIO","mcc brands, llc":"MCC Brands"};
 const coName = c => { const t = c.trim(); return ALIAS[t.toLowerCase()] || t; };
 const cleanRole = r => (r||"Role unknown").replace(/GRaphic/g,"Graphic").replace(/\bSr\.{0,2}\s*/g,"Senior ").replace(/\s*\((Indeed|ZipRecruiter|Workable|iCIMS|Remote|USA|Hybrid|R-?\d[^)]*|ROC[^)]*|\d[\d-]*)\)/gi,"").replace(/\s+/g," ").trim() || "Role unknown";
@@ -1007,13 +1008,13 @@ function parse(rows) {
   if (iC < 0 || iS < 0 || iD < 0) throw new Error("The sheet's header row changed: expected Company, Role, Stage, Last touch.");
   let apps = [];
   rows.slice(1).forEach((r, ri) => {
-    const st = String(r[iS]||"").trim().toLowerCase(), iv = /interview|shortlist|offer|final round/.test(st);
-    if (st !== "rejected" && !iv) return;
+    const st = String(r[iS]||"").trim().toLowerCase(), iv = /interview|shortlist|offer|final round/.test(st), scr = !iv && /screen/.test(st); // a screening call: an answer, but neither a no nor an interview
+    if (st !== "rejected" && !iv && !scr) return;
     const d = String(r[iD]||"").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !r[iC]) return;
     const raw = coName(String(r[iC])), role = fixRole(raw, cleanRole(r[iR]), d);
-    const pend = iv && (/^pending\b/i.test(raw) || ageDays(d) <= 45);
-    apps.push({co: pend ? HIDDEN : raw, ck: pend ? "p:" + ri : raw, role, date: d, fam: famOf(role), iv, pend,
+    const pend = (iv || scr) && (/^pending\b/i.test(raw) || ageDays(d) <= 45);
+    apps.push({co: pend ? HIDDEN : raw, ck: pend ? "p:" + ri : raw, role, date: d, fam: famOf(role), iv, scr, pend,
       stage: iv ? (st.includes("shortlist") ? "Shortlisted" : st.includes("offer") ? "Offer" : "Interviewed") : ""});
   });
   const seen = new Set(), named = new Set(apps.filter(a => a.fam !== "unk" && !a.iv).map(a => a.ck + "|" + a.date));
@@ -1024,7 +1025,7 @@ const ivNote = () => "Interview";
 
 let userTL = false, scrolled = false, epGone = false, autoP = false, revealed = false, revealT0 = -1e9; /* userTL: the visitor has played, scrubbed or picked something, so autoplay leaves them be */
 let loaded = false, playing = false, playEnd = -1e9; // playing: the timeline is running (beams wait for it to finish)
-let APPS = [], INTS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map(), tr = d3.zoomIdentity;
+let APPS = [], INTS = [], SCRS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map(), tr = d3.zoomIdentity;
 let hideUnk = false; // the legend (and its unknown-roles toggle) was cut; every role type shows
 let view = "flow"; try { const v = localStorage.getItem("rejgraph-view"); if (v === "web" || v === "flow") view = v; } catch {}
 const HS = new URLSearchParams(location.hash.slice(1)); if (HS.has("month") || HS.has("view")) { revealed = true; document.body.classList.remove("pre"); } /* a shared link to a month or view starts revealed */ if (HS.get("view") === "web" || HS.get("view") === "flow") view = HS.get("view");
@@ -1035,7 +1036,8 @@ const cv = $("cv"), ctx = cv.getContext("2d"), fig = $("fig"), stage = $("stage"
 let W = 0, H = 0, dpr = 1, colors = {};
 const visNow = () => APPS.filter(a => a.date.slice(0,7) <= months[cut]);
 const intsNow = () => INTS.filter(a => a.date.slice(0,7) <= months[cut]);
-const allNow = () => { const a = [...visNow(), ...intsNow()]; return hideUnk ? a.filter(x => x.fam !== "unk") : a; };
+const scrNow = () => SCRS.filter(a => a.date.slice(0,7) <= months[cut]);
+const allNow = () => { const a = [...visNow(), ...intsNow(), ...scrNow()]; return hideUnk ? a.filter(x => x.fam !== "unk") : a; };
 const webOn = () => view === "web";
 const phoneW = () => stage.clientWidth < BP;
 // iPhone Safari reports a tap's click as pointerType "mouse", so taps are told apart by the pointerdown that started them
@@ -1147,12 +1149,12 @@ function build() {
     if (!fams.has(a.fam)) fams.set(a.fam, {id:"f:"+a.fam, hub:true, fam:a.fam, label:famName(a.fam), n:0});
     fams.get(a.fam).n++;
     if (!cos.has(a.ck)) cos.set(a.ck, {id:"c:"+a.ck, ck:a.ck, hub:false, label:a.co, pend:a.pend, n:0, fc:{}});
-    const c = cos.get(a.ck); if (a.iv) c.iv = a.stage; else c.n++; c.fc[a.fam] = (c.fc[a.fam]||0) + 1;
+    const c = cos.get(a.ck); if (a.iv) c.iv = a.stage; else if (a.scr) c.scr = true; else c.n++; c.fc[a.fam] = (c.fc[a.fam]||0) + 1;
   }
   for (const c of cos.values()) c.fam = Object.entries(c.fc).sort((a,b) => b[1]-a[1])[0][0];
   nodes = [...fams.values(), ...cos.values()];
   setAnchors();
-  for (const n of nodes) { const p = pos.get(n.id), a = A[n.fam]; if (p) Object.assign(n, p); else if (a) { const j = n.hub ? 0 : 50; n.x = a.x + (Math.random()-.5)*j; n.y = a.y + (Math.random()-.5)*j; } else { n.x = (W||800)/2 + (Math.random()-.5)*(W||800)*.6; n.y = (H||600)/2 + (Math.random()-.5)*(H||600)*.6; } n.r = n.hub ? 8 + Math.sqrt(n.n)*1.6 : n.iv ? 5.5 + n.n*2.2 : 2.8 + (n.n-1)*2.2; }
+  for (const n of nodes) { const p = pos.get(n.id), a = A[n.fam]; if (p) Object.assign(n, p); else if (a) { const j = n.hub ? 0 : 50; n.x = a.x + (Math.random()-.5)*j; n.y = a.y + (Math.random()-.5)*j; } else { n.x = (W||800)/2 + (Math.random()-.5)*(W||800)*.6; n.y = (H||600)/2 + (Math.random()-.5)*(H||600)*.6; } n.r = n.hub ? 8 + Math.sqrt(n.n)*1.6 : n.iv ? 5.5 + n.n*2.2 : n.scr && !n.n ? 3.6 : 2.8 + (n.n-1)*2.2; }
   const lm = new Map();
   for (const a of gv) { const k = a.ck + "|" + a.fam; if (!lm.has(k)) lm.set(k, {source:"c:"+a.ck, target:"f:"+a.fam, fam:a.fam, w:0}); lm.get(k).w++; }
   links = [...lm.values()];
@@ -1243,6 +1245,7 @@ function draw() {
       ctx.save(); ctx.globalAlpha *= lv; ctx.shadowColor = pal(u + .33); ctx.shadowBlur = 10 * lv; ctx.strokeStyle = pal(u); ctx.lineWidth = 3 * lv / tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (3 + 1.5 * lv) / tr.k, 0, 7); ctx.stroke(); ctx.restore(); if (!glowRaf) glowRaf = requestAnimationFrame(() => { glowRaf = 0; draw(); }); } }
     ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fcm(n.fam, f ? 1 - fk * mem(n.id) : 1); // interviewed companies wear the sheen and breathe
     ctx.beginPath(); ctx.arc(n.x, n.y, nr, 0, 7); ctx.fill();
+    if (n.scr && !n.iv && !ring(n)) { ctx.strokeStyle = colors["--ink2"]; ctx.lineWidth = LW.thin/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 2.5/tr.k, 0, 7); ctx.stroke(); } // screening call: a plain ring, no sheen
     // one mark only: a thin ink ring means an interview; size alone shows repeat no's
     if (n.iv && !ring(n)) { const rr = n.r + 3/tr.k, u = shimT() + (n.ph || 0) / 6.283, a = u * 6.283, g = ctx.createLinearGradient(n.x + Math.cos(a) * rr, n.y + Math.sin(a) * rr, n.x - Math.cos(a) * rr, n.y - Math.sin(a) * rr); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); ctx.strokeStyle = g; ctx.lineWidth = LW.base/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.stroke(); }
     if (ring(n)) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = LW.bold/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
@@ -1388,8 +1391,8 @@ function renderCaption() { renderKRoles();
       : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
       : `<span class="ln">Most no's: <b>${esc(famName(top))}</b> (${fc[top]} of ${fc[top] + iv.filter(a => a.fam === top).length})</span><span class="ln">Worst month: <b>${ms(wm)}</b> (${mc[wm]})</span>`; } /* one fact per line, never split */
   /* phones drop the caption above the chart, so its legend lives in the key: the ring part stays, the how-to part fades once used */
-  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · hover a dot or click a role`;
-  $("wkey").classList.toggle("must", !!wPick); $("wkey").innerHTML = ph ? `<span>${RING} interview · big dot = several no's</span><span class="kh"> · ${wPick ? "tap again for details" : "tap a dot"}</span>` : `${RING} interview · big dot = several no's · click a dot for details · drag to move`;
+  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call · hover a dot or click a role`;
+  $("wkey").classList.toggle("must", !!wPick); $("wkey").innerHTML = ph ? `<span>${RING} interview · big dot = several no's</span><span class="kh"> · ${wPick ? "tap again for details" : "tap a dot"}</span>` : `${RING} interview · ${SRING} screening call · big dot = several no's · click a dot for details · drag to move`;
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
 function renderLegend() {
@@ -1433,14 +1436,14 @@ function renderPanel() {
   const p = $("panel"), wasOpen = !p.hidden, close = `<button class="x" type="button" id="bk" aria-label="Close details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`, eyb = t => `<p class="eyb">${esc(t)}</p>`;
   const inCut = a => a.date.slice(0,7) <= months[cut];
   if (sel && !sel.hub) {
-    const apps = [...APPS, ...INTS].filter(a => a.ck === sel.ck && inCut(a)).sort((a,b) => a.date < b.date ? 1 : -1);
+    const apps = [...APPS, ...INTS, ...SCRS].filter(a => a.ck === sel.ck && inCut(a)).sort((a,b) => a.date < b.date ? 1 : -1);
     if (sel.pend) {
       const a = apps[0];
-      p.innerHTML = `${close}${eyb("Interview")}<h3>${ICON.clock}${HIDDEN}</h3><p class="cap">Waiting to hear back${a ? " · " + esc(fmtM(a.date.slice(0,7))) : ""}</p><p class="cap">The company and role stay private until I hear back.</p>`;
+      p.innerHTML = `${close}${eyb(a?.scr ? "Screening call" : "Interview")}<h3>${ICON.clock}${HIDDEN}</h3><p class="cap">Waiting to hear back${a ? " · " + esc(fmtM(a.date.slice(0,7))) : ""}</p><p class="cap">The company and role stay private until I hear back.</p>`;
     } else {
-      const nr = apps.filter(a => !a.iv).length, ni = apps.length - nr;
-      const cap = [ni ? plural(ni, "interview") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
-      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : "No"}</span><small>${esc(shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
+      const ni = apps.filter(a => a.iv).length, ns = apps.filter(a => a.scr).length, nr = apps.length - ni - ns;
+      const cap = [ni ? plural(ni, "interview") : "", ns ? plural(ns, "screening call") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
+      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : a.scr ? "Screening" : "No"}</span><small>${esc(shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
     }
   } else if (sel && sel.hub) {
     const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
@@ -1482,7 +1485,7 @@ const ivCards = seen => { const all = [...INTS].sort((x, y) => x.date < y.date ?
       : `<li class="ivc gh" aria-hidden="true"><svg viewBox="0 0 16 16"></svg><span class="ivm">–</span><span class="ivf">–</span><span class="ivs">–</span></li>`; }).join("")}</ol>`; };
 function renderInterviews() {
   // every answered application as a dot, with the interviews in the shimmer
-  const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
+  const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length + scrNow().length; // every answered application, screenings included
   ivGeo = null; ivHov = null;
   // during Play only the marks new this month pop in; the rest stay put
   const grow = !ENTER.iv && !calm.matches && ivPrev && ivPrev.cut < cut, seenN0 = grow ? ivPrev.n : Infinity;
@@ -1603,7 +1606,8 @@ function renderFlow() {
   fIv = [];
   for (const p of fpts) if (p.a.iv) { const e = ey.get(p.a.fam); if (!e) continue; const on = !focus || focus(p), tx = e.x - e.r;
     fIv.push({x: p.x, y: p.y, tx, ty: e.y, mxp: p.x + (tx - p.x) * .55, g: p.g, col: fc(p.a.fam), pa: p.g, born: fBorn.get(p.a.ck + "|" + p.a.role + "|" + p.a.date + "|" + p.a.iv), sa: (on ? .95 : lerp(.95, .2, f)) * p.g, da: (on ? 1 : lerp(1, .2, f)) * p.g, ra: (on ? 1 : lerp(1, .4, f)) * p.g}); }
-  for (const p of fpts) { if (p.a.iv) continue; const on = !focus || focus(p); c.globalAlpha = (on ? 1 : lerp(1, .2, f)) * p.g; c.fillStyle = fcm(p.a.fam, focus && on ? p.m * (1 - f) : p.m); /* highlighted dots get their full color back */ c.beginPath(); c.arc(p.x, p.y, (p.a.iv ? 4.5 : 2.4) * (.3 + .7 * p.g), 0, 7); c.fill();
+  for (const p of fpts) { if (p.a.iv) continue; const on = !focus || focus(p); c.globalAlpha = (on ? 1 : lerp(1, .2, f)) * p.g; c.fillStyle = fcm(p.a.fam, focus && on ? p.m * (1 - f) : p.m); /* highlighted dots get their full color back */ c.beginPath(); c.arc(p.x, p.y, (p.a.iv ? 4.5 : p.a.scr ? 3 : 2.4) * (.3 + .7 * p.g), 0, 7); c.fill();
+    if (p.a.scr) { c.strokeStyle = colors["--ink2"]; c.lineWidth = LW.thin; c.beginPath(); c.arc(p.x, p.y, 5.5 * (.3 + .7 * p.g), 0, 7); c.stroke(); } // screening call: a plain ring
   }
   const hl = fhov || (sel && !sel.hub && fNow && fpts.filter(fNow).length === 1 ? fpts.find(fNow) : null);
   if (hl) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = LW.base; c.beginPath(); c.arc(hl.x, hl.y, 6, 0, 7); c.stroke(); }
@@ -1674,7 +1678,7 @@ const fendAt = (x, y) => !revealed ? null : fends.find(e => Math.hypot(e.x - x, 
 const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = isTouch(e); let best = null, bd = t ? 18 : 9, iv = null, ivd = t ? 26 : S[4]; // finger slop: touch is wider than the pointer
   for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (p.a.iv && p.g > .3) { if (dd < ivd) { ivd = dd; iv = p; } } else if (dd < bd) { bd = dd; best = p; } } return [iv || best, x, y]; };
 const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
-const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
+const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">${a.scr ? "Screening call" : "Interview"}</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : a.scr ? "Screening call" : "Rejected")}</span>`;
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); if (!e.target.closest("#eplayb") && !epGone) { epGone = true; epSync(); } });
@@ -1779,7 +1783,7 @@ const withExtra = rows => { const h = rows[0].map(x => String(x).trim().toLowerC
   const have = new Set(rows.slice(1).filter(r => /interview/i.test(r[iS]||"")).map(r => String(r[iC]||"").trim().toLowerCase()));
   return [...rows, ...EXTRA.filter(e => !have.has(e[0].toLowerCase())).map(e => h.map(k => ({company:e[0], role:e[1], stage:e[2], "last touch":e[3], "next move":e[4]})[k] ?? ""))]; };
 function load(rows, label) {
-  const parsed = parse(withExtra(rows)); APPS = parsed.filter(a => !a.iv); INTS = parsed.filter(a => a.iv);
+  const parsed = parse(withExtra(rows)); APPS = parsed.filter(a => !a.iv && !a.scr); INTS = parsed.filter(a => a.iv); SCRS = parsed.filter(a => a.scr);
   if (!APPS.length) throw new Error("No rows with Stage = Rejected were found.");
   FINAL = famCount(parsed); ORDER = Object.keys(FAMS).filter(k => FINAL[k]).sort((a, b) => (a === "unk") - (b === "unk") || FINAL[b] - FINAL[a]);
   const first = parsed[0].date.slice(0,7), lastM = parsed[parsed.length-1].date.slice(0,7);
@@ -1787,8 +1791,8 @@ function load(rows, label) {
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
   needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; if (!loaded && months.includes(HS.get("month"))) { cut = months.indexOf(HS.get("month")); userTL = true; } loaded = true; rng.value = cut; rng.style.setProperty("--p", Math.max(0, cut + 1) / months.length * 100 + "%"); markIv(); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
-  $("ttl").innerHTML = `<span class="t1"><span>I've applied to</span> <span>${APPS.length + INTS.length} design jobs.</span></span> <br><span class="shw"><span><span class="yn">${INTS.length}</span> said yes-ish.</span></span>`; // says what this is with no other context; counts stay live from the sheet
-  document.title = `I've applied to ${APPS.length + INTS.length} design jobs. ${INTS.length} said yes-ish.`;
+  $("ttl").innerHTML = `<span class="t1"><span>I've applied to</span> <span>${APPS.length + INTS.length + SCRS.length} design jobs.</span></span> <br><span class="shw"><span><span class="yn">${INTS.length}</span> said yes-ish.</span></span>`; // says what this is with no other context; counts stay live from the sheet
+  document.title = `I've applied to ${APPS.length + INTS.length + SCRS.length} design jobs. ${INTS.length} said yes-ish.`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span>`;
   build();
 }
