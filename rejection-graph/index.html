@@ -28,7 +28,7 @@
    TOKENS every margin, padding, gap, inset, control size and radius below comes from the scale in :root (4px grid).
    The canvas and SVG charts read the same --s-* values at load, so chart gutters follow the scale too. */
 :root{color-scheme:dark;font-synthesis:none;
---bg:light-dark(#F2EEE5,#0B0B0A);--ink:light-dark(#1B1814,#ECE6DA);--ink2:light-dark(#4F4940,#B9B2A5);--ink3:light-dark(#6C655B,#8C8579);
+--bg:light-dark(#F2EEE5,#000);--ink:light-dark(#1B1814,#ECE6DA);--ink2:light-dark(#4F4940,#B9B2A5);--ink3:light-dark(#6C655B,#8C8579);
 --rule:light-dark(rgba(27,24,20,.32),rgba(236,230,218,.34));--rule2:light-dark(rgba(27,24,20,.12),rgba(236,230,218,.12));--fill:light-dark(rgba(27,24,20,.05),rgba(236,230,218,.05));
 --c-brand:light-dark(#A34D12,#E0823A);--c-gfx:light-dark(#7A5D08,#C9A33C);--c-vis:light-dark(#1F6460,#56A7A4);--c-lead:light-dark(#8A3F73,#C67FB0);
 --c-gen:light-dark(#56611C,#9DAA55);--c-other:light-dark(#6B5233,#D6C7AA);--c-unk:light-dark(#696660,#8E8A83);
@@ -51,7 +51,7 @@
 --fs-h1:clamp(38px,4.6vw,60px);--fs-end:clamp(30px,3.6vw,46px);--fs-close:clamp(22px,2.4vw,30px);
 --lh-tight:1.1;--lh-snug:1.35;--lh-body:1.55}
 /* locked to dark: the explicit palette wins even where a host page forces color-scheme */
-:root[data-mc=dark]{color-scheme:dark;--sh1:#FF9BD5;--sh2:#B9A0FF;--sh3:#7BE7D9;--sh4:#FFD88A;--bg:#0B0B0A;--ink:#ECE6DA;--ink2:#B9B2A5;--ink3:#8C8579;--rule:rgba(236,230,218,.34);--rule2:rgba(236,230,218,.12);--fill:rgba(236,230,218,.05);--c-brand:#E0823A;--c-gfx:#C9A33C;--c-vis:#56A7A4;--c-lead:#C67FB0;--c-gen:#9DAA55;--c-other:#D6C7AA;--c-unk:#8E8A83;--errc:#E07A62;--btn:#2C333B;--btn-h:#38414B;--btn-line:rgba(236,240,245,.08);--btn-on:#4A5461;--chip-sh:0 1px 2px rgba(0,0,0,.3);--card-sh:0 var(--s-1) var(--s-4) transparent}
+:root[data-mc=dark]{color-scheme:dark;--sh1:#FF9BD5;--sh2:#B9A0FF;--sh3:#7BE7D9;--sh4:#FFD88A;--bg:#000;--ink:#ECE6DA;--ink2:#B9B2A5;--ink3:#8C8579;--rule:rgba(236,230,218,.34);--rule2:rgba(236,230,218,.12);--fill:rgba(236,230,218,.05);--c-brand:#E0823A;--c-gfx:#C9A33C;--c-vis:#56A7A4;--c-lead:#C67FB0;--c-gen:#9DAA55;--c-other:#D6C7AA;--c-unk:#8E8A83;--errc:#E07A62;--btn:#2C333B;--btn-h:#38414B;--btn-line:rgba(236,240,245,.08);--btn-on:#4A5461;--chip-sh:0 1px 2px rgba(0,0,0,.3);--card-sh:0 var(--s-1) var(--s-4) transparent}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:var(--fs-body)/var(--lh-body) var(--txt);overflow-x:clip}
@@ -73,6 +73,10 @@ h1{font-size:var(--fs-h1);line-height:1;font-weight:600;letter-spacing:-.02em}
 .stats .ring{width:.7em;height:.7em;stroke-width:1.6}
 /* the Shimmer: only the interviews get it. An iridescent sweep (pink, violet, teal, gold) that slowly drifts */
 .ring{stroke:url(#shim)}
+.spk,.tsp{fill:var(--ink);opacity:0;pointer-events:none}
+.shw{position:relative;display:inline-block}
+.tsp{position:absolute;width:.26em;height:.26em}
+.ivb svg,#hsvg{overflow:visible}
 .shim{background:linear-gradient(100deg,var(--sh1) 0%,var(--sh2) 12.5%,var(--sh3) 25%,var(--sh4) 37.5%,var(--sh1) 50%,var(--sh2) 62.5%,var(--sh3) 75%,var(--sh4) 87.5%,var(--sh1) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
 #fcv2{pointer-events:none}
@@ -117,7 +121,7 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 /* the raised chip is one element that slides to whichever side is pressed */
 .seg .thumb{position:absolute;top:var(--s-h);bottom:var(--s-h);left:0;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:var(--r-ctl);background:var(--btn-on);box-shadow:var(--chip-sh);pointer-events:none}
 .stage{position:relative}
-.view{position:relative;height:min(76vh,740px);min-height:440px;background:color-mix(in srgb,var(--ink) 2.5%,transparent);border-radius:var(--r-stage)}
+.view{position:relative;height:min(76vh,740px);min-height:440px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--rule2);border-radius:var(--r-stage)}
 .view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage[data-view=flow] #fig,.stage[data-view=web] #flw{display:none}
 #fcv{cursor:crosshair;touch-action:pan-y}
@@ -221,6 +225,10 @@ svg text{font-family:var(--txt)}
 .card.swap>*{animation:swapin var(--d-base) var(--ease) both}
   @keyframes shimmove{to{background-position:100% 0}}
   .shim{animation:shimmove 9s linear infinite}
+  @keyframes sbreathe{50%{transform:scale(1.18)}}
+  @keyframes twinkle{0%,86%,100%{opacity:0;transform:scale(0) rotate(0)}93%{opacity:1;transform:scale(1) rotate(45deg)}}
+  .sl{transform-box:fill-box;transform-origin:center;animation:sbreathe 4s ease-in-out infinite var(--b)}
+  .spk,.tsp{transform-box:fill-box;transform-origin:center;animation:twinkle 6s ease-in-out infinite var(--t)}
   @keyframes spin{to{transform:rotate(360deg)}}
   #refresh:disabled svg{animation:spin 1s linear infinite}
   .ftip{animation:fadein var(--d-fast) var(--ease)}
@@ -716,14 +724,22 @@ const fc = k => colors["--c-" + k];
 let SH = [];
 const pal = u => { if (!SH.length) return colors["--ink"]; u = ((u % 1) + 1) % 1 * SH.length; const i = Math.floor(u), f = u - i, a = SH[i], z = SH[(i + 1) % SH.length]; return `rgb(${a.map((v, k) => Math.round(v + (z[k] - v) * f)).join(",")})`; };
 const shimT = () => calm.matches ? 0 : performance.now() / 4000;
+const BEAM = 4200; // one beam's trip, and one ripple; slow enough to read as calm
 // interview pulse: w breathes 0..1 (~4s), q is a ripple that grows out and fades (~2.6s); both still under reduced motion
-const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / 650 + ph), ripple = ph => calm.matches ? 1 : ((performance.now() / 2600 + ph / 6.283) % 1);
+const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / 650 + ph), ripple = ph => calm.matches ? 1 : ((performance.now() / BEAM + ph / 6.283) % 1);
 // the glint: a soft band of light that travels a trail from (ax,ay) into the node at (bx,by); the line itself never changes shape.
 // p is 0..1 along the trail; the gradient runs a little past both ends so the band's tail and head always sit inside it
 // p runs 0..1.3: it reaches the node at 1 (the same moment the ripple starts), then its tail slides in and fades out
-const glintP = ph => calm.matches ? -1 : ((performance.now() / 2600 + ph / 6.283 + 1 / 1.3) % 1) * 1.3, glintA = p => p > 1 ? Math.max(0, 1 - (p - 1) / .3) : 1;
+const glintP = ph => calm.matches ? -1 : ((performance.now() / BEAM + ph / 6.283 + 1 / 1.3) % 1) * 1.3, glintA = p => p > 1 ? Math.max(0, 1 - (p - 1) / .3) : 1;
 const glint = (c, ax, ay, bx, by, p, col) => { const dx = bx - ax, dy = by - ay, g = c.createLinearGradient(ax - dx * .3, ay - dy * .3, ax + dx * 1.35, ay + dy * 1.35), at = t => (t + .3) / 1.65, clear = col.replace("rgb(", "rgba(").replace(")", ",0)");
   g.addColorStop(0, clear); g.addColorStop(at(p - .28), clear); g.addColorStop(at(p), col); g.addColorStop(at(p + .02), clear); g.addColorStop(1, clear); return g; };
+// the soap signature: every shimmer mark breathes and, now and then, a small four-point sparkle twinkles at its shoulder
+const STAR = r => { const q = (r * .12).toFixed(2), R = r.toFixed(2); return `M0 -${R}C${q} -${q} ${q} -${q} ${R} 0C${q} ${q} ${q} ${q} 0 ${R}C-${q} ${q} -${q} ${q} -${R} 0C-${q} -${q} -${q} -${q} 0 -${R}Z`; };
+const STARP = new Path2D(STAR(1));
+const twk = ph => { if (calm.matches) return 0; const t = (((performance.now() / 6000 + ph * .37) % 1) + 1) % 1; return t < .14 ? Math.sin(t / .14 * Math.PI) : 0; };
+const spark = (c, x, y, r, k, al) => { if (k <= 0) return; c.save(); c.translate(x, y); c.rotate(k * .8); c.scale(r * k, r * k); c.globalAlpha = al * k; c.fillStyle = colors["--ink"]; c.fill(STARP); c.restore(); };
+// SVG marks: one shared clock (negative delays) so a re-render picks up mid-breath instead of restarting
+const life = (x, y, r, i, mark) => { const now = performance.now(); return `<g style="--b:${(-(now % 4000) / 1000 - i * .57).toFixed(2)}s;--t:${(-(now % 6000) / 1000 - i * 1.37).toFixed(2)}s"><g class="sl">${mark}</g><g transform="translate(${(x + r * .95).toFixed(1)},${(y - r * .95).toFixed(1)})"><path class="spk" d="${STAR(Math.max(3, r))}"/></g></g>`; };
 // a sheen across a circle: the palette laid along a diameter that turns with u
 const sheen = (c, x, y, r, u) => { const a = u * 6.283, g = c.createLinearGradient(x + Math.cos(a) * r, y + Math.sin(a) * r, x - Math.cos(a) * r, y - Math.sin(a) * r); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); return g; };
 
@@ -874,6 +890,7 @@ function draw() {
     if (n.iv && n !== cur) { const q = ripple(n.ph || 0), ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - q) * .55; ctx.strokeStyle = sheen(ctx, n.x, n.y, n.r + 16/tr.k, shimT() + .25 + (n.ph || 0) / 6.283); ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (4 + 12 * q)/tr.k, 0, 7); ctx.stroke(); ctx.globalAlpha = ga; }
     ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fc(n.fam); // interviewed companies wear the sheen and breathe
     ctx.beginPath(); ctx.arc(n.x, n.y, nr, 0, 7); ctx.fill();
+    if (n.iv && n !== cur) spark(ctx, n.x + n.r * .9, n.y - n.r * .9, Math.max(n.r * .8, 4 / tr.k), twk(n.ph || 0), ctx.globalAlpha);
     // one mark only: a thin ink ring means an interview; size alone shows repeat no's
     if (n.iv && n !== cur) { const rr = n.r + 3/tr.k, u = shimT() + (n.ph || 0) / 6.283, a = u * 6.283, g = ctx.createLinearGradient(n.x + Math.cos(a) * rr, n.y + Math.sin(a) * rr, n.x - Math.cos(a) * rr, n.y - Math.sin(a) * rr); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); ctx.strokeStyle = g; ctx.lineWidth = 1.6/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.stroke(); }
     if (n === cur) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
@@ -1031,7 +1048,7 @@ function renderInterviews() {
   const per = new Map(); for (const a of iv) { const m = a.date.slice(0,7); per.set(m, (per.get(m) || 0) + 1); }
   let marksN = 0;
   const stack = new Map(), AY = S[3] + Math.max(1, ...per.values()) * S[3];
-  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); return `<circle cx="${x.toFixed(1)}" cy="${AY - S[2] - j * S[3]}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : ""}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`; }).join("");
+  const marks = [...iv].sort((p, q) => p.date < q.date ? -1 : 1).map(a => { const x = TX(a), k = a.date.slice(0,7), j = stack.get(k) || 0; stack.set(k, j + 1); const cy = AY - S[2] - j * S[3], ix = marksN; return life(x, cy, 4.5, ix, `<circle cx="${x.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--bg)" stroke="url(#shim)" stroke-width="1.6"${ENTER.iv ? ` class="pt" style="--i:${marksN++}"` : (marksN++, "")}><title>${esc(fmtM(a.date.slice(0,7)))}</title></circle>`); }).join("");
   const lab = (t, x, an) => `<text x="${x}" y="${AY + S[4]}" text-anchor="${an}">${esc(t)}</text>`;
   const short = m => MON[+m.slice(5) - 1] + " '" + m.slice(2, 4);
   const rings = `<svg class="mtl" width="${TW}" height="${AY + S[5]}" viewBox="0 0 ${TW} ${AY + S[5]}" role="img" aria-label="${plural(ni, "interview")} between ${fmtM(ms[0])} and ${fmtM(ms[ms.length - 1])}">
@@ -1039,7 +1056,7 @@ function renderInterviews() {
     ${marks}${lab(short(ms[0]), 0, "start")}${lab(short(ms[ms.length - 1]), TW, "end")}</svg>`;
   const all = [...vis.map(a => [a.date, 0]), ...iv.map(a => [a.date, 1])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
   const full = phoneW(), Q = full ? S[3] : S[2], C = Math.max(12, Math.min(full ? 60 : 30, Math.floor(CW / Q))), rows = Math.ceil(all.length / C);
-  const waffle = `<svg${ENTER.iv ? ' class="sweep"' : ""} width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${all.map(([, k], i) => `<circle cx="${(i % C) * Q + Q / 2}" cy="${Math.floor(i / C) * Q + Q / 2}" r="${k ? 3 : 2.4}" fill="${k ? "url(#shim)" : "var(--ink3)"}"${k ? "" : ' opacity=".45"'}/>`).join("")}</svg>`;
+  const waffle = `<svg${ENTER.iv ? ' class="sweep"' : ""} width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; return k ? life(x, y, 3, 3 + w++, `<circle cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".45"/>`; }).join(""); })()}</svg>`;
   $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><p class="fig"><b>${ni}</b>interviews</p>${rings}</div>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:1"><p class="fig"><b>${(ni / tot * 100).toFixed(1)}%</b>of answered applications</p>${waffle}</div>`;
@@ -1128,6 +1145,7 @@ function drawIv() {
     const a = u * 6.283, rr = 7 * (.5 + .5 * s.g), rg = c.createLinearGradient(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr, s.x - Math.cos(a) * rr, s.y - Math.sin(a) * rr);
     rg.addColorStop(0, pal(u)); rg.addColorStop(.5, pal(u + .33)); rg.addColorStop(1, pal(u + .66));
     c.globalAlpha = s.ra; c.strokeStyle = rg; c.lineWidth = 1.6; c.beginPath(); c.arc(s.x, s.y, rr, 0, 7); c.stroke();
+    spark(c, s.x + rr * .8, s.y - rr * .8, 4.5, twk(ph), s.ra);
     { const q = ripple(ph); c.globalAlpha = s.ra * (1 - q) * .6; c.lineWidth = 1.1; c.beginPath(); c.arc(s.x, s.y, rr + 9 * q, 0, 7); c.stroke(); }
   });
   c.globalAlpha = 1;
@@ -1174,7 +1192,7 @@ function renderHist() {
   const cx = X(cut), cy = Y(cnt[cut]), lab = part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${fmtM(months[cut])}`;
   const anchor = cx > W2 - 110 ? "end" : cx < HM.l + 70 ? "start" : "middle";
   histGeo.rings = [];
-  const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i), y = sy + j * (S[2] + 1), on = hring === a; histGeo.rings.push({x, y, a}); return `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="${on ? "url(#shim)" : "var(--bg)"}" stroke="url(#shim)" stroke-width="1.4"/>`; }).join("")}</g>` : ""; }).join("");
+  const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i), y = sy + j * (S[2] + 1), on = hring === a; histGeo.rings.push({x, y, a}); return life(x, y, on ? 4.5 : 3.2, histGeo.rings.length, `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="${on ? "url(#shim)" : "var(--bg)"}" stroke="url(#shim)" stroke-width="1.4"/>`); }).join("")}</g>` : ""; }).join("");
   svg.innerHTML = `
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top)}" y2="${Y(top)}" stroke="var(--rule2)"/>
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top/2)}" y2="${Y(top/2)}" stroke="var(--rule2)"/>
@@ -1222,7 +1240,7 @@ function load(rows, label) {
   needFit = true; const rng = $("rng"); rng.max = months.length - 1; cut = months.length - 1; rng.value = cut;
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   document.title = `${APPS.length} No's, ${INTS.length} Yeses-ish · My job search, in data`;
-  $("ttl").innerHTML = `${APPS.length} No's,<br><span class="shim">${INTS.length} Yeses-ish</span>`;
+  $("ttl").innerHTML = `${APPS.length} No's,<br><span class="shw"><span class="shim">${INTS.length} Yeses-ish</span><svg class="tsp" style="left:4%;top:6%;--t:-0.4s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg><svg class="tsp" style="left:58%;top:-14%;--t:-2.6s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg><svg class="tsp" style="left:96%;top:48%;--t:-4.4s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg></span>`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span>`;
   build();
 }
