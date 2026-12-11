@@ -53,6 +53,10 @@
 --glass-hi:inset 0 1px 0 rgba(255,255,255,.12);
 --glass-blur:blur(14px);
 --chip-sh:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.5);
+/* CONTROL FINISH: every button and toggle reads these. Flat (default) is one edge and one fill;
+   html[data-finish=glass] adds the sheen, a top highlight, blur and a lifted toggle thumb */
+--ctl-bg:var(--glass-bg);--ctl-bg-h:var(--glass-bg-h);--ctl-bg-on:var(--glass-bg-on);--ctl-line:var(--rule);--ctl-line-h:rgba(236,236,242,.5);
+--ctl-sheen:linear-gradient(transparent,transparent);--ctl-hi:0 0 transparent;--ctl-blur:none;--ctl-chip:0 0 transparent;
 --card-sh:0 var(--s-2) var(--s-6) rgba(0,0,0,.55);
 /* space: 4px base, plus a 2px half-step for nudges inside small controls */
 --s-h:2px;--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-7:32px;--s-8:40px;--s-9:48px;--s-10:56px;--s-11:64px;
@@ -119,6 +123,7 @@
 --t-meta:400 var(--fs-meta)/var(--lh-snug) var(--txt)}
 /* locked to dark: the explicit palette wins even where a host page forces color-scheme */
 *{box-sizing:border-box;min-width:0}
+html[data-finish=glass]{--ctl-line:var(--glass-line);--ctl-line-h:var(--glass-line-h);--ctl-sheen:var(--glass-sheen);--ctl-hi:var(--glass-hi);--ctl-blur:var(--glass-blur);--ctl-chip:var(--chip-sh)}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:var(--t-body);overflow-x:clip}
 ::selection{background:color-mix(in srgb,var(--gold) 40%,transparent);color:var(--ink)}
@@ -180,18 +185,22 @@ h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 #fcv2{pointer-events:none}
 #intro{margin:0;font:var(--t-body);color:var(--ink2)}
 /* sync: only shows inside Claude (where the Sheets connector lives), so it sits on its own in the footer's bottom-right corner */
+.foot>.fin{grid-column:1/-1;justify-self:end;display:flex;align-items:center;gap:var(--s-3);font:var(--t-cap);color:var(--ink3)}
+.fin .seg button,.fin .seg button[aria-pressed=true]{min-width:0;padding:0 var(--s-4)}
 .foot>.sync{grid-column:1/-1;justify-self:end;margin-top:calc(-1 * var(--s-2))}.foot>.sync[hidden]{display:none}
 
 .sync .btn{--bh:var(--h-ctl-sm);padding:0;font-size:var(--fs-cap);color:var(--ink3);background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.sync .btn:hover{color:var(--ink);background:none;border-color:var(--glass-line)}
+.sync .btn:hover{color:var(--ink);background:var(--ctl-bg-h);border-color:transparent}
 .btn.ic{display:inline-grid;place-items:center;width:var(--bh);padding:0}
 .btn.ic[hidden]{display:none}
 .btn.ic svg{width:var(--i);height:var(--i);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
 #vcap{max-width:none}
 /* COMPONENT button. One glass surface, sized by --bh. Variants: .ghost (outline, glass on hover), .ic (square icon) */
-.glass,.btn,.seg{border:1px solid var(--glass-line);background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.glass{border:1px solid var(--glass-line);background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+/* one control surface for buttons, toggles and chips: edge, fill, hover, pressed all from the --ctl-* finish */
+.btn,.seg,.asof{border:1px solid var(--ctl-line);background:var(--ctl-sheen),var(--ctl-bg);box-shadow:var(--ctl-hi);-webkit-backdrop-filter:var(--ctl-blur);backdrop-filter:var(--ctl-blur)}
 .btn{--bh:var(--h-ctl);min-height:var(--bh);padding:0 var(--s-4);border-radius:var(--r-ctl);color:var(--ink);font:var(--t-ui);letter-spacing:var(--ls-ui);text-decoration:none;cursor:pointer;transition:border-color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
-.btn:hover{background-color:var(--glass-bg-h);border-color:var(--glass-line-h)}
+.btn:hover,.asof:hover{background-color:var(--ctl-bg-h);border-color:var(--ctl-line-h);color:var(--ink)}
 .btn,.seg{position:relative;isolation:isolate}
 /* the totals: one small line under the title (the big ones stay for screen readers only) that sticks to the top as you scroll,
    so they stay in sight while the timeline plays */
@@ -204,9 +213,9 @@ h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 .byl{grid-column:1/-1;margin:0 0 calc(-1 * var(--s-2));font:var(--t-cap);color:var(--ink3)}.byl a{color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--rule2);transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}.byl a:hover{color:var(--ink);border-color:var(--ink3)}
 .kroles{position:absolute;z-index:var(--z-key);left:0;top:0;display:flex;flex-wrap:wrap;gap:var(--s-1);max-width:min(100%,var(--w-keys));padding:var(--s-2);border-radius:var(--r-ctl);background:var(--glass-pane);box-shadow:var(--card-sh);clip-path:inset(50%);opacity:0;pointer-events:none}
 .kroles:focus-within{clip-path:none;opacity:1;pointer-events:auto}
-.kroles button{min-height:var(--h-row);padding:0 var(--s-3);border-radius:var(--r-ctl);border:1px solid var(--rule2);background:none;color:var(--ink2);font:var(--t-ui);cursor:pointer;display:inline-flex;align-items:center;gap:var(--s-2)}
+.kroles button{min-height:var(--h-row);padding:0 var(--s-3);border-radius:var(--r-ctl);border:1px solid var(--ctl-line);background:none;color:var(--ink2);font:var(--t-ui);cursor:pointer;display:inline-flex;align-items:center;gap:var(--s-2)}
 .kroles button i{width:var(--dot);height:var(--dot);border-radius:var(--r-dot);background:var(--k)}
-.kroles button[aria-pressed=true]{color:var(--ink);border-color:var(--ink3);background:var(--glass-bg-on)}
+.kroles button:hover{color:var(--ink);background:var(--ctl-bg-h)}.kroles button[aria-pressed=true]{color:var(--ink);border-color:var(--ctl-line-h);background:var(--ctl-sheen),var(--ctl-bg-on)}
 /* focus mode: while a group's details are open, everything but the chart, its details and the tally steps back */
 .mast,#where .ctop,#months,.end,.foot{transition:opacity var(--d-base) var(--ease)}
 body.focus .mast,body.focus #where .ctop,body.focus #months,body.focus .end,body.focus .foot{opacity:var(--o-fade)}
@@ -223,11 +232,11 @@ body.focus .key:not(.must){opacity:0}
   .mnav{--mt-grow:2.2;display:flex;position:fixed;z-index:var(--z-nav);left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
     transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .mnav.on{transform:none;opacity:1;pointer-events:auto}
-  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--rule);border-radius:var(--r-float);background:var(--glass-float);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--card-sh)} /* matte, like the toggle: one edge, one fill; floating adds only blur and a soft shadow */
+  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--ctl-line);border-radius:var(--r-float);background:var(--ctl-sheen),var(--glass-float);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--ctl-hi),var(--card-sh)} /* a floating control: the control finish over the float fill, plus blur and a soft shadow */
   .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);position:relative;z-index:var(--z-raise);transition:color var(--d-base) var(--ease),flex-grow var(--d-spring) var(--ease-spring),transform var(--d-fast) var(--ease)}
   .mt:active{transform:scale(.96)}
   .mpill{position:relative}
-  .mthumb{position:absolute;top:var(--s-1);bottom:var(--s-1);left:0;width:var(--mw,0);transform:translateX(var(--mx,0));border-radius:var(--r-ctl);background:var(--glass-bg-on);pointer-events:none}
+  .mthumb{position:absolute;top:var(--s-1);bottom:var(--s-1);left:0;width:var(--mw,0);transform:translateX(var(--mx,0));border-radius:var(--r-ctl);background:var(--ctl-sheen),var(--ctl-bg-on);box-shadow:var(--ctl-chip);pointer-events:none}
   .mnav.wide{--mt-grow:4.8} /* with the month showing there is less room: the open tab takes most of it, the others stay icon-wide (44px+) */
   @media(max-width:379px){.mnav{--mt-grow:3}} @media(max-width:339px){.mnav{--mt-grow:4.4}} /* narrow phones: the open tab needs a bigger share for its label */
   @media(max-width:339px){.mnav.wide{--mt-grow:1.35}.mnav.wide .mt.on span{max-width:0;margin-left:0;opacity:0}} /* smallest phones: with the month always showing, the tabs stay icon-only */
@@ -237,7 +246,7 @@ body.focus .key:not(.must){opacity:0}
   .mt.on{flex-grow:var(--mt-grow);color:var(--ink)}
   .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,var(--stagger)}
   .mt .shr{stroke:url(#shim)}
-  .mplay{--bh:var(--h-float);width:var(--h-float);height:var(--h-float);padding:0;border-radius:var(--r-float);flex:none;border-color:var(--rule);background:var(--glass-float);box-shadow:var(--card-sh)}
+  .mplay{--bh:var(--h-float);width:var(--h-float);height:var(--h-float);padding:0;border-radius:var(--r-float);flex:none;background:var(--ctl-sheen),var(--glass-float);box-shadow:var(--ctl-hi),var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
   .mpi{display:grid;place-items:center}
   .mplay svg.i{width:var(--i-lg);height:var(--i-lg);fill:currentColor;stroke-width:1}
   .mplay{width:auto;min-width:var(--h-float);gap:0;transition:padding var(--d-spring) var(--ease-spring),gap var(--d-spring) var(--ease-spring)}
@@ -250,8 +259,8 @@ body.focus .key:not(.must){opacity:0}
 @media(max-width:600px) and (prefers-reduced-motion:reduce){.mnav,.mt,.mthumb.ready,.mpm,.mplay{transition:none}}
 @keyframes sheetup{from{transform:translateY(100%)}}
 @media(max-width:600px) and (prefers-reduced-motion:no-preference){.card{animation:sheetup var(--d-slow) var(--ease)}}
-.btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.btn.ghost:hover{background:var(--glass-sheen),var(--glass-bg);border-color:var(--glass-line-h)}
+.btn.ghost{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.btn.ghost:hover{background:var(--ctl-sheen),var(--ctl-bg-h);border-color:var(--ctl-line-h)}
 /* icons: one set (lucide-style line icons), one size and stroke, colored by their text */
 svg.i{width:var(--i);height:var(--i);flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 .btn,.seg button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2)}
@@ -278,22 +287,22 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .seg{position:relative;display:inline-flex;border-radius:var(--r-group);padding:var(--s-h);gap:var(--s-h)}
 .seg button{min-height:var(--h-ctl-sm);min-width:var(--s-11);padding:0 var(--s-4);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font:var(--t-ui);cursor:pointer}
 .seg button{transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
-.seg button:hover{color:var(--ink);background:var(--glass-bg)}
+.seg button:hover{color:var(--ink);background:var(--ctl-bg)}
 .seg button{position:relative;z-index:var(--z-raise)}
 .seg button[aria-pressed=true]{color:var(--ink)}
 .seg button[aria-pressed=true]:hover{background:transparent}
 /* the raised chip is one element that slides to whichever side is pressed */
-.seg .thumb{position:absolute;top:var(--s-h);bottom:var(--s-h);left:0;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:var(--r-ctl);background:var(--glass-sheen),var(--glass-bg-on);box-shadow:var(--chip-sh);pointer-events:none}
+.seg .thumb{position:absolute;top:var(--s-h);bottom:var(--s-h);left:0;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:var(--r-ctl);background:var(--ctl-sheen),var(--ctl-bg-on);box-shadow:var(--ctl-chip);pointer-events:none}
 .stage{position:relative}
 .eplay{position:absolute;inset:0;display:grid;place-items:center;z-index:var(--z-over);pointer-events:none}
 .eplay[hidden]{display:none}
 .stage[data-view=flow] .eplay{right:var(--dock,0)}
 #eplayb{pointer-events:auto;display:grid;justify-items:center;gap:var(--s-2);padding:var(--s-4);background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;border-radius:var(--r-float)}
-.eb{position:relative;display:grid;place-items:center;width:var(--w-eb);aspect-ratio:1;margin-bottom:var(--s-2);border-radius:var(--r-dot);background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:transform var(--d-base) var(--ease),background-color var(--d-fast) var(--ease)}
+.eb{position:relative;display:grid;place-items:center;width:var(--w-eb);aspect-ratio:1;margin-bottom:var(--s-2);border-radius:var(--r-dot);border:1px solid var(--ctl-line);background:var(--ctl-sheen),var(--ctl-bg);box-shadow:var(--ctl-hi);-webkit-backdrop-filter:var(--ctl-blur);backdrop-filter:var(--ctl-blur);transition:transform var(--d-base) var(--ease),background-color var(--d-fast) var(--ease)}
 .eb::before{content:"";position:absolute;inset:calc(-1 * var(--s-h));border-radius:var(--r-dot);padding:1px;background:var(--glass-line-h);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .eb::after{content:"";position:absolute;inset:calc(-1 * var(--s-3));border-radius:var(--r-dot);border:1px solid var(--ink3);opacity:0}
 .eb svg{width:38%;height:38%;margin-left:6%;fill:var(--ink)}
-#eplayb:hover .eb{transform:scale(1.05);background-color:var(--glass-bg-h)}
+#eplayb:hover .eb{transform:scale(1.05);background-color:var(--ctl-bg-h)}
 #eplayb:active .eb{transform:scale(.97)}
 .el{font:var(--t-fig-label);color:var(--ink)}
 .ec{font:var(--t-cap);color:var(--ink2)}
@@ -326,10 +335,10 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .card h3{font:var(--t-h2);margin:0 0 var(--s-1);padding-right:var(--s-7)}
 .card>.cap{font-variant-numeric:tabular-nums}
 .card .bkr{position:relative;display:inline-flex;align-items:center;gap:var(--s-1);margin:calc(-1 * var(--s-1)) 0 calc(-1 * var(--s-1)) calc(-1 * var(--s-2));padding:var(--s-1) var(--s-2);border:0;border-radius:var(--r-ctl);background:none;color:var(--ink2);font:var(--t-meta);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
-.card .bkr:hover{color:var(--ink);background:var(--glass-bg)}.card .bkr::after{content:"";position:absolute;inset:calc((var(--h-tap) - 100%) / -2) 0}
+.card .bkr:hover{color:var(--ink);background:var(--ctl-bg-h)}.card .bkr::after{content:"";position:absolute;inset:calc((var(--h-tap) - 100%) / -2) 0}
 .card .bkr svg{width:var(--i-sm);height:var(--i-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
 .card .x{position:absolute;top:var(--s-2);right:var(--s-2);display:grid;place-items:center;width:var(--h-row);height:var(--h-row);padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--ink3);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
-.card .x:hover{color:var(--ink);background:var(--glass-bg-h)}
+.card .x:hover{color:var(--ink);background:var(--ctl-bg-h)}
 .card .x svg{width:var(--i);height:var(--i);stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;fill:none}
 /* rows, after Monarch: an avatar, a name over a muted line, a figure over a muted date. One card, hairlines between rows */
 .rows{list-style:none;margin:var(--s-4) 0 0;padding:0;border-top:1px solid var(--rule2)}
@@ -362,8 +371,7 @@ button.row{cursor:pointer}button.row:hover .nm{text-decoration:underline;text-de
 /* as-of chip: whenever the timeline sits short of today, each section header says which month it shows and offers the way back.
    It shares its slot with the key, toggled by visibility, so the page never changes height */
 .tlr{display:grid;justify-items:end;align-items:baseline}.tlr>*{grid-area:1/1}
-.asof{position:relative;display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-h) var(--s-3);border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--glass-bg);color:var(--ink2);font:var(--t-cap);line-height:var(--lh-ui);white-space:nowrap;cursor:pointer;transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}
-.asof:hover{color:var(--ink);border-color:var(--glass-line-h)}
+.asof{position:relative;display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-h) var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);font:var(--t-cap);line-height:var(--lh-ui);white-space:nowrap;cursor:pointer;transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}
 .asof::after{content:"";position:absolute;inset:calc((var(--h-tap) - 100%) / -2) 0}
 .asof svg{width:var(--i-sm);height:var(--i-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
 .asof .am{color:var(--ink)}.asof .am:empty{display:none}.asof .am::after{content:" ·";color:var(--ink3)}
@@ -373,7 +381,10 @@ body:not(.past) .asof{visibility:hidden}body.past .tlr .ikey{visibility:hidden}
 .asof .bs{display:none}
 /* desktop first look: the finished chart, with a small invitation to watch it happen */
 .eplay.pill{place-items:center}
-.eplay.pill #eplayb{grid-auto-flow:column;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-5) var(--s-2) var(--s-2);border:1px solid var(--glass-line);border-radius:var(--r-float);background:var(--glass-float);-webkit-backdrop-filter:var(--blur-2);backdrop-filter:var(--blur-2);box-shadow:var(--card-sh);text-align:left}
+/* a soft local scrim: the dots right behind the pill fade back, the rest of the chart stays fully lit */
+.eplay.pill::before{content:"";position:absolute;left:50%;top:50%;width:min(calc(var(--w-card) * 1.75),90%);height:calc(var(--w-card) * .75);transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 50%,transparent) 55%,transparent)}
+.eplay.pill #eplayb{position:relative}
+.eplay.pill #eplayb{grid-auto-flow:column;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-5) var(--s-2) var(--s-2);border:1px solid var(--ctl-line);border-radius:var(--r-float);background:var(--ctl-sheen),var(--glass-float);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--ctl-hi),var(--card-sh);text-align:left}
 .eplay.pill #eplayb{justify-items:start;row-gap:0}.eplay.pill .eb{width:var(--h-ctl);margin:0;grid-row:1/3}.eplay.pill .eb::before,.eplay.pill .eb::after{display:none}
 .eplay.pill .el{font:var(--t-ui);color:var(--ink)}.eplay.pill .ec{font:var(--t-cap);color:var(--ink3)}
 .eplay.pill .el,.eplay.pill .ec{display:block}.eplay.pill #eplayb>span:not(.eb){grid-column:2}.eplay.pill .el{grid-row:1}.eplay.pill .ec{grid-row:2}
@@ -530,10 +541,10 @@ svg text{font-family:var(--txt)}
 /* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
 @media(max-width:600px){
   /* same radii as everywhere: the rail is --r-group, the buttons and thumb inside it --r-ctl (rail = ctl + its padding) */
-  .seg{--sb:calc(var(--h-ctl-sm) - 2 * var(--s-1) - 2px);padding:var(--s-1);gap:var(--s-1);border-radius:calc(var(--r-ctl) + var(--s-1));border-color:var(--rule);background:var(--glass-bg); /* same edge and fill as the nav, minus blur and shadow: it sits in the page */box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg{--sb:calc(var(--h-ctl-sm) - 2 * var(--s-1) - 2px);padding:var(--s-1);gap:var(--s-1);border-radius:calc(var(--r-ctl) + var(--s-1)); /* finish from --ctl-*, like every control */}
   .seg button{min-height:var(--sb);min-width:var(--s-8)}
   .seg button::after{content:"";position:absolute;left:0;right:0;top:calc((var(--h-tap) - var(--sb)) / -2);bottom:calc((var(--h-tap) - var(--sb)) / -2)} /* 44px to tap */
-  .seg .thumb{top:var(--s-1);bottom:var(--s-1);background:var(--glass-bg-on);box-shadow:none}
+  .seg .thumb{top:var(--s-1);bottom:var(--s-1)}
   #play{--sq:var(--h-tap);margin:0 calc(-1 * var(--s-2));background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
   #play:hover{background:none;border-color:transparent}#play:active{background:var(--glass-bg)}
   #when{font:var(--t-cap);color:var(--ink2);width:3.4em}
@@ -603,6 +614,7 @@ svg text{font-family:var(--txt)}
       <li><span id="fresh">Data as of Dec 10, 2026</span></li>
     </ul>
   </div>
+  <div class="fin"><span id="finl">Buttons</span><div class="seg" role="group" aria-labelledby="finl"><span class="thumb" aria-hidden="true"></span><button type="button" data-f="flat" aria-pressed="true">Flat</button><button type="button" data-f="glass" aria-pressed="false">Glass</button></div></div>
   <div class="sync" hidden><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></div>
 </footer>
 <nav class="mnav" id="mnav" aria-label="Sections">
@@ -1758,7 +1770,14 @@ function load(rows, label) {
 // ---------- controls ----------
 // slide the Flow/Web chip under the pressed side
 const seg = document.querySelector(".seg");
-function moveThumb() { const on = seg.querySelector("[aria-pressed=true]"); if (!on || !on.offsetWidth) return; seg.style.setProperty("--tx", on.offsetLeft + "px"); seg.style.setProperty("--tw", on.offsetWidth + "px"); }
+// every toggle slides one thumb under its pressed button
+const placeThumb = s => { const on = s.querySelector("[aria-pressed=true]"); if (!on || !on.offsetWidth) return; s.style.setProperty("--tx", on.offsetLeft + "px"); s.style.setProperty("--tw", on.offsetWidth + "px"); };
+function moveThumb() { placeThumb(seg); }
+// control finish: flat (one edge, one fill) or glass (sheen, highlight, blur); remembered on this device
+const finSeg = document.querySelector(".fin .seg"), setFinish = f => { document.documentElement.dataset.finish = f; finSeg?.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f)); if (finSeg) placeThumb(finSeg); };
+{ let f = "flat"; try { const v = localStorage.getItem("rejgraph-finish"); if (v === "glass" || v === "flat") f = v; } catch {} setFinish(f);
+  finSeg?.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; setFinish(b.dataset.f); try { localStorage.setItem("rejgraph-finish", b.dataset.f); } catch {} });
+  if (finSeg) { new ResizeObserver(() => placeThumb(finSeg)).observe(finSeg); requestAnimationFrame(() => requestAnimationFrame(() => finSeg.classList.add("ready"))); } }
 new ResizeObserver(moveThumb).observe(seg);
 function setView(v, save) {
   view = v; stage.dataset.view = v;
