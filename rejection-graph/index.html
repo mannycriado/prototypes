@@ -186,7 +186,9 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 /* the totals: one small line under the title (the big ones stay for screen readers only) that sticks to the top as you scroll,
    so they stay in sight while the timeline plays */
 .mast{border-bottom:0;padding:var(--s-8) 0 var(--s-3);align-items:last baseline}
-@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-4)}#where .ctop{margin-bottom:var(--s-3)}#intro{line-height:var(--lh-snug)}}
+@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-4)}#where .ctop{margin-bottom:var(--s-3)}#intro{line-height:var(--lh-snug)}
+  /* phones: the intro sits in a second column beside the headline, bottoms aligned */
+  .mast{grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4)}.mast>h1{grid-column:1}#intro{grid-column:2;justify-self:start;align-self:end;font:var(--t-cap);margin-bottom:.3em}}
 .mast .stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hud{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:var(--s-2);margin:0 calc(-1 * var(--edge));padding:var(--s-3) var(--edge);background:#000;border-bottom:1px solid var(--rule)}
 .hud>span{display:flex;justify-content:center;align-items:baseline;gap:var(--s-1);white-space:nowrap}
