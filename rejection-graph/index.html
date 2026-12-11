@@ -321,7 +321,7 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 @media(max-width:600px){#zin,#zout{display:none}}
 #zin,#zout,#fitb{display:grid;place-items:center}
 #zin svg,#zout svg{width:var(--i);height:var(--i);stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;fill:none}
-.card{position:absolute;top:var(--inset);left:var(--inset);z-index:var(--z-card);width:min(var(--w-card),calc(100% - 2 * var(--inset)));max-height:calc(100% - 2 * var(--inset) - var(--s-9));overflow:auto;border-radius:var(--r-float);padding:var(--s-4) var(--s-5) var(--s-5)}
+.card{position:absolute;top:var(--inset);left:var(--inset);z-index:var(--z-card);width:min(var(--w-card),calc(100% - 2 * var(--inset)));max-height:calc(100% - 2 * var(--inset) - var(--s-9));overflow:hidden;display:flex;flex-direction:column;border-radius:var(--r-float);padding:var(--s-4) var(--s-5) var(--s-5)}
 .card .eyb{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-1);padding-right:var(--s-8);font:var(--t-meta);color:var(--ink3)}
 .card h3{font:var(--t-h2);margin:0 0 var(--s-1);padding-right:var(--s-7)}
 .card>.cap{font-variant-numeric:tabular-nums}
@@ -333,6 +333,8 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 .card .x svg{width:var(--i);height:var(--i);stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;fill:none}
 /* rows, after Monarch: an avatar, a name over a muted line, a figure over a muted date. One card, hairlines between rows */
 .rows{list-style:none;margin:var(--s-4) 0 0;padding:0;border-top:1px solid var(--rule2)}
+/* only the list scrolls: the title and the close button stay put, with no scrollbar running under the × */
+.card>*{flex:none}.card>.rows{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--glass-line-h) transparent}
 .rows>li{border-bottom:1px solid var(--rule2)}.rows>li:last-child{border-bottom:0}
 .row{display:grid;grid-template-columns:var(--h-row) minmax(0,1fr) auto;grid-template-areas:"av nm fv" "av sub dt";gap:var(--s-h) var(--s-3);align-items:baseline;align-content:center;width:100%;min-height:calc(var(--h-row) + 2 * var(--s-3));padding:var(--s-2) 0;background:none;border:0;color:var(--ink);text-align:left;font:inherit}
 button.row{cursor:pointer}button.row:hover .nm{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
@@ -542,7 +544,7 @@ svg text{font-family:var(--txt)}
 <svg class="shimdefs" id="shimdefs" aria-hidden="true" focusable="false"><defs><linearGradient id="shim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sh1)"/><stop offset=".33" style="stop-color:var(--sh2)"/><stop offset=".66" style="stop-color:var(--sh3)"/><stop offset="1" style="stop-color:var(--sh4)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient></defs></svg>
 <main class="sheet">
 <header class="mast">
-  <p class="byl"><a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a> · senior designer</p>
+  <p class="byl"><a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a> · Senior Visual Designer</p>
   <h1 id="ttl">307 No's, <br><span><span class="yn">7</span> Yeses-ish</span></h1>
   <p id="intro">Every answer since Jul 2025. <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
@@ -1824,7 +1826,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
 
 // Phone details sheet: drag it down from the top (when its list isn't scrolled) and let go past 80px to close
 { const p = $("panel"), ph = matchMedia("(max-width:600px)"); let sy = null, dy = 0;
-  p.addEventListener("touchstart", e => { if (!ph.matches || p.scrollTop > 0 || e.target.closest("button,a")) return; sy = e.touches[0].clientY; dy = 0; p.style.transition = "none"; }, {passive: true});
+  p.addEventListener("touchstart", e => { if (!ph.matches || (e.target.closest(".rows")?.scrollTop || 0) > 0 || e.target.closest("button,a")) return; sy = e.touches[0].clientY; dy = 0; p.style.transition = "none"; }, {passive: true});
   p.addEventListener("touchmove", e => { if (sy == null) return; dy = Math.max(0, e.touches[0].clientY - sy); p.style.transform = dy ? `translateY(${dy}px)` : ""; }, {passive: true});
   const end = () => { if (sy == null) return; sy = null; const t = calm.matches ? 0 : MO.base; p.style.transition = `transform ${t}ms ${MO.ease}`;
     if (dy > 80) { p.style.transform = "translateY(100%)"; setTimeout(() => { select(null); p.style.transform = p.style.transition = ""; }, t); }
