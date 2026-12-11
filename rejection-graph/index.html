@@ -107,10 +107,12 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 .cap{font-size:var(--fs-cap);line-height:var(--lh-snug);color:var(--ink2);margin:0 0 var(--s-3);max-width:62ch}
 .sw{display:inline-block;width:18px;height:2px;background:var(--ink);vertical-align:middle;margin:0 var(--s-h) var(--s-h)}
 .band{padding:var(--section) 0 0}
-.ctop{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-5);align-items:end;justify-content:space-between;margin-bottom:var(--s-4)}
+/* header row: fixed breakpoints (not wrap-when-full) so the controls never jump between Flow and Web */
+.ctop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-3) var(--s-5);align-items:end;margin-bottom:var(--s-4)}
+@media(max-width:999px){.ctop{grid-template-columns:minmax(0,1fr)}}
 .ctop .cap,.card .cap,.tl>.cap,.wkb .cap,.ivb .cap{margin:0}
 .card .cap+.cap{margin-top:var(--s-2)}
-.tools{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-3);align-items:center}
+.tools{display:flex;flex-wrap:nowrap;gap:var(--s-2) var(--s-3);align-items:center}
 .seg{position:relative;display:inline-flex;border:1px solid var(--btn-line);border-radius:var(--r-group);padding:var(--s-h);gap:var(--s-h);background:var(--btn)}
 .seg button{min-height:var(--h-ctl-sm);min-width:64px;padding:0 var(--s-4);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink2);font:500 var(--fs-ui) var(--txt);cursor:pointer}
 .seg button{transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
@@ -160,6 +162,8 @@ svg text{font-family:var(--txt)}
 .hist .v{font:600 var(--fs-body) var(--disp);fill:var(--ink);font-variant-numeric:tabular-nums}
 .hist .hl{font:600 var(--fs-body) var(--disp);fill:var(--ink)}
 .tlrow{display:flex;gap:var(--s-3);align-items:center}
+/* Play is a true square, the same height as the Flow/Web group beside it */
+#play{--sq:calc(var(--h-ctl-sm) + 2 * var(--s-h) + 2px);width:var(--sq);height:var(--sq);min-width:0;min-height:0;flex:none}
 #rng{flex:0 1 clamp(120px,16vw,220px);min-width:0;height:var(--h-tap);margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:100%}
 #rng::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--gold) var(--p),var(--rule) var(--p))}
 #rng::-moz-range-track{height:2px;background:var(--rule)}
@@ -242,7 +246,7 @@ svg text{font-family:var(--txt)}
   .stats b,.ivr .fig b{font-size:28px}.stats span{margin-right:var(--s-3)}
   .card{position:static;width:auto;max-height:60svh;margin-top:var(--s-3);box-shadow:none}
   .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.topbar .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.topbar{justify-content:space-between;flex-wrap:nowrap}.topbar .lbl{flex:1}.duo{grid-template-columns:minmax(0,1fr)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
-  .tools{width:100%}.tlrow{flex:1 1 100%}#rng{flex:1 1 auto}
+  .tools{width:100%;flex-wrap:wrap}.tlrow{flex:1 1 100%}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
 }
 </style>
 </head>
@@ -260,8 +264,8 @@ svg text{font-family:var(--txt)}
 <section class="band viz" aria-labelledby="vh">
   <div class="ctop">
     <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
-    <div class="tools"><div class="tlrow" role="group" aria-label="Timeline"><button class="btn ic" id="play" title="Play the timeline" type="button" aria-label="Play the timeline" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button><input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month"><span id="when" aria-hidden="true"></span></div>
-      <div class="seg" role="group" aria-label="Chart layout"><span class="thumb" aria-hidden="true"></span><button type="button" data-v="flow" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c8 0 9 7 16 7"/><path d="M3 12h16"/><path d="M3 19c8 0 9-7 16-7"/><circle cx="20" cy="12" r="1.6"/></svg>Flow</button><button type="button" data-v="web" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>Web</button></div>
+    <div class="tools"><div class="seg" role="group" aria-label="Chart layout"><span class="thumb" aria-hidden="true"></span><button type="button" data-v="flow" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c8 0 9 7 16 7"/><path d="M3 12h16"/><path d="M3 19c8 0 9-7 16-7"/><circle cx="20" cy="12" r="1.6"/></svg>Flow</button><button type="button" data-v="web" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>Web</button></div>
+      <div class="tlrow" role="group" aria-label="Timeline"><button class="btn ic" id="play" title="Play the timeline" type="button" aria-label="Play the timeline" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button><input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month"><span id="when" aria-hidden="true"></span></div>
     </div>
   </div>
   <div class="stage" id="stage" data-view="flow">
@@ -970,11 +974,10 @@ function renderWeek(vis) {
 }
 function renderCaption() {
   const ph = phoneW(), cos = new Map(); for (const a of visNow()) cos.set(a.ck, (cos.get(a.ck)||0) + 1);
-  const rep = [...cos.values()].filter(v => v > 1).length;
   $("vh").textContent = webOn() ? "The web of no's" : "Where they went";
   $("vcap").innerHTML = webOn()
-    ? `Each company is tied to the role type I applied for. Bigger dots said no more than once (${rep} companies); a thin ring ${RING} means an interview.`
-    : `Each dot is an application, placed by date and tied to its role type. A ring ${RING} means an interview.`;
+    ? `Bigger dots said no more than once. A ring ${RING} is an interview.`
+    : `Each dot is an application. A ring ${RING} is an interview.`;
   $("fkey").textContent = ph ? "Tap a dot or a role for details" : "Hover a dot for details · click a role to highlight it";
   $("wkey").textContent = ph ? "Tap a dot for details · pinch to zoom" : "Click a dot for details · drag to move · double-click to zoom";
 }
