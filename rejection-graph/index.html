@@ -127,9 +127,7 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .ring{display:inline-block;width:.8em;height:.8em;vertical-align:-.02em;margin:0 .1em;fill:none;stroke:var(--ink);stroke-width:1.5}
 /* the Shimmer: only the interviews get it. An iridescent sweep (pink, violet, teal, gold) that slowly drifts */
 .ring{stroke:url(#shim)}
-.spk,.tsp{fill:var(--ink);opacity:0;pointer-events:none}
 .shw{position:relative;display:inline-block}
-.tsp{position:absolute;width:.26em;height:.26em}
 .ivb svg,#hsvg{overflow:visible}
 .ivb{position:relative}
 /* odometer digits: a hidden placeholder keeps the baseline, the strip slides inside a clip */
@@ -392,9 +390,7 @@ svg text{font-family:var(--txt)}
   @keyframes dlup{0%{opacity:0;transform:translateY(.4em)}15%{opacity:1}100%{opacity:0;transform:translateY(-1.2em)}}
   .dl{animation:dlup 1100ms cubic-bezier(.2,.7,.3,1) forwards}
   @keyframes sbreathe{50%{transform:scale(1.18)}}
-  @keyframes twinkle{0%,86%,100%{opacity:0;transform:scale(0) rotate(0)}93%{opacity:1;transform:scale(1) rotate(45deg)}}
   .sl{transform-box:fill-box;transform-origin:center;animation:sbreathe 4s ease-in-out infinite var(--b)}
-  .spk,.tsp{transform-box:fill-box;transform-origin:center;animation:twinkle 6s ease-in-out infinite var(--t)}
   @keyframes spin{to{transform:rotate(360deg)}}
   #refresh:disabled svg{animation:spin 1s linear infinite}
   .ftip{animation:fadein var(--d-fast) var(--ease)}
@@ -941,13 +937,9 @@ const breathe = ph => calm.matches ? 0 : .5 + .5 * Math.sin(performance.now() / 
 const glintP = ph => calm.matches || playing ? -1 : ((performance.now() / BEAM + ph / 6.283 + 1 / 1.3) % 1) * 1.3, glintA = p => (p > 1 ? Math.max(0, 1 - (p - 1) / .3) : 1) * Math.min(1, (performance.now() - playEnd) / 900);
 const glint = (c, ax, ay, bx, by, p, col) => { const dx = bx - ax, dy = by - ay, g = c.createLinearGradient(ax - dx * .3, ay - dy * .3, ax + dx * 1.35, ay + dy * 1.35), at = t => (t + .3) / 1.65, clear = col.replace("rgb(", "rgba(").replace(")", ",0)");
   g.addColorStop(0, clear); g.addColorStop(at(p - .28), clear); g.addColorStop(at(p), col); g.addColorStop(at(p + .02), clear); g.addColorStop(1, clear); return g; };
-// the soap signature: every shimmer mark breathes and, now and then, a small four-point sparkle twinkles at its shoulder
-const STAR = r => { const q = (r * .12).toFixed(2), R = r.toFixed(2); return `M0 -${R}C${q} -${q} ${q} -${q} ${R} 0C${q} ${q} ${q} ${q} 0 ${R}C-${q} ${q} -${q} ${q} -${R} 0C-${q} -${q} -${q} -${q} 0 -${R}Z`; };
-const STARP = new Path2D(STAR(1));
-const twk = ph => { if (calm.matches) return 0; const t = (((performance.now() / 6000 + ph * .37) % 1) + 1) % 1; return t < .14 ? Math.sin(t / .14 * Math.PI) : 0; };
-const spark = (c, x, y, r, k, al) => { if (k <= 0) return; c.save(); c.translate(x, y); c.rotate(k * .8); c.scale(r * k, r * k); c.globalAlpha = al * k; c.fillStyle = colors["--ink"]; c.fill(STARP); c.restore(); };
+// the soap signature: every shimmer mark breathes
 // SVG marks: one shared clock (negative delays) so a re-render picks up mid-breath instead of restarting
-const life = (x, y, r, i, mark) => { const now = performance.now(); return `<g style="--b:${(-(now % 4000) / 1000 - i * .57).toFixed(2)}s;--t:${(-(now % 6000) / 1000 - i * 1.37).toFixed(2)}s"><g class="sl">${mark}</g><g transform="translate(${(x + r * .95).toFixed(1)},${(y - r * .95).toFixed(1)})"><path class="spk" d="${STAR(Math.max(3, r))}"/></g></g>`; };
+const life = (x, y, r, i, mark) => { const now = performance.now(); return `<g style="--b:${(-(now % 4000) / 1000 - i * .57).toFixed(2)}s"><g class="sl">${mark}</g></g>`; };
 // a sheen across a circle: the palette laid along a diameter that turns with u
 const sheen = (c, x, y, r, u) => { const a = u * 6.283, g = c.createLinearGradient(x + Math.cos(a) * r, y + Math.sin(a) * r, x - Math.cos(a) * r, y - Math.sin(a) * r); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); return g; };
 
@@ -1091,7 +1083,6 @@ function draw() {
     if (n.iv && n !== cur) { const q = ripple(n.ph || 0), ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - q) * .55; ctx.strokeStyle = sheen(ctx, n.x, n.y, n.r + 16/tr.k, shimT() + .25 + (n.ph || 0) / 6.283); ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (4 + 12 * q)/tr.k, 0, 7); ctx.stroke(); ctx.globalAlpha = ga; }
     ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fcm(n.fam, f && (n.id === f.id || adj.get(f.id)?.has(n.id)) ? 1 - fk : 1); // interviewed companies wear the sheen and breathe
     ctx.beginPath(); ctx.arc(n.x, n.y, nr, 0, 7); ctx.fill();
-    if (n.iv && n !== cur) spark(ctx, n.x + n.r * .9, n.y - n.r * .9, Math.max(n.r * .8, 4 / tr.k), twk(n.ph || 0), ctx.globalAlpha);
     // one mark only: a thin ink ring means an interview; size alone shows repeat no's
     if (n.iv && n !== cur) { const rr = n.r + 3/tr.k, u = shimT() + (n.ph || 0) / 6.283, a = u * 6.283, g = ctx.createLinearGradient(n.x + Math.cos(a) * rr, n.y + Math.sin(a) * rr, n.x - Math.cos(a) * rr, n.y - Math.sin(a) * rr); g.addColorStop(0, pal(u)); g.addColorStop(.5, pal(u + .33)); g.addColorStop(1, pal(u + .66)); ctx.strokeStyle = g; ctx.lineWidth = 1.6/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.stroke(); }
     if (n === cur) { ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 1.8/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4/tr.k, 0, 7); ctx.stroke(); }
@@ -1447,7 +1438,6 @@ function drawIv() {
     const a = u * 6.283, rr = 7 * (.5 + .5 * s.g), rg = c.createLinearGradient(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr, s.x - Math.cos(a) * rr, s.y - Math.sin(a) * rr);
     rg.addColorStop(0, pal(u)); rg.addColorStop(.5, pal(u + .33)); rg.addColorStop(1, pal(u + .66));
     c.globalAlpha = s.ra; c.strokeStyle = rg; c.lineWidth = 1.6; c.beginPath(); c.arc(s.x, s.y, rr, 0, 7); c.stroke();
-    spark(c, s.x + rr * .8, s.y - rr * .8, 4.5, twk(ph), s.ra);
     { const q = ripple(ph); c.globalAlpha = s.ra * (1 - q) * .6; c.lineWidth = 1.1; c.beginPath(); c.arc(s.x, s.y, rr + 9 * q, 0, 7); c.stroke(); }
   });
   c.globalAlpha = 1;
@@ -1560,7 +1550,7 @@ function load(rows, label) {
   needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : -1; loaded = true; rng.value = cut; // first load starts empty: Play builds it up
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   document.title = `${APPS.length} No's, ${INTS.length} Yeses-ish · My job search, in data`;
-  $("ttl").innerHTML = `${APPS.length} No's,<br><span class="shw"><span>${INTS.length} Yeses-ish</span><svg class="tsp" style="left:4%;top:6%;--t:-0.4s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg><svg class="tsp" style="left:58%;top:-14%;--t:-2.6s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg><svg class="tsp" style="left:96%;top:48%;--t:-4.4s" viewBox="-1 -1 2 2" aria-hidden="true"><path d="${STAR(1)}"/></svg></span>`;
+  $("ttl").innerHTML = `${APPS.length} No's,<br><span class="shw"><span>${INTS.length} Yeses-ish</span></span>`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span>`;
   build();
 }
