@@ -206,11 +206,11 @@ h1{font:var(--t-display);letter-spacing:-.02em}
     transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .mnav.on{transform:none;opacity:1;pointer-events:auto}
   .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-float);background:var(--glass-sheen),rgba(24,24,24,.86);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-hi),var(--card-sh)}
-  .mt{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);transition:background-color var(--d-base) var(--ease),color var(--d-base) var(--ease),flex-grow var(--d-base) var(--ease)}
+  .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);transition:background-color var(--d-base) var(--ease),color var(--d-base) var(--ease),flex-grow var(--d-base) var(--ease)}
   .mt .i{width:20px;height:20px;flex:none}
-  .mt span{display:none}
+  .mt span{display:block;max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width var(--d-base) var(--ease),margin-left var(--d-base) var(--ease),opacity var(--d-fast) var(--ease)} /* the label grows with its tab instead of popping in */
   .mt.on{flex-grow:2.2;background:var(--glass-bg-on);color:var(--ink);box-shadow:var(--glass-hi)}
-  .mt.on span{display:inline}
+  .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,60ms}
   .mt .shr{stroke:url(#shim)}
   .mplay{--bh:56px;width:56px;height:56px;padding:0;border-radius:var(--r-float);flex:none;background:var(--glass-sheen),rgba(24,24,24,.86)}
   .mplay svg.i{width:18px;height:18px;fill:currentColor;stroke-width:1}
@@ -1640,12 +1640,14 @@ playB.addEventListener("click", () => play());
 // Phone nav: section tabs that follow the scroll, and Play/Pause that works from anywhere on the page
 { const nav = $("mnav"), mp = $("mplay"), tabs = [...nav.querySelectorAll(".mt")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
   mp.innerHTML = ICON.play; mp.addEventListener("click", () => play(true));
-  tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); secs[i].scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); }));
+  /* a tapped tab stays lit while the page scrolls to it, so the tabs it passes don't flash on the way */
+  let lock = -1, lt = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { lock = -1; spy(); }, 160); };
+  tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); secs[i].scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); }));
   let q = 0; const spy = () => { q = 0; const vh = innerHeight;
     nav.classList.toggle("on", secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
-    let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; });
+    let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; }); if (lock >= 0) k = lock;
     tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
-  addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
+  addEventListener("scroll", () => { if (lock >= 0) unlockSoon(); if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
   // On phones, nobody should scroll past empty charts: the first time the chart is half on screen the timeline plays itself
   // (with reduced motion it just shows where things ended up)
   if (matchMedia("(max-width:600px)").matches) { const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
