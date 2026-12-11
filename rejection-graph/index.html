@@ -201,7 +201,7 @@ h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 /* the totals: one small line under the title (the big ones stay for screen readers only) that sticks to the top as you scroll,
    so they stay in sight while the timeline plays */
 .mast{border-bottom:0;padding:var(--s-8) 0 var(--s-3);align-items:last baseline}
-@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-4)}#where .ctop{margin-bottom:var(--s-3);row-gap:var(--s-2)} /* the summary line sits with the chart: more air above it, less below */#intro{line-height:var(--lh-snug)}
+@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-1)}#vcap{display:none} /* phones: the chart already shows the top role and the month chart the worst month, so the summary line goes */#where .ctop{margin-bottom:var(--s-3);row-gap:0} /* the summary line sits with the chart: more air above it, less below */#intro{line-height:var(--lh-snug)}
   /* phones: the intro sits in a second column beside the headline, bottoms aligned */
   .mast{grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4)}.mast>h1{grid-column:1}#intro{grid-column:2;justify-self:start;align-self:end;font:var(--t-body-sm);margin-bottom:.3em}
 }
@@ -1381,8 +1381,8 @@ function renderCaption() { renderKRoles();
       : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
       : `<span class="ln">Most no's: <b>${esc(famName(top))}</b> (${fc[top]} of ${fc[top] + iv.filter(a => a.fam === top).length})</span><span class="ln">Worst month: <b>${ms(wm)}</b> (${mc[wm]})</span>`; } /* one fact per line, never split */
   /* phones drop the caption above the chart, so its legend lives in the key: the ring part stays, the how-to part fades once used */
-  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>dot = application · ${RING} interview</span><span class="kh"> · ${fPick ? "Tap again for details" : "Tap a role or a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · hover a dot or click a role`;
-  $("wkey").classList.toggle("must", !!wPick); $("wkey").innerHTML = ph ? `<span>${RING} interview · big dot = several no's</span><span class="kh"> · ${wPick ? "Tap again for details" : "Tap a role or a dot"}</span>` : `${RING} interview · big dot = several no's · click a dot for details · drag to move`;
+  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · hover a dot or click a role`;
+  $("wkey").classList.toggle("must", !!wPick); $("wkey").innerHTML = ph ? `<span>${RING} interview · big dot = several no's</span><span class="kh"> · ${wPick ? "tap again for details" : "tap a dot"}</span>` : `${RING} interview · big dot = several no's · click a dot for details · drag to move`;
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
 function renderLegend() {
@@ -1585,7 +1585,8 @@ function renderFlow() {
     c.font = `${FS.meta}px ${TXT}`; c.fillStyle = colors["--ink3"];
     c.textAlign = "left"; c.fillText(short(months[0]), L0, ay); c.textAlign = "right"; c.fillText(short(months[last]), L1, ay); c.textAlign = "center";
     months.forEach((m, i) => { if (!i || !m.endsWith("-01")) return; const x = L0 + i / span * (L1 - L0);
-      c.globalAlpha = .6; c.fillRect(x - .5, H2 - Bm + 2, 1, 6); c.globalAlpha = 1; c.fillText(short(m), x, ay); }); }
+      c.globalAlpha = .6; c.fillRect(x - .5, H2 - Bm + 2, 1, 6); c.globalAlpha = 1; const hw = c.measureText(short(m)).width / 2, pad = 8; /* year label only where it clears both end labels; the tick stays */
+      if (x - hw >= L0 + c.measureText(short(months[0])).width + pad && x + hw <= L1 - c.measureText(short(months[last])).width - pad) c.fillText(short(m), x, ay); }); }
   const strand = (p, al, lw, col) => { const e = ey.get(p.a.fam); if (!e) return; const tx = e.x - e.r, ty = e.y, mxp = p.x + (tx - p.x) * .55; c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(p.x, p.y); c.bezierCurveTo(mxp, p.y, mxp, ty, tx, ty); c.stroke(); };
   c.globalCompositeOperation = dark ? "lighter" : "source-over";
   const base = dark ? .17 : .2;
