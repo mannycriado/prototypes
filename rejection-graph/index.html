@@ -544,6 +544,11 @@ svg text{font-family:var(--txt)}
   #play:hover{background:none;border-color:transparent}#play:active{background:var(--glass-bg)}
   #when{font:var(--t-cap);color:var(--ink2);width:3.4em}
 }
+/* Header grouping: byline, title and intro read as one block, then a clear breath before the chart */
+.mast>#intro{grid-column:1/-1;justify-self:start;align-self:start;margin:calc(-1 * var(--s-1)) 0 0;font:var(--t-body);color:var(--ink2)}
+.mast>#intro br{display:none}
+.mast{padding-bottom:var(--s-7)}
+@media(max-width:600px){.mast>#intro{margin-top:calc(-1 * var(--s-1));font:var(--t-body-sm)}.mast{padding-bottom:var(--s-6)}}
 </style>
 </head>
 <body class="pre">
