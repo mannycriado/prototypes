@@ -94,7 +94,7 @@
 /* glow blur for the Shimmer blooms (glass uses --glass-blur) */
 --blur-1:blur(6px);--blur-2:blur(8px);
 /* type: one size scale, three text roles (--ink primary, --ink2 secondary, --ink3 muted), weights 400/500/600 */
---fs-meta:12px;--fs-cap:13px;--fs-ui:15px;--fs-body:16px;--fs-fig-sm:17px;--fs-h3:12px;--fs-h2:22px;--fs-fig:34px;
+--fs-meta:12px;--fs-cap:13px;--fs-ui:15px;--fs-body:16px;--fs-h3:var(--fs-body);--fs-h2:22px;--fs-fig:34px;
 --fs-h1:clamp(36px,4.4vw,56px);--fs-end:clamp(30px,3.6vw,46px);--fs-close:clamp(22px,2.4vw,30px);
 --fs-micro:11px;--fs-fig-md:24px; /* canvas only: phone row labels, desktop flow figures */
 --lh-solid:1;--lh-tight:1.1;--lh-head:1.2;--lh-ui:1.3;--lh-snug:1.35;--lh-body:1.55;
@@ -104,8 +104,8 @@
 --t-title:500 var(--fs-end)/var(--lh-tight) var(--disp);
 --t-lead:400 var(--fs-close)/var(--lh-ui) var(--disp);
 --t-h2:500 var(--fs-h2)/var(--lh-head) var(--disp);
---t-h3:500 var(--fs-h3)/var(--lh-ui) var(--disp); /* card label: small caps, tracked (see .eyb-caps) */
---t-h4:500 var(--fs-fig-sm)/var(--lh-head) var(--disp);
+--t-h3:500 var(--fs-h3)/var(--lh-head) var(--disp); /* small titles (cards, tips, sign-off): body size, lifted by the display face, weight and full ink */
+--t-h4:var(--t-h3);
 --t-fig:400 var(--fs-fig)/var(--lh-solid) var(--disp);
 --t-fig-label:400 var(--fs-body)/var(--lh-snug) var(--txt);
 --t-fig-label-sm:400 var(--fs-body)/var(--lh-ui) var(--txt);
@@ -223,7 +223,7 @@ h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 .mast{border-bottom:0;padding:var(--s-8) 0 var(--s-3);align-items:last baseline}
 @media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-4)}#where .ctop{margin-bottom:var(--s-3)}#intro{line-height:var(--lh-snug)}
   /* phones: the intro sits in a second column beside the headline, bottoms aligned */
-  .mast{grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4)}.mast>h1{grid-column:1}#intro{grid-column:2;justify-self:start;align-self:end;font:var(--t-cap);margin-bottom:.3em}
+  .mast{grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4)}.mast>h1{grid-column:1}#intro{grid-column:2;justify-self:start;align-self:end;font:var(--t-body-sm);margin-bottom:.3em}
 }
 .byl{grid-column:1/-1;margin:0 0 calc(-1 * var(--s-2));font:var(--t-cap);color:var(--ink3)}.byl a{color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--rule2);transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}.byl a:hover{color:var(--ink);border-color:var(--ink3)}
 .kroles{position:absolute;z-index:var(--z-key);left:0;top:0;display:flex;flex-wrap:wrap;gap:var(--s-1);max-width:min(100%,var(--w-keys));padding:var(--s-2);border-radius:var(--r-ctl);background:var(--glass-pane);box-shadow:var(--card-sh);clip-path:inset(50%);opacity:0;pointer-events:none}
@@ -360,7 +360,7 @@ button.row{cursor:pointer}button.row:hover .nm{text-decoration:underline;text-de
 .row .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .sub,.row .fg small{font:var(--t-meta);color:var(--ink3);font-variant-numeric:tabular-nums}
 .row .fg{display:grid;gap:var(--s-h);justify-items:end;font:var(--t-num);color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
-#vcap b{font-weight:500;color:var(--ink)}
+#vcap{font:var(--t-body-sm);color:var(--ink2);text-wrap:balance}#vcap b{font-weight:500;color:var(--ink)} /* the answer line: a step above captions */
 .apps{list-style:none;margin:var(--s-4) 0 0;padding:var(--s-4) 0 0;border-top:1px solid var(--rule2);display:grid;gap:var(--s-3)}
 .apps li{font:var(--t-ui);color:var(--ink);display:grid;gap:var(--s-h)}
 .apps .d{color:var(--ink3);font:var(--t-meta);font-variant-numeric:tabular-nums}
@@ -429,9 +429,9 @@ svg text{font-family:var(--txt)}
 .end p{font:var(--t-lead);margin:0 0 var(--s-3);text-wrap:pretty}
 #endl span{display:block}
 #endl span:nth-child(3){font:var(--t-body);color:var(--ink2);margin-top:var(--s-3)}
-#endl span:first-child{font:var(--t-title);margin-bottom:var(--s-2);text-wrap:balance}
+#endl span:first-child{font:var(--t-title);letter-spacing:var(--ls-tight);margin-bottom:var(--s-2);text-wrap:balance}
 .foot{display:grid;gap:var(--s-4) var(--gut);align-items:start;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
-.foot h2{font:var(--t-h4);margin-bottom:var(--s-1)}
+.foot h2{font:var(--t-h2);margin-bottom:var(--s-1)}
 .foot p{margin:0;font:var(--t-cap);color:var(--ink3);max-width:80ch}
 .how{margin-top:var(--s-1)}.how p{margin-top:var(--s-1)}
 .how summary{display:inline-flex;align-items:center;gap:var(--s-1);min-height:var(--h-tap);font:var(--t-cap);color:var(--ink2);cursor:pointer;list-style:none}
@@ -510,12 +510,12 @@ svg text{font-family:var(--txt)}
 }
 /* Phones: the data leads. Headline stacks, the tally slides in only once the title is gone (or Play runs), and the chart's legend sits under it */
 @media(max-width:600px){
-  .mast{grid-template-columns:minmax(0,1fr);gap:var(--s-2)}.mast>h1,#intro{grid-column:1}#intro{align-self:start;justify-self:start;margin:0;font:var(--t-cap);color:var(--ink2)}#intro br{display:none}
+  .mast{grid-template-columns:minmax(0,1fr);gap:var(--s-2)}.mast>h1,#intro{grid-column:1}#intro{align-self:start;justify-self:start;margin:0;font:var(--t-body-sm);color:var(--ink2)}#intro br{display:none}
   #ttl{white-space:nowrap;font-size:min(36px,calc((100vw - 2 * var(--edge)) / 9.6))}#ttl br{display:none} /* one line: sized to the screen so "307 No's, 7 Yeses-ish" always fits */
   .hud{position:fixed;left:0;right:0;top:0;margin:0;transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .hud.on{transform:none;opacity:1}
   #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the summary line under it stays: it is the answer */
-  #where .ctop>:first-child{margin:0} #vcap{min-height:0;font:var(--t-cap);color:var(--ink2)} /* phones: the heading hides, its one-line answer stays */
+  #where .ctop>:first-child{margin:0} #vcap{min-height:0} /* phones: the heading hides, its one-line answer stays */
   .flw .key{top:var(--s-1);bottom:auto}.stage.used .key:not(.must){opacity:1}.key .kh{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must) .kh{opacity:0}
 }
 /* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
