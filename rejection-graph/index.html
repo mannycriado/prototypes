@@ -911,8 +911,14 @@ let lastPtr = "mouse"; addEventListener("pointerdown", e => { lastPtr = e.pointe
 const isTouch = e => (e.type === "click" ? lastPtr : e.pointerType) === "touch";
 
 function readColors() { const probe = document.createElement("i"); stage.appendChild(probe); const res = {}; for (const n of ["--ink","--ink2","--ink3","--bg","--rule","--gold","--sh1","--sh2","--sh3","--sh4", ...Object.keys(FAMS).map(k => "--c-" + k)]) { probe.style.color = `var(${n})`; res[n] = getComputedStyle(probe).color; } probe.remove(); colors = res;
-  SH = [1,2,3,4].map(i => (res["--sh" + i].match(/[\d.]+/g) || [0,0,0]).slice(0, 3).map(Number)); }
+  fcMemo?.clear?.(); SH = [1,2,3,4].map(i => (res["--sh" + i].match(/[\d.]+/g) || [0,0,0]).slice(0, 3).map(Number)); }
 const fc = k => colors["--c-" + k];
+// muted role color: applications without an interview settle to a quieter, part-desaturated version of their role
+// color once they've arrived, so the interviews and the role totals carry the color. m: 0 = full color, 1 = fully settled
+const MUTE_S = .62, MUTE_L = .82, fcMemo = new Map();
+const fcm = (k, m) => { if (m <= 0) return fc(k); const q = Math.round(Math.min(1, m) * 10) / 10, key = k + q; let v = fcMemo.get(key);
+  if (!v) { const [r, g, bl] = (fc(k).match(/[\d.]+/g) || [0, 0, 0]).map(Number), y = .3 * r + .59 * g + .11 * bl, s = MUTE_S * q, l = 1 - (1 - MUTE_L) * q;
+    v = `rgb(${[r, g, bl].map(c => Math.round((c + (y - c) * s) * l)).join(",")})`; fcMemo.set(key, v); } return v; };
 // the Shimmer palette, cycled: u runs 0..1 around pink → violet → teal → gold → pink
 let SH = [];
 const pal = u => { if (!SH.length) return colors["--ink"]; u = ((u % 1) + 1) % 1 * SH.length; const i = Math.floor(u), f = u - i, a = SH[i], z = SH[(i + 1) % SH.length]; return `rgb(${a.map((v, k) => Math.round(v + (z[k] - v) * f)).join(",")})`; };
@@ -1053,7 +1059,7 @@ function draw() {
   for (const l of links) {
     const on = f && (l.source.id === f.id || l.target.id === f.id);
     ctx.globalAlpha = f ? 0.42 + ((on ? 0.95 : 0.04) - 0.42) * fk : 0.42;
-    ctx.strokeStyle = fc(l.fam);
+    ctx.strokeStyle = fcm(l.fam, on ? 1 - fk : 1); // muted until its group is in focus
     ctx.lineWidth = (on ? 1.3 : 0.7 + (l.w-1)*0.4) / Math.sqrt(tr.k);
     ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
   }
@@ -1074,7 +1080,7 @@ function draw() {
     if (n.hub) { globe(n, ctx.globalAlpha); if (n === cur) { ctx.globalAlpha = 1; ctx.strokeStyle = colors["--ink"]; ctx.lineWidth = 2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 1/tr.k, 0, 7); ctx.stroke(); } continue; } // selected hub: outline sits flush on the globe, no gap
     const nr = n.iv ? n.r * (1 + .12 * breathe(n.ph || 0)) : n.r;
     if (n.iv && n !== cur) { const q = ripple(n.ph || 0), ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - q) * .55; ctx.strokeStyle = sheen(ctx, n.x, n.y, n.r + 16/tr.k, shimT() + .25 + (n.ph || 0) / 6.283); ctx.lineWidth = 1.2/tr.k; ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (4 + 12 * q)/tr.k, 0, 7); ctx.stroke(); ctx.globalAlpha = ga; }
-    ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fc(n.fam); // interviewed companies wear the sheen and breathe
+    ctx.fillStyle = n.iv ? sheen(ctx, n.x, n.y, nr, shimT() + .5 + (n.ph || 0) / 6.283) : fcm(n.fam, f && (n.id === f.id || adj.get(f.id)?.has(n.id)) ? 1 - fk : 1); // interviewed companies wear the sheen and breathe
     ctx.beginPath(); ctx.arc(n.x, n.y, nr, 0, 7); ctx.fill();
     if (n.iv && n !== cur) spark(ctx, n.x + n.r * .9, n.y - n.r * .9, Math.max(n.r * .8, 4 / tr.k), twk(n.ph || 0), ctx.globalAlpha);
     // one mark only: a thin ink ring means an interview; size alone shows repeat no's
@@ -1138,7 +1144,7 @@ function zoomTo(n) {
 cv.addEventListener("dblclick", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n) { if (sel !== n) select(n); zoomTo(n); } else fit(); });
 cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); select(findAt(e.clientX - r.left, e.clientY - r.top)); });
 function select(n, center) {
-  sel = n || null; hover = null; draw(); renderPanel(); renderLegend(); renderFlow();
+  sel = n || null; hover = null; if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
   if (n && center) zoomTo(n); else if (n) reveal(n);
   if (n && phoneW()) $("panel").scrollIntoView({block: "nearest", behavior: calm.matches ? "auto" : "smooth"});
 }
@@ -1197,7 +1203,7 @@ function renderCaption() {
   $("vcap").innerHTML = webOn()
     ? `Bigger dots said no more than once. A ring ${RING} is an interview.`
     : `Each dot is an application. A ring ${RING} is an interview.`;
-  $("fkey").textContent = ph ? "Tap a dot or a role for details" : "Hover a dot for details · click a role to highlight it";
+  $("fkey").textContent = ph ? (fPick ? `Tap ${SHORT[fPick]} again for details` : "Tap a role to highlight it, or a dot for details") : "Hover a dot for details · click a role to highlight it";
   $("wkey").textContent = ph ? "Tap a dot for details · pinch to zoom" : "Click a dot for details · drag to move · double-click to zoom";
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
@@ -1337,7 +1343,7 @@ function renderInterviews() {
 // ---------- flow ----------
 const hsh = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return ((x >>> 0) % 10000) / 10000; };
 const fcv = $("fcv"), fctx = fcv.getContext("2d"), ftip = $("ftip");
-let fpts = [], fhov = null, fends = [];
+let fpts = [], fhov = null, fends = [], fPick = null; // fPick: on phones the first tap on a role only highlights it; a second tap opens its details
 // flow motion: new dots grow in, hub counts roll, and focus dims ease in and out
 const fBorn = new Map(), fShow = {}, fTg = {}, fDl = {}; let fInit = false, fRaf = 0, ffk = 0, fLast = null, fLastSk = null;
 const lerp = (a, b, t) => a + (b - a) * t, easeOut = t => 1 - Math.pow(1 - t, 3);
@@ -1365,14 +1371,14 @@ function renderFlow() {
   const now = performance.now(), still = calm.matches; let busy = false; const seen = new Set();
   for (const p of fpts) { const k = p.a.ck + "|" + p.a.role + "|" + p.a.date + "|" + p.a.iv; seen.add(k);
     if (!fBorn.has(k)) fBorn.set(k, fInit && !still ? now : -1e9);
-    const t = Math.min(1, (now - fBorn.get(k)) / 400); p.g = easeOut(t); if (t < 1) busy = true; }
+    const age = now - fBorn.get(k), t = Math.min(1, age / 400); p.g = easeOut(t); p.m = Math.min(1, Math.max(0, (age - 700) / 1400)); if (t < 1 || p.m < 1) busy = true; }
   for (const k of fBorn.keys()) if (!seen.has(k)) fBorn.delete(k);
   for (const k of fams) { const tg = cnt[k] || 0; if (fInit && !still && fTg[k] != null && tg !== fTg[k]) { if (tg > fTg[k]) fDl[k] = {n: tg - fTg[k], t0: now}; else delete fDl[k]; } fTg[k] = tg; if (fDl[k] && now - fDl[k].t0 < DL_MS) busy = true; if (fShow[k] == null || still || !fInit) fShow[k] = tg; else { fShow[k] += (tg - fShow[k]) * .14; if (Math.abs(tg - fShow[k]) < .4) fShow[k] = tg; } if (fShow[k] !== tg) busy = true; }
   fInit = true;
   for (const e of fends) e.r = 3 + Math.sqrt(fShow[e.k] / mx) * HR;
   // each focus test captures its own values, so it still works while fading out after the selection clears
-  const fNow = fhov ? (ha => p => p.a === ha)(fhov.a) : sel ? (sel.hub ? (fm => p => p.a.fam === fm)(sel.fam) : (ck => p => p.a.ck === ck)(sel.ck)) : null;
-  const skNow = sel?.hub ? sel.fam : null, ftg = fNow ? 1 : 0;
+  const fNow = fhov ? (ha => p => p.a === ha)(fhov.a) : sel ? (sel.hub ? (fm => p => p.a.fam === fm)(sel.fam) : (ck => p => p.a.ck === ck)(sel.ck)) : fPick ? (fm => p => p.a.fam === fm)(fPick) : null;
+  const skNow = sel?.hub ? sel.fam : fPick, ftg = fNow ? 1 : 0;
   if (fNow) { fLast = fNow; fLastSk = skNow; }
   ffk = still ? ftg : ffk + (ftg - ffk) * .3; if (Math.abs(ftg - ffk) < .02) ffk = ftg; if (ffk !== ftg) busy = true;
   const focus = fNow || (ffk > 0 ? fLast : null), f = ffk;
@@ -1384,13 +1390,13 @@ function renderFlow() {
   const strand = (p, al, lw, col) => { const e = ey.get(p.a.fam); if (!e) return; const tx = e.x - e.r, ty = e.y, mxp = p.x + (tx - p.x) * .55; c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(p.x, p.y); c.bezierCurveTo(mxp, p.y, mxp, ty, tx, ty); c.stroke(); };
   c.globalCompositeOperation = dark ? "lighter" : "source-over";
   const base = dark ? .17 : .2;
-  for (const p of fpts) if (!p.a.iv && !(focus && focus(p))) strand(p, (focus ? lerp(base, .03, f) : base) * p.g, .8, fc(p.a.fam));
+  for (const p of fpts) if (!p.a.iv && !(focus && focus(p))) strand(p, (focus ? lerp(base, .03, f) : base) * p.g, .8, fcm(p.a.fam, p.m));
   c.globalCompositeOperation = "source-over";
-  if (focus) for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, lerp(base, .9, f) * p.g, lerp(.8, 1.3, f), fc(p.a.fam));
+  if (focus) for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, lerp(base, .9, f) * p.g, lerp(.8, 1.3, f), fcm(p.a.fam, p.m * (1 - f)));
   fIv = [];
   for (const p of fpts) if (p.a.iv) { const e = ey.get(p.a.fam); if (!e) continue; const on = !focus || focus(p), tx = e.x - e.r;
     fIv.push({x: p.x, y: p.y, tx, ty: e.y, mxp: p.x + (tx - p.x) * .55, g: p.g, col: fc(p.a.fam), sa: (on ? .95 : lerp(.95, .2, f)) * p.g, da: (on ? 1 : lerp(1, .2, f)) * p.g, ra: (on ? 1 : lerp(1, .4, f)) * p.g}); }
-  for (const p of fpts) { if (p.a.iv) continue; const on = !focus || focus(p); c.globalAlpha = (on ? 1 : lerp(1, .2, f)) * p.g; c.fillStyle = fc(p.a.fam); c.beginPath(); c.arc(p.x, p.y, (p.a.iv ? 4.5 : 2.4) * (.3 + .7 * p.g), 0, 7); c.fill();
+  for (const p of fpts) { if (p.a.iv) continue; const on = !focus || focus(p); c.globalAlpha = (on ? 1 : lerp(1, .2, f)) * p.g; c.fillStyle = fcm(p.a.fam, focus && on ? p.m * (1 - f) : p.m); /* highlighted dots get their full color back */ c.beginPath(); c.arc(p.x, p.y, (p.a.iv ? 4.5 : 2.4) * (.3 + .7 * p.g), 0, 7); c.fill();
   }
   const hl = fhov || (sel && !sel.hub && fNow && fpts.filter(fNow).length === 1 ? fpts.find(fNow) : null);
   if (hl) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.5; c.beginPath(); c.arc(hl.x, hl.y, 6, 0, 7); c.stroke(); }
@@ -1407,6 +1413,9 @@ function renderFlow() {
     { const dl = fDl[e.k], age = dl ? now - dl.t0 : 1e9; if (age < DL_MS) { const t = age / DL_MS, ga = c.globalAlpha; c.globalAlpha = ga * (t < .15 ? t / .15 : 1 - (t - .15) / .85); c.fillStyle = pal(shimT() + hsh(e.k)); c.font = `500 ${phone ? 10 : 13}px ${DISP}`; c.fillText("+" + dl.n, phone ? tx + slot + S[1] : tx + nw - S[1], by - (phone ? fs * .35 : fs * .8) - 14 * (1 - (1 - t) ** 3)); c.globalAlpha = ga; } }
     c.fillStyle = colors["--ink2"]; c.font = `${phone ? 11 : 13.5}px ${TXT}`;
     c.fillText(phone ? SHORT[e.k] : famName(e.k), tx + nw, e.y + (phone ? 13 : 1));
+    // picked on a phone: a ring on the hub and a "Details ›" cue under the name say a second tap opens more
+    if (phone && e.k === fPick && !sel) { c.globalAlpha = 1; c.strokeStyle = colors["--ink"]; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y, e.r + 3, 0, 7); c.stroke();
+      c.fillStyle = colors["--ink"]; c.font = `500 11px ${TXT}`; c.fillText("Details ›", tx, e.y + 28); }
   }
   c.globalAlpha = 1;
   if (busy && !fRaf) fRaf = requestAnimationFrame(() => { fRaf = 0; renderFlow(); });
@@ -1455,7 +1464,9 @@ const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Inte
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
-fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top); if (en) return pickHub(en.k); const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
+fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top);
+  if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); return; }
+  if (en) return pickHub(en.k); if (fPick) { fPick = null; renderCaption(); } const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
 
 // ---------- month by month ----------
 let hhov = null, hring = null, histGeo = null, histPrev = null; // histPrev: last month drawn and where its marker sat, so the next step glides
