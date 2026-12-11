@@ -1290,7 +1290,7 @@ cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), n = fi
   if (n?.hub && phoneW() && isTouch(e) && wPick?.id !== n.id && sel?.id !== n.id) { wPick = n; sel = null; hover = null; renderPanel(); renderCaption(); draw(); return; }
   select(n); });
 function select(n, center) {
-  if (n) userTL = true; sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
+  if (n) { userTL = true; epGone = true; epSync(); } sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
   if (n && center) zoomTo(n); else if (n) reveal(n);
   if (n && phoneW()) focusLift(n);
 }
@@ -1793,7 +1793,7 @@ rng.addEventListener("pointerdown", e => { if (timer) stop(); if (e.pointerType 
   const go = ev => { const v = rngAt(ev.clientX); if (v !== +rng.value) { rng.value = v; rng.dispatchEvent(new Event("input", {bubbles: true})); } }; go(e);
   const mv = ev => go(ev), up = () => { rng.removeEventListener("pointermove", mv); rng.removeEventListener("pointerup", up); rng.removeEventListener("pointercancel", up); };
   rng.addEventListener("pointermove", mv); rng.addEventListener("pointerup", up); rng.addEventListener("pointercancel", up); });
-rng.addEventListener("keydown", () => { if (timer) stop(); });
+rng.addEventListener("keydown", e => { if (timer && e.key.toLowerCase() !== "k") stop(); });
 rng.addEventListener("input", () => { userTL = true; const v = Math.round(+rng.value); if (v === cut && timer) return; cut = v; build(); });
 // Play: the thumb and the filled track slide from month to month instead of stepping
 let rngRaf = 0;
@@ -1867,9 +1867,9 @@ playB.addEventListener("click", () => { userTL = true; play(); });
     const go = () => { if (done || !vis || !scrolled) return; done = true; if (!userTL && !timer) { play(true); autoP = true; } };
     const io = new IntersectionObserver(es => { const r = es[0].intersectionRatio; vis = r >= .5; if (r < .15 && autoP && timer) toToday(); go(); }, {threshold: [0, .15, .5]}); io.observe(stage);
     addEventListener("scroll", () => requestAnimationFrame(go), {passive: true}); } }
-document.addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input,textarea,select,[contenteditable]")) return;
-  const k = e.key.toLowerCase(), inStage = e.target.closest?.("#stage") && !e.target.closest("button,a");
-  if (k === "k" || (k === " " && inStage)) { e.preventDefault(); userTL = true; play(true); } });
+/* K plays or pauses, but only while focus is in the chart section, so a stray key elsewhere never starts it (WCAG 2.1.4) */
+document.addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== "k" || !e.target.closest?.("#where") || e.target.closest("textarea,select,[contenteditable]")) return;
+  e.preventDefault(); userTL = true; play(true); });
 $("eplayb").addEventListener("click", () => { userTL = true; play(); playB.focus({preventScroll: true}); });
 
 
