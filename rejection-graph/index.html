@@ -129,6 +129,10 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 /* the Shimmer: only the interviews get it. An iridescent sweep (pink, violet, teal, gold) that slowly drifts */
 .ring{stroke:url(#shim)}
 .shw{position:relative;display:inline-block}
+/* the yes count wears the Shimmer and breathes: the soapy colours drift slowly through the digits */
+.yn{background:linear-gradient(100deg,var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+@media(prefers-reduced-motion:no-preference){.yn{animation:ynbreathe 6s ease-in-out infinite}}
+@keyframes ynbreathe{0%,100%{background-position:0% 50%;filter:brightness(1)}50%{background-position:100% 50%;filter:brightness(1.15)}}
 .ivb svg,#hsvg{overflow:visible}
 .ivb{position:relative}
 /* odometer digits: a hidden placeholder keeps the baseline, the strip slides inside a clip */
@@ -489,7 +493,7 @@ svg text{font-family:var(--txt)}
 <main class="sheet">
 <header class="mast">
   <p class="byl"><a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a> · designer</p>
-  <h1 id="ttl">307 No's, <br><span>7 Yeses-ish</span></h1>
+  <h1 id="ttl">307 No's, <br><span><span class="yn">7</span> Yeses-ish</span></h1>
   <p id="intro">Every answer since Jul 2025. <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
@@ -1662,7 +1666,7 @@ function load(rows, label) {
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
   needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; loaded = true; rng.value = cut; rng.style.setProperty("--p", "100%"); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
-  $("ttl").innerHTML = `${APPS.length} No's, <br><span class="shw"><span>${INTS.length} Yeses-ish</span></span>`;
+  $("ttl").innerHTML = `${APPS.length} No's, <br><span class="shw"><span><span class="yn">${INTS.length}</span> Yeses-ish</span></span>`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span>`;
   build();
 }
