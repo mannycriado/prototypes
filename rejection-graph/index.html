@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rejection, plotted</title>
+<title>I've applied to 314 design jobs. 7 said yes-ish.</title>
 <meta name="description" content="Every job application I sent from Jul 2025 on that got an answer: 307 no's and 7 interviews, drawn as a flow by role type, a web of companies and a month-by-month line.">
 <meta name="claude:search" content="An editorial data poster of one designer's job search: 307 rejections and 7 interviews. A flow chart sends each application by date to its role type, a switchable network web ties companies to role types, and a month-by-month line chart plays back the search, and the 7 interviews get their own cards.">
-<meta property="og:title" content="Rejection, plotted">
-<meta name="twitter:title" content="Rejection, plotted">
-<meta property="og:description" content="307 no's, 7 yeses-ish. Every application that got an answer since Jul 2025, drawn as a flow, a web and a timeline.">
+<meta property="og:title" content="I've applied to 314 design jobs. 7 said yes-ish.">
+<meta name="twitter:title" content="I've applied to 314 design jobs. 7 said yes-ish.">
+<meta property="og:description" content="307 no's, 7 interviews. Every application that got an answer since Jul 2025, drawn as a flow, a web and a timeline.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://manny-job-search.netlify.app/og.png">
 <meta property="og:url" content="https://manny-job-search.netlify.app/">
@@ -136,7 +136,7 @@ table.sr-only{display:block}
 @media(max-width:999px){:root{--cols:6;--gut:var(--s-5)}}
 @media(max-width:600px){:root{--cols:4;--gut:var(--s-4);--fs-fig:28px}}
 .mast,.ctop,.duo,.end,.foot{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
-.mast>h1{grid-column:1/span 4}
+.mast>h1{grid-column:1/span 5}@media(min-width:601px){#ttl .t1>span{display:block;white-space:nowrap}#ttl br{display:none}} /* three set lines: "I've applied to / 314 design jobs. / 7 said yes-ish." */
 #intro{grid-column:8/-1;justify-self:end;max-width:none}
 .stats{grid-column:span 5;justify-self:end;display:grid;grid-template-columns:repeat(2,auto);gap:var(--s-2) var(--s-6)}
 .ctop>:first-child{grid-column:1/span 5}.ctop>.tools{grid-column:6/-1;justify-self:end}
@@ -531,7 +531,7 @@ svg text{font-family:var(--txt)}
 /* Phones: the data leads. Headline stacks, the tally slides in only once the title is gone (or Play runs), and the chart's legend sits under it */
 @media(max-width:600px){
   .mast{grid-template-columns:minmax(0,1fr);gap:var(--s-2)}.mast>h1,#intro{grid-column:1}#intro{align-self:start;justify-self:start;margin:0;font:var(--t-body-sm);color:var(--ink2)}#intro br{display:none}
-  #ttl{white-space:nowrap;font-size:min(36px,calc((100vw - 2 * var(--edge)) / 9.6))}#ttl br{display:none} /* one line: sized to the screen so "307 No's, 7 Yeses-ish" always fits */
+  #ttl{white-space:nowrap;font-size:min(36px,calc((100vw - 2 * var(--edge)) / 16))} /* two lines, each kept whole: sized to the screen so "I've applied to 314 design jobs." always fits */
   #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the summary line under it stays: it is the answer */
   #where .ctop>:first-child{margin:0} #vcap{min-height:calc(2em * var(--lh-snug))} /* two lines held: the live tally and the answer differ in length, and the page must not shift under the nav */ /* phones: the heading hides, its one-line answer stays */
   .flw .key{top:var(--s-1);bottom:auto}.stage.used .key:not(.must){opacity:1}.key .kh{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must) .kh{opacity:0}
@@ -554,7 +554,7 @@ svg text{font-family:var(--txt)}
 <main class="sheet">
 <header class="mast">
   <p class="byl"><a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a> · Senior Visual Designer</p>
-  <h1 id="ttl">307 No's, <br><span><span class="yn">7</span> Yeses-ish</span></h1>
+  <h1 id="ttl"><span class="t1"><span>I've applied to</span> <span>314 design jobs.</span></span> <br><span><span class="yn">7</span> said yes-ish.</span></h1>
   <p id="intro"><span class="il">Every answer since Jul 2025.</span><span class="is">Since Jul ’25.</span> <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
@@ -1777,7 +1777,8 @@ function load(rows, label) {
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
   needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; if (!loaded && months.includes(HS.get("month"))) { cut = months.indexOf(HS.get("month")); userTL = true; } loaded = true; rng.value = cut; rng.style.setProperty("--p", Math.max(0, cut + 1) / months.length * 100 + "%"); markIv(); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
-  $("ttl").innerHTML = `${APPS.length} No's, <br><span class="shw"><span><span class="yn">${INTS.length}</span> Yeses-ish</span></span>`;
+  $("ttl").innerHTML = `<span class="t1"><span>I've applied to</span> <span>${APPS.length + INTS.length} design jobs.</span></span> <br><span class="shw"><span><span class="yn">${INTS.length}</span> said yes-ish.</span></span>`; // says what this is with no other context; counts stay live from the sheet
+  document.title = `I've applied to ${APPS.length + INTS.length} design jobs. ${INTS.length} said yes-ish.`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span>`;
   build();
 }
