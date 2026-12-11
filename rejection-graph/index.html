@@ -307,7 +307,7 @@ svg text{font-family:var(--txt)}
 .end p{font:var(--t-lead);margin:0 0 var(--s-3);text-wrap:pretty}
 #endl span{display:block}
 #endl span:first-child{font:var(--t-title);margin-bottom:var(--s-2);text-wrap:balance}
-.foot{display:grid;gap:var(--s-4) var(--gut);align-items:end;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
+.foot{display:grid;gap:var(--s-4) var(--gut);align-items:start;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
 .foot h2{font:var(--t-h4);margin-bottom:var(--s-1)}
 .foot p{margin:0;font:var(--t-cap);color:var(--ink3);max-width:80ch}
 /* Motion. Overlays and views animate their persistent container (it restarts each time [hidden] or display flips), never content that re-renders.
@@ -348,8 +348,10 @@ svg text{font-family:var(--txt)}
   .ivb .sweep{animation:sweep 700ms var(--ease) both;animation-delay:120ms}
   .ivb .pt{transform-box:fill-box;transform-origin:center;animation:ptpop var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 70ms + 200ms)}
 }
-.sig{font:var(--t-h4);color:var(--ink2);margin:0;text-align:right}
-.sig>span{display:block;margin-top:var(--s-1);font:var(--t-cap);color:var(--ink3)}
+/* credit: a heading line that sits level with "About the data", then one item per line */
+.sig{text-align:right}
+.sig .by{font:var(--t-h4);color:var(--ink2);margin:0 0 var(--s-1);max-width:none}
+.sig ul{list-style:none;margin:0;padding:0;font:var(--t-cap);color:var(--ink3)}
 .sig a{color:inherit}
 @media(max-width:600px){.sig{text-align:left}}
 @media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
@@ -422,7 +424,14 @@ svg text{font-family:var(--txt)}
     <h2>About the data</h2>
     <p>From my own Application Pipeline sheet. A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p>
   </div>
-  <p class="sig">Made by Manny Criado.<span>Data as of <span id="asof">Dec 10, 2026</span>. Chart habits from <a href="https://www.reddit.com/r/dataisbeautiful/" target="_blank" rel="noopener">r/dataisbeautiful</a>, shimmer from Annihilation</span></p>
+  <div class="sig">
+    <p class="by">Made by Manny Criado</p>
+    <ul>
+      <li>Data as of <span id="asof">Dec 10, 2026</span></li>
+      <li>Chart habits from <a href="https://www.reddit.com/r/dataisbeautiful/" target="_blank" rel="noopener">r/dataisbeautiful</a></li>
+      <li>Shimmer from Annihilation</li>
+    </ul>
+  </div>
 </footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
