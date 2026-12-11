@@ -1828,6 +1828,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
     chip.style.setProperty("--mx", x + "px"); chip.style.setProperty("--mw", P + free * gr[k] / sum + "px");
     if (chipK < 0) requestAnimationFrame(() => chip.classList.add("ready")); chipK = k; };
   new ResizeObserver(() => { if (chipK < 0) return; chip.classList.remove("ready"); placeChip(chipK); requestAnimationFrame(() => requestAnimationFrame(() => chip.classList.add("ready"))); }).observe(pill); // the pill resizes as Play opens: the chip follows it frame by frame, no spring chase
+  new MutationObserver(() => placeChip(chipK)).observe(nav, {attributes: true, attributeFilter: ["class"]}); // Play on/off changes the tab shares: the chip springs to the new size
   let lock = -1, lt = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { lock = -1; spy(); }, 160); };
   tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); const bh = calm.matches ? "auto" : "smooth";
     if (i === 0) { /* Where: lift the chart clear of this nav, as long as its controls stay below the totals bar */
