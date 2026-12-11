@@ -2,7 +2,7 @@
 <html lang="en" data-mc="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>307 No's, 7 Yeses-ish · My job search, in data</title>
 <meta name="description" content="Every job application I sent from Jul 2025 on that got an answer: 307 no's and 7 interviews, drawn as a flow by role type, a web of companies and a month-by-month line.">
 <meta name="claude:search" content="An editorial data poster of one designer's job search: 307 rejections and 7 interviews. A flow chart sends each application by date to its role type, a switchable network web ties companies to role types, and a month-by-month line chart plays back the search. Search, filters, light and dark.">
@@ -183,6 +183,26 @@ h1{font:var(--t-display);letter-spacing:-.02em}
   .epburst::before{animation:epglow 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
   .epburst::after{animation:epring 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
 }
+/* phone nav: a glass pill of section tabs pinned to the bottom (the current one fills and shows its name), with Play/Pause
+   in its own disc beside it. It rides in over the charts and leaves the title and the closing note clear. */
+.mnav{display:none}
+@media(max-width:600px){
+  .mnav{display:flex;position:fixed;z-index:20;left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
+    transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
+  .mnav.on{transform:none;opacity:1;pointer-events:auto}
+  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-float);background:var(--glass-sheen),rgba(24,24,24,.86);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-hi),var(--card-sh)}
+  .mt{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);transition:background-color var(--d-base) var(--ease),color var(--d-base) var(--ease),flex-grow var(--d-base) var(--ease)}
+  .mt .i{width:20px;height:20px;flex:none}
+  .mt span{display:none}
+  .mt.on{flex-grow:2.2;background:var(--glass-bg-on);color:var(--ink);box-shadow:var(--glass-hi)}
+  .mt.on span{display:inline}
+  .mt .shr{stroke:url(#shim)}
+  .mplay{--bh:56px;width:56px;height:56px;padding:0;border-radius:var(--r-float);flex:none;background:var(--glass-sheen),rgba(24,24,24,.86)}
+  .mplay svg.i{width:18px;height:18px;fill:currentColor;stroke-width:1}
+  .foot{padding-bottom:calc(var(--s-4) + env(safe-area-inset-bottom))}
+  #where,#months,#ivp{scroll-margin-top:var(--s-4)}
+}
+@media(max-width:600px) and (prefers-reduced-motion:reduce){.mnav,.mt{transition:none}}
 .btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .btn.ghost:hover{background:var(--glass-sheen),var(--glass-bg);border-color:var(--glass-line-h)}
 /* icons: one set (lucide-style line icons), one size and stroke, colored by their text */
@@ -392,7 +412,7 @@ svg text{font-family:var(--txt)}
   <p id="intro">Every application that got an answer since Jul 2025. Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
-<section class="band viz" aria-labelledby="vh">
+<section class="band viz" id="where" aria-labelledby="vh">
   <div class="ctop">
     <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
     <div class="tools"><div class="seg" role="group" aria-label="Chart layout"><span class="thumb" aria-hidden="true"></span><button type="button" data-v="flow" aria-pressed="true" title="Flow"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c8 0 9 7 16 7"/><path d="M3 12h16"/><path d="M3 19c8 0 9-7 16-7"/><circle cx="20" cy="12" r="1.6"/></svg><span class="lb">Flow</span></button><button type="button" data-v="web" aria-pressed="false" title="Web"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg><span class="lb">Web</span></button></div>
@@ -409,7 +429,7 @@ svg text{font-family:var(--txt)}
   </div>
   <table class="sr-only" id="srt"></table>
 </section>
-<section class="band tl" aria-labelledby="th">
+<section class="band tl" id="months" aria-labelledby="th">
   <div class="tlh"><h2 id="th">No's by month</h2><span class="ikey"><svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg> = interview</span></div>
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg><div class="ftip" id="htip" hidden></div></div>
   <div class="duo">
@@ -444,6 +464,14 @@ svg text{font-family:var(--txt)}
     </ul>
   </div>
 </footer>
+<nav class="mnav" id="mnav" aria-label="Sections">
+  <div class="mpill glass">
+    <a class="mt" href="#where" data-s="where"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c8 0 9 7 16 7"/><path d="M3 12h16"/><path d="M3 19c8 0 9-7 16-7"/><circle cx="20" cy="12" r="1.6"/></svg><span>Where</span></a>
+    <a class="mt" href="#months" data-s="months"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>When</span></a>
+    <a class="mt" href="#ivp" data-s="ivp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" class="shr"/></svg><span>Interviews</span></a>
+  </div>
+  <button class="btn mplay" id="mplay" type="button" aria-label="Play the timeline" aria-pressed="false"></button>
+</nav>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
@@ -1489,19 +1517,33 @@ syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv
 const rng = $("rng"), playB = $("play");
 rng.addEventListener("input", () => { cut = +rng.value; build(); });
 let timer = null;
-const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline"; };
+const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
+  { const m = $("mplay"); if (m) { m.innerHTML = on ? ICON.pause : ICON.play; m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); } } };
 const stop = () => { clearInterval(timer); timer = null; setPlay(false); };
-const play = () => {
+const play = (stay = false) => { // stay: don't scroll the chart into view (the phone nav plays from wherever you are)
   if (timer) return stop();
   sel = null; hover = null;
   if (cut >= months.length - 1) { cut = -1; rng.value = -1; }
   build(); setPlay(true);
   // bring the heading row (where Play lives) and the chart into view together
-  { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
+  if (!stay) { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
     window.scrollTo({top: scrollY + top - Math.max(S[4], (innerHeight - h) / 2), behavior: calm.matches ? "auto" : "smooth"}); }
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; rng.value = cut; build(); if (webOn()) setTimeout(fit, 250); }, calm.matches ? 1200 : 650);
 };
-playB.addEventListener("click", play);
+playB.addEventListener("click", () => play());
+// Phone nav: section tabs that follow the scroll, and Play/Pause that works from anywhere on the page
+{ const nav = $("mnav"), mp = $("mplay"), tabs = [...nav.querySelectorAll(".mt")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
+  mp.innerHTML = ICON.play; mp.addEventListener("click", () => play(true));
+  tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); secs[i].scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); }));
+  let q = 0; const spy = () => { q = 0; const vh = innerHeight;
+    nav.classList.toggle("on", secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
+    let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; });
+    tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
+  addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
+  // On phones, nobody should scroll past empty charts: the first time the chart is half on screen the timeline plays itself
+  // (with reduced motion it just shows where things ended up)
+  if (matchMedia("(max-width:600px)").matches) { const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
+      if (cut >= 0 || timer) return; if (calm.matches) { cut = months.length - 1; rng.value = cut; build(); } else play(true); }, {threshold: .5}); io.observe(stage); } }
 const epBurst = () => { const eb = document.querySelector("#eplayb .eb"); if (!eb) return;
   const a = eb.getBoundingClientRect(), d = document.createElement("div");
   d.className = "epburst"; d.setAttribute("aria-hidden", "true");
