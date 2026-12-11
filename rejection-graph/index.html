@@ -162,9 +162,9 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .btn,.seg{position:relative;isolation:isolate}
 .btn::before,.btn::after,.seg::before,.seg::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
 .btn::after,.seg::after{padding:1px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.btn::before,.seg::before{z-index:-1;inset:0;filter:blur(12px)}
+.btn::before,.seg::before{z-index:-1;inset:2px;filter:blur(6px)}
 @keyframes shwin{0%{opacity:0}12%{opacity:1}55%{opacity:.9}100%{opacity:0}}
-@keyframes shbloom{0%{opacity:0}12%{opacity:.5}100%{opacity:0}}
+@keyframes shbloom{0%{opacity:0}12%{opacity:.3}100%{opacity:0}}
 @keyframes shsweep{from{--sha:0deg}to{--sha:300deg}}
 .btn.won::after,.seg.won::after{animation:shwin 1.2s var(--ease) both}
 .btn.won::before,.seg.won::before{animation:shbloom 1.2s var(--ease) both}
@@ -175,10 +175,10 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 /* the big Play gets the same reward: the button hides at once, so a stand-in (.epburst) blooms where it was and fades */
 .epburst{position:fixed;z-index:3;pointer-events:none;border-radius:50%}
 .epburst::before,.epburst::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
-.epburst::before{filter:blur(18px);animation:shbloom 1s var(--ease) both}
+.epburst::before{filter:blur(8px);animation:shbloom 1s var(--ease) both}
 .epburst::after{inset:-2px;padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:shwin 1s var(--ease) both}
-@keyframes epglow{0%{opacity:0;transform:scale(.9)}15%{opacity:.6}100%{opacity:0;transform:scale(1.6)}}
-@keyframes epring{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+@keyframes epglow{0%{opacity:0;transform:scale(.95)}15%{opacity:.4}100%{opacity:0;transform:scale(1.2)}}
+@keyframes epring{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
 @media(prefers-reduced-motion:no-preference){
   .epburst::before{animation:epglow 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
   .epburst::after{animation:epring 1s var(--ease) both,shsweep 1s cubic-bezier(.2,.7,.2,1) both}
@@ -472,7 +472,7 @@ svg text{font-family:var(--txt)}
   #play.won svg{animation:playglow 1.2s var(--ease) both}
   #when{font:var(--t-cap);color:var(--ink2);width:3.4em}
 }
-@keyframes playglow{0%{filter:drop-shadow(0 0 0 transparent)}25%{filter:drop-shadow(0 0 6px var(--sh2)) drop-shadow(0 0 2px var(--sh4))}100%{filter:drop-shadow(0 0 0 transparent)}}
+@keyframes playglow{0%{filter:drop-shadow(0 0 0 transparent)}25%{filter:drop-shadow(0 0 3px var(--sh2)) drop-shadow(0 0 1px var(--sh4))}100%{filter:drop-shadow(0 0 0 transparent)}}
 @media(max-width:600px) and (prefers-reduced-motion:reduce){.hud{transition:none}#play.won svg{animation:none}}
 </style>
 </head>
