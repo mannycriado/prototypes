@@ -191,7 +191,7 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .hud>span{display:flex;align-items:baseline;gap:var(--s-1);white-space:nowrap}
 .hud b{position:relative;font:500 14px/1 var(--disp);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .hud i{font:var(--t-cap);font-style:normal;color:var(--ink3)}
-@media(max-width:600px){.hud{gap:var(--s-4)}.hud b{font-size:13px}.hud i{font:var(--t-meta)}}
+@media(max-width:600px){.hud{justify-content:space-between;gap:var(--s-2)}.hud b{font-size:13px}.hud i{font:var(--t-meta)}} /* phones: one line, spread edge to edge */
 /* phone nav: a glass pill of section tabs pinned to the bottom (the current one fills and shows its name), with Play/Pause
    in its own disc beside it. It rides in over the charts and leaves the title and the closing note clear. */
 .mnav{display:none}
