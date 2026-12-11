@@ -157,6 +157,24 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:var(--s-2)}
 /* the raised chip is one element that slides to whichever side is pressed */
 .seg .thumb{position:absolute;top:var(--s-h);bottom:var(--s-h);left:0;width:var(--tw,0);transform:translateX(var(--tx,0));border-radius:var(--r-ctl);background:var(--btn-on);box-shadow:var(--chip-sh);pointer-events:none}
 .stage{position:relative}
+.eplay{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none}
+.eplay[hidden]{display:none}
+.stage[data-view=flow] .eplay{right:var(--dock,0)}
+#eplayb{pointer-events:auto;display:grid;justify-items:center;gap:var(--s-2);padding:var(--s-4);background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;border-radius:var(--r-card,16px)}
+#eplayb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.eb{position:relative;display:grid;place-items:center;width:clamp(84px,9vw,112px);aspect-ratio:1;margin-bottom:var(--s-2);border-radius:50%;background:var(--btn);transition:transform var(--d-base) var(--ease),background-color var(--d-fast)}
+.eb::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:2px;background:conic-gradient(var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.eb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid var(--sh2);opacity:0}
+.eb svg{width:38%;height:38%;margin-left:6%;fill:var(--ink)}
+#eplayb:hover .eb{transform:scale(1.05);background:var(--btn-h)}
+#eplayb:active .eb{transform:scale(.97)}
+.el{font:500 var(--fs-h3) var(--disp)}
+.ec{font-size:var(--fs-cap);color:var(--ink2)}
+@media(prefers-reduced-motion:no-preference){
+  .eb::before{animation:spin 6s linear infinite}
+  .eb::after{animation:eping 2.6s var(--ease) infinite}
+  @keyframes eping{0%{opacity:.6;transform:scale(.82)}100%{opacity:0;transform:scale(1.12)}}
+}
 .view{position:relative;height:min(76vh,740px);min-height:440px;background:var(--bg);border-radius:var(--r-stage)}
 .view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage[data-view=flow] #fig,.stage[data-view=web] #flw{display:none}
@@ -307,7 +325,7 @@ svg text{font-family:var(--txt)}
     <div class="view graph" id="fig"><canvas id="cv" role="img" aria-label="Network of companies tied to role types"></canvas><span class="key" id="wkey"></span>
       <div class="zb" role="group" aria-label="Zoom"><button class="btn" id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button class="btn" id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button><button class="btn" id="fitb" type="button" aria-label="Fit everything in view" title="Fit everything in view"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div></div>
     
-    <div class="eplay" id="eplay"><button class="btn" id="eplayb" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>Play the timeline</button><p id="eplayc"></p></div>
+    <div class="eplay" id="eplay"><button id="eplayb" type="button"><span class="eb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.52.85l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg></span><span class="el">Play the timeline</span><span class="ec" id="eplayc"></span></button></div>
     <aside class="card" id="panel" hidden aria-live="polite"></aside>
   </div>
   <table class="sr-only" id="srt"></table>
@@ -999,7 +1017,7 @@ function renderWeek(vis) {
   // nothing changed (a repeat render in the same frame): keep the bars, and any easing already under way
   if (wkPrev && !ENTER.wk && wkPrev.H2 === H2 && wkPrev.W2 === W2 && wkPrev.cnt === cnt.join() && svg.childElementCount) return;
   svg.innerHTML = `<line x1="0" x2="${W2}" y1="${H2 - b}" y2="${H2 - b}" stroke="var(--rule)"/>` + order.map((d, i) => {
-    const h = cnt[d] / mx * (H2 - t - b), x = slot * (i + .5), top = H2 - b - h, on = d === hi;
+    const h = cnt[d] / mx * (H2 - t - b), x = slot * (i + .5), top = H2 - b - h, on = d === hi && cnt[d] > 0;
     return `<rect${ENTER.wk ? ` class="gr" style="--i:${i}"` : ""} x="${x - bw/2}" y="${top}" width="${bw}" height="${h}" rx="${R_BAR}" fill="${on ? "var(--gold)" : "var(--ink3)"}" opacity="${on ? 1 : .55}"/><text class="n${on ? " hi" : ""}${ENTER.wk ? " gn" : ""}"${ENTER.wk ? ` style="--i:${i}"` : ""} x="${x}" y="${top - S[2]}" text-anchor="middle">${on ? `<tspan class="up">▲</tspan> ` : ""}${cnt[d]}</text><text x="${x}" y="${H2 - S[1]}" text-anchor="middle">${slot < 36 ? D[d][0] : D[d].slice(0,3)}</text>`;
   }).join("");
   if (wkPrev && wkPrev.H2 === H2 && wkPrev.W2 === W2 && !ENTER.wk && !calm.matches) {
@@ -1156,6 +1174,7 @@ function renderFlow() {
   c.font = `600 ${phone ? 19 : 24}px ${DISP}`; const slotW = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width;
   c.font = `${phone ? 12 : 13.5}px ${TXT}`; const labW = Math.max(0, ...ORDER.map(k => c.measureText(phone ? SHORT[k] : famName(k)).width));
   const NX = W2 - (3 + (phone ? 9 : 13) + (phone ? S[2] : S[3]) + slotW + (phone ? S[1] : S[2]) + labW + (phone ? S[2] : S[3]));
+  $("stage").style.setProperty("--dock", Math.round(W2 - NX + (phone ? S[1] : S[3])) + "px");
   const mi = new Map(months.map((m, i) => [m, i])), span = Math.max(1, months.length);
   const X = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return L0 + (i + (dd - .5) / 31) / span * (L1 - L0); };
   const cnt = {}; for (const a of data) cnt[a.fam] = (cnt[a.fam]||0) + 1;
@@ -1370,7 +1389,7 @@ syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv
 const rng = $("rng"), playB = $("play");
 rng.addEventListener("input", () => { cut = +rng.value; build(); });
 let timer = null;
-const setPlay = on => { if (playing && !on) playEnd = performance.now(); playing = on; playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline"; };
+const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline"; };
 const stop = () => { clearInterval(timer); timer = null; setPlay(false); };
 const play = () => {
   if (timer) return stop();
