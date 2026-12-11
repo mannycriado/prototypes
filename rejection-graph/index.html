@@ -1146,8 +1146,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && sel) { sel
 function renderStats(vis) {
   const iv = intsNow(), cos = new Set([...vis, ...iv].map(a => a.ck));
   const st = $("stats"); if (!st.querySelector("b")) st.innerHTML = `<span><b></b> no's</span> <span><b></b> interviews</span> <span><b></b> companies</span> <span><b></b> months</span>`;
-  const sb = st.querySelectorAll("b"); odo(sb[0], vis.length, "sno", true); odo(sb[1], iv.length, "siv", true); odo(sb[2], cos.size, "sco"); odo(sb[3], cut + 1, "smo");
-  const hb = $("hud").querySelectorAll(":scope>span>b"); hb[0].textContent = cut < 0 ? "Start" : `${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}`; odo(hb[1], vis.length, "hno", true); odo(hb[2], iv.length, "hiv", true); odo(hb[3], cos.size, "hco");
+  const sb = st.querySelectorAll("b"); odo(sb[0], vis.length, "sno", true); odo(sb[1], iv.length, "siv", true); odo(sb[2], cos.size, "sco", true); odo(sb[3], cut + 1, "smo");
+  const hb = $("hud").querySelectorAll(":scope>span>b"); hb[0].textContent = cut < 0 ? "Start" : `${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}`; odo(hb[1], vis.length, "hno", true); odo(hb[2], iv.length, "hiv", true); odo(hb[3], cos.size, "hco", true);
 }
 function renderIntro() {
   $("intro").innerHTML = months.length ? `Every answer since ${fmtM(months[0])}.<br>Silence counts as a no.` : ""; // fixed length: the totals line under it does the counting
