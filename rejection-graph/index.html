@@ -1323,21 +1323,24 @@ function renderHist() {
     ${ivm}
     <text class="hl" x="${cx + (anchor === "end" ? -S[2] : anchor === "start" ? S[2] : 0)}" y="${HM.t - S[3]}" text-anchor="${anchor}">${esc(lab)}</text>${ticks}`;
 }
-{ const h = $("hist"); let down = false, lastPT = "";
-  const pick = e => { const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { cut = i; $("rng").value = i; build(); } };
-  h.addEventListener("pointerdown", e => { lastPT = e.pointerType; if (e.pointerType === "touch") return; const r = h.getBoundingClientRect(); if (ringAt(e.clientX - r.left, e.clientY - r.top)) return; down = true; h.setPointerCapture(e.pointerId); pick(e); });
-  h.addEventListener("click", e => { if ((e.pointerType || lastPT) !== "touch") return; const r = h.getBoundingClientRect(), g = ringAt(e.clientX - r.left, e.clientY - r.top, 20); if (g || hring) return showRing(g); pick(e); });
+{ const h = $("hist"); let down = false, lastPT = "", t0 = null, dragged = false;
+  const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { cut = i; $("rng").value = i; build(); } };
+  h.addEventListener("pointerdown", e => { lastPT = e.pointerType; if (e.pointerType === "touch") { t0 = {x: e.clientX, y: e.clientY, id: e.pointerId}; dragged = false; return; } const r = h.getBoundingClientRect(); if (ringAt(e.clientX - r.left, e.clientY - r.top)) return; down = true; h.setPointerCapture(e.pointerId); pick(e); });
+  h.addEventListener("click", e => { if ((e.pointerType || lastPT) !== "touch" || dragged) return; const r = h.getBoundingClientRect(), g = ringAt(e.clientX - r.left, e.clientY - r.top, 20); if (g || hring) return showRing(g); pick(e); });
   // Hovering an interview ring shows that interview; hovering a month point shows its count
   const tip = $("htip"), ringAt = (x, y, rad = 10) => { let best = null, bd = rad * rad; for (const g of histGeo?.rings || []) { const d = (g.x - x) ** 2 + (g.y - y) ** 2; if (d < bd) { bd = d; best = g; } } return best; };
   const showRing = (g) => { const a = g?.a || null; if (a === hring) return; hring = a; if (g) { tip.innerHTML = ringHTML(a); tip.hidden = false; const w = tip.offsetWidth, th = tip.offsetHeight; tip.style.left = Math.max(0, Math.min(h.clientWidth - w, g.x - w / 2)) + "px"; const up = g.y - tip.offsetHeight - S[3]; tip.style.top = (up >= 0 ? up : g.y + S[3]) + "px"; } else tip.hidden = true; renderHist(); };
-  h.addEventListener("pointermove", e => { if (down) return pick(e); if (e.pointerType === "touch" || !histGeo) return;
+  h.addEventListener("pointermove", e => { if (down) return pick(e);
+    // Touch: a sideways drag scrubs the timeline; vertical swipes still scroll the page (touch-action: pan-y)
+    if (e.pointerType === "touch") { if (t0 && t0.id === e.pointerId) { const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { down = dragged = true; t0 = null; try { h.setPointerCapture(e.pointerId); } catch {} showRing(null); pick(e); } } return; }
+    if (!histGeo) return;
     const r = h.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, g = ringAt(x, y);
     showRing(g); h.style.cursor = g ? "default" : "pointer"; if (g) { if (hhov != null) { hhov = null; renderHist(); } return; }
     let best = null, bd = 16 * 16;
     histGeo.pts.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = i; } });
     if (best !== hhov) { hhov = best; renderHist(); } });
   h.addEventListener("pointerleave", () => { showRing(null); if (hhov != null) { hhov = null; renderHist(); } });
-  h.addEventListener("pointerup", () => { down = false; }); }
+  const end = () => { down = false; t0 = null; }; h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end); }
 
 // Interviews logged outside the sheet (from email); skipped if the sheet ever lists the same company as an interview
 const EXTRA = [["Health Plan of San Joaquin","Creative Services Specialist, Graphics Design","Interviewed","2026-06-02",""]];
