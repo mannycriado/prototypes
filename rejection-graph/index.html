@@ -355,6 +355,24 @@ button.row{cursor:pointer}button.row:hover .nm{text-decoration:underline;text-de
 .rk:hover span{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 .tlh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s-1) var(--s-4);align-items:baseline}
 .tlh span{font:var(--t-cap);color:var(--ink3)}
+/* as-of chip: whenever the timeline sits short of today, each section header says which month it shows and offers the way back.
+   It shares its slot with the key, toggled by visibility, so the page never changes height */
+.tlr{display:grid;justify-items:end;align-items:baseline}.tlr>*{grid-area:1/1}
+.asof{position:relative;display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-h) var(--s-3);border:1px solid var(--rule);border-radius:var(--r-float);background:var(--glass-bg);color:var(--ink2);font:var(--t-cap);line-height:var(--lh-ui);white-space:nowrap;cursor:pointer;transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}
+.asof:hover{color:var(--ink);border-color:var(--glass-line-h)}
+.asof::after{content:"";position:absolute;inset:calc((var(--h-tap) - 100%) / -2) 0}
+.asof svg{width:var(--i-sm);height:var(--i-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+.asof .am{color:var(--ink)}.asof .am:empty{display:none}.asof .am::after{content:" ·";color:var(--ink3)}
+.tlh .asof span{color:inherit}.tlh .asof .am{color:var(--ink)}
+body:not(.past) .asof{visibility:hidden}body.past .tlr .ikey{visibility:hidden}
+@media(max-width:379px){.asof .am{display:none}.ivb .asof svg,.ivb .asof .bt{display:none}.ivb .asof .bs{display:inline}}
+.asof .bs{display:none}
+/* desktop first look: the finished chart, with a small invitation to watch it happen */
+.eplay.pill{place-items:center}
+.eplay.pill #eplayb{grid-auto-flow:column;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-5) var(--s-2) var(--s-2);border:1px solid var(--glass-line);border-radius:var(--r-float);background:var(--glass-float);-webkit-backdrop-filter:var(--blur-2);backdrop-filter:var(--blur-2);box-shadow:var(--card-sh);text-align:left}
+.eplay.pill #eplayb{justify-items:start;row-gap:0}.eplay.pill .eb{width:var(--h-ctl);margin:0;grid-row:1/3}.eplay.pill .eb::before,.eplay.pill .eb::after{display:none}
+.eplay.pill .el{font:var(--t-ui);color:var(--ink)}.eplay.pill .ec{font:var(--t-cap);color:var(--ink3)}
+.eplay.pill .el,.eplay.pill .ec{display:block}.eplay.pill #eplayb>span:not(.eb){grid-column:2}.eplay.pill .el{grid-row:1}.eplay.pill .ec{grid-row:2}
 .hist{position:relative;height:var(--h-hist);cursor:pointer;touch-action:pan-y}
 .hist>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font-family:var(--txt)}
@@ -382,7 +400,7 @@ svg text{font-family:var(--txt)}
 .duo{display:grid;gap:var(--s-8) var(--gut);margin-top:var(--s-8);align-items:start}
 .duo h3{font:var(--t-h3);color:var(--ink);margin-bottom:var(--s-1)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
-.ivr:first-of-type{margin-top:var(--s-3);padding-top:0;border-top:0}
+.ivr:first-of-type,.tlh+.ivr{margin-top:var(--s-3);padding-top:0;border-top:0}
 .ivr .fig{margin:0;font:var(--t-fig-label-sm);color:var(--ink2)}
 .ivr .figs{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-7)}
 .ivr .fig b{display:block;margin-bottom:var(--s-1);font:var(--t-fig);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
@@ -484,7 +502,7 @@ svg text{font-family:var(--txt)}
   #vcap{min-height:calc(2em * var(--lh-snug))} /* the Web caption runs to two lines here, so both views reserve two */
 }
 @media(max-width:480px){
-  .seg button{min-width:var(--h-tap);padding:0}.seg .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .seg button{min-width:var(--h-tap);padding:0}.seg button[aria-pressed=false] .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.seg button[aria-pressed=true]{padding:0 var(--s-3) 0 var(--s-2)}
   #when .wl{display:none}#when .ws{display:inline}
 }
 /* Phones: the data leads. Headline stacks, the tally slides in only once the title is gone (or Play runs), and the chart's legend sits under it */
@@ -520,7 +538,7 @@ svg text{font-family:var(--txt)}
 <section class="band viz" id="where" aria-labelledby="vh">
   <div class="ctop">
     <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
-    <div class="tools"><div class="seg" role="group" aria-label="Chart layout"><span class="thumb" aria-hidden="true"></span><button type="button" data-v="flow" aria-pressed="true" title="Flow"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c8 0 9 7 16 7"/><path d="M3 12h16"/><path d="M3 19c8 0 9-7 16-7"/><circle cx="20" cy="12" r="1.6"/></svg><span class="lb">Flow</span></button><button type="button" data-v="web" aria-pressed="false" title="Web"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg><span class="lb">Web</span></button></div>
+    <div class="tools"><div class="seg" role="group" aria-label="Chart layout"><span class="thumb" aria-hidden="true"></span><button type="button" data-v="flow" aria-pressed="true" title="Flow"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c8 0 9 7 16 7"/><path d="M3 12h16"/><path d="M3 19c8 0 9-7 16-7"/><circle cx="20" cy="12" r="1.6"/></svg><span class="lb">Flow</span></button><button type="button" data-v="web" aria-pressed="false" title="Web"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18.5" cy="18.5" r="2"/><path d="m6.5 6.5 3.7 3.7M17.4 7.2l-3.6 3.3M7.5 17.5l2.8-3.8M16.9 16.9l-3.2-3.2M7 5.3l10 .6"/></svg><span class="lb">Web</span></button></div>
       <div class="tlrow" role="group" aria-label="Timeline"><button class="btn ic" id="play" title="Play the timeline" type="button" aria-label="Play the timeline" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button><input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month"><span id="when" aria-hidden="true"></span></div>
     </div>
   </div>
@@ -534,9 +552,10 @@ svg text{font-family:var(--txt)}
     <aside class="card" id="panel" hidden aria-live="polite"></aside>
   </div>
   <table class="sr-only" id="srt"></table>
+  <p class="sr-only" id="say" aria-live="polite"></p>
 </section>
 <section class="band tl" id="months" aria-labelledby="th">
-  <div class="tlh"><h2 id="th">No's by month</h2><span class="ikey"><svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg> = interview</span></div>
+  <div class="tlh"><h2 id="th">No's by month</h2><span class="tlr"><span class="ikey"><svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg> = interview</span><button class="asof" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/></svg><span class="am"></span><span class="bt">Back to today</span><span class="bs">Today</span></button></span></div>
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg><div class="ftip" id="htip" hidden></div></div>
   <div class="duo">
     <div class="wkb">
@@ -974,11 +993,13 @@ function parse(rows) {
 }
 const ivNote = () => "Interview";
 
-let userTL = false, scrolled = false; /* userTL: the visitor has played, scrubbed or picked something, so autoplay leaves them be */
+let userTL = false, scrolled = false, epGone = false, autoP = false; /* userTL: the visitor has played, scrubbed or picked something, so autoplay leaves them be */
 let loaded = false, playing = false, playEnd = -1e9; // playing: the timeline is running (beams wait for it to finish)
 let APPS = [], INTS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map(), tr = d3.zoomIdentity;
 let hideUnk = false; // the legend (and its unknown-roles toggle) was cut; every role type shows
 let view = "flow"; try { const v = localStorage.getItem("rejgraph-view"); if (v === "web" || v === "flow") view = v; } catch {}
+const HS = new URLSearchParams(location.hash.slice(1)); if (HS.get("view") === "web" || HS.get("view") === "flow") view = HS.get("view");
+const say = t => { const s = document.getElementById("say"); if (s) { s.textContent = ""; setTimeout(() => { s.textContent = t; }, 50); } };
 const pos = new Map();
 const $ = id => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d"), fig = $("fig"), stage = $("stage");
@@ -1120,7 +1141,15 @@ function build() {
   if (wPick) wPick = nodes.find(n => n.id === wPick.id) || null; /* the highlight survives each Play step */
   renderAll();
 }
-function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); renderWeek(vis); renderLegend(); renderPanel(); renderInterviews(); renderHist(); renderFlow(); renderSR(); renderCaption(); draw(); }
+const epSync = () => { const ep = $("eplay"); if (!ep || !months.length) return; const pill = cut >= 0;
+  ep.hidden = playing || (pill && (epGone || userTL || phoneW() || cut < months.length - 1)); ep.classList.toggle("pill", pill); };
+let hashT = 0; const syncTime = () => { const past = months.length && cut < months.length - 1, ms = cut < 0 ? "Start" : `${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}`;
+  document.body.classList.toggle("past", !!past); document.querySelectorAll(".asof").forEach(a => { a.querySelector(".am").textContent = past ? ms : ""; a.setAttribute("aria-label", past ? `Showing ${cut < 0 ? "the start" : "through " + fmtM(months[cut])}. Back to today` : "Back to today"); a.tabIndex = past ? 0 : -1; });
+  epSync(); clearTimeout(hashT); hashT = setTimeout(() => { if (playing) return; const q = new URLSearchParams(); if (view === "web") q.set("view", "web"); if (past && cut >= 0) q.set("month", months[cut]); const s = q.toString();
+    try { history.replaceState(null, "", s ? "#" + s : location.pathname + location.search); } catch {} }, 300); };
+const toToday = () => { userTL = true; if (timer) stop(); cut = months.length - 1; rng.value = cut; rng.style.setProperty("--p", "100%"); build(); say("Showing everything, through " + fmtM(months[cut])); };
+document.addEventListener("click", e => { if (e.target.closest?.(".asof")) toToday(); });
+function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); renderWeek(vis); renderLegend(); renderPanel(); renderInterviews(); renderHist(); renderFlow(); renderSR(); renderCaption(); draw(); syncTime(); }
 
 // Hover and selection fade the rest of the web down and back (fk runs 0 to 1), instead of snapping
 let fk = 0, lastF = null, fkRaf = 0, prevF = null, xf = 1; /* xf crossfades the old focus group into the new one */
@@ -1424,7 +1453,7 @@ function renderInterviews() {
     ? `<svg class="wf" width="${gC * Q}" height="${gr * Q}" viewBox="0 0 ${gC * Q} ${gr * Q}" role="img" aria-label="No answers yet">${Array.from({length: gC * gr}, (_, i) => `<circle cx="${(i % gC) * Q + Q / 2}" cy="${Math.floor(i / gC) * Q + Q / 2}" r="2.4" fill="none" stroke="var(--ink3)" stroke-width=".8" opacity=".35"/>`).join("")}${em(gC * Q / 2, gr * Q / 2 + 4, "No answers yet")}</svg>`
     : `<svg class="wf${ENTER.iv ? " sweep" : ""}" width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; const nw = i >= seenN0 ? ' class="nw"' : ""; return k ? life(x, y, 3, 3 + w++, `<circle${nw} cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle${nw} cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".75"/>`; }).join(""); })()}</svg>`;
   // one row: both figures over the dot grid (the month chart above already places each interview in time)
-  $("ivp").innerHTML = `<h3 id="ih">Made it to interviews</h3>
+  $("ivp").innerHTML = `<div class="tlh"><h3 id="ih">Made it to interviews</h3><span class="tlr"><button class="asof" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/></svg><span class="am"></span><span class="bt">Back to today</span><span class="bs">Today</span></button></span></div>
     <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><div class="figs"><p class="fig"><b data-odo="ivn"></b>interviews</p><p class="fig"><b data-odo="ivp"></b>of answered applications</p></div>${waffle}</div><div class="ftip" id="itip" hidden></div>`;
   odo($("ivp").querySelector('[data-odo="ivn"]'), ni, "ivn", true); odo($("ivp").querySelector('[data-odo="ivp"]'), tot && ni ? (ni / tot * 100).toFixed(1) + "%" : "0%", "ivpct");
   const svgs = $("ivp").querySelectorAll(".ivr svg");
@@ -1598,7 +1627,7 @@ const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</
 const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
-stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); });
+stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); if (!e.target.closest("#eplayb") && !epGone) { epGone = true; epSync(); } });
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
 fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), ivp = fpick(e)[0], en = ivp?.a.iv ? null : fendAt(e.clientX - r.left, e.clientY - r.top);
   if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); return; }
@@ -1614,7 +1643,7 @@ let pulseCut = null; const ivPulse = () => { if (cut === pulseCut) return; const
   if (was !== null && cut >= 0) { const k = ivSeen.size; for (const a of INTS) { const i = months.indexOf(a.date.slice(0,7)); if (i >= 0 && i <= cut) ivSeen.add(i); } if (ivSeen.size !== k) markIv(); } if (was === null || cut < 0 || !INTS.some(a => a.date.startsWith(months[cut]))) return;
   const r = $("rng"); r.classList.remove("ivhit"); void r.offsetWidth; r.classList.add("ivhit"); clearTimeout(r._ivt); r._ivt = setTimeout(() => r.classList.remove("ivhit"), MO.pulse + MO.stagger); };
 function renderHist() {
-  { const ep = $("eplay"); if (ep) { ep.hidden = cut >= 0 || playing; $("eplayc").textContent = `${months.length} months, one at a time`; } }
+  $("eplayc").textContent = `${months.length} months, one at a time`; epSync();
   $("when").innerHTML = cut < 0 ? "Start" : `<span class="wl">${fmtM(months[cut])}</span><span class="ws">${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}</span>`; $("rng").setAttribute("aria-valuetext", cut < 0 ? "Before the first answer" : "Through " + fmtM(months[cut]));
   ivPulse();
   if (!(playing && !calm.matches)) $("rng").style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%");
@@ -1676,7 +1705,7 @@ function renderHist() {
   const showRing = (g) => { const a = g?.a || null; if (a === hring) return; hring = a; if (g) { tip.innerHTML = ringHTML(a); tip.hidden = false; const w = tip.offsetWidth, th = tip.offsetHeight; tip.style.left = Math.max(0, Math.min(h.clientWidth - w, g.x - w / 2)) + "px"; const up = g.y - tip.offsetHeight - S[3]; tip.style.top = (up >= 0 ? up : g.y + S[3]) + "px"; } else tip.hidden = true; renderHist(); };
   h.addEventListener("pointermove", e => { if (down) return pick(e);
     // Touch: a sideways drag scrubs the timeline; vertical swipes still scroll the page (touch-action: pan-y)
-    if (e.pointerType === "touch") { if (t0 && t0.id === e.pointerId) { const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { down = dragged = true; t0 = null; try { h.setPointerCapture(e.pointerId); } catch {} showRing(null); pick(e); } } return; }
+    if (e.pointerType === "touch") { if (t0 && t0.id === e.pointerId) { const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.abs(dx) > 14 && Math.abs(dx) > 2 * Math.abs(dy)) { down = dragged = true; t0 = null; try { h.setPointerCapture(e.pointerId); } catch {} showRing(null); pick(e); } } return; }
     if (!histGeo) return;
     const r = h.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, g = ringAt(x, y);
     showRing(g); h.style.cursor = g ? "default" : "pointer"; if (g) { if (hhov != null) { hhov = null; renderHist(); } return; }
@@ -1698,7 +1727,7 @@ function load(rows, label) {
   const first = parsed[0].date.slice(0,7), lastM = parsed[parsed.length-1].date.slice(0,7);
   months = []; let [y, m] = first.split("-").map(Number);
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
-  needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; loaded = true; rng.value = cut; rng.style.setProperty("--p", "100%"); markIv(); /* first load shows where things ended up: Play replays it from the start */
+  needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; if (!loaded && months.includes(HS.get("month"))) { cut = months.indexOf(HS.get("month")); userTL = true; } loaded = true; rng.value = cut; rng.style.setProperty("--p", Math.max(0, cut + 1) / months.length * 100 + "%"); markIv(); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   $("ttl").innerHTML = `${APPS.length} No's, <br><span class="shw"><span><span class="yn">${INTS.length}</span> Yeses-ish</span></span>`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span>`;
@@ -1753,7 +1782,7 @@ const glideRng = (from, to) => { cancelAnimationFrame(rngRaf); if (calm.matches)
   const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / D)), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); rng.value = v; rng.style.setProperty("--p", Math.max(0, v + 1) / n * 100 + "%"); if (k < 1) rngRaf = requestAnimationFrame(f); };
   rngRaf = requestAnimationFrame(f); };
 let timer = null;
-const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 || on; } if (playing && !on) playEnd = performance.now(); playing = on; if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
+const setPlay = on => { if (playing && !on) playEnd = performance.now(); playing = on; if (!on) autoP = false; epSync(); if (!on && months.length) syncTime(); if (months.length) renderCaption(); playB.innerHTML = on ? ICON.pause : ICON.play; playB.setAttribute("aria-pressed", on); playB.setAttribute("aria-label", on ? "Pause the timeline" : "Play the timeline"); playB.title = on ? "Pause" : "Play the timeline";
   { $("mnav")?.classList.toggle("playing", on); const m = $("mplay"); if (m) { // built once, so the month can slide open from nothing; only the icon swaps after that
     if (!m.querySelector(".mpm")) m.innerHTML = `<span class="mpi"></span><span class="mpm" aria-hidden="true"></span>`;
     m.querySelector(".mpi").innerHTML = on ? ICON.pause : ICON.play; const mm = m.querySelector(".mpm"), mi = Math.max(0, cut); if (months.length) mm.textContent = `${MON[+months[mi].slice(5,7)-1]} ’${months[mi].slice(2,4)}`;
@@ -1766,7 +1795,9 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   build(); setPlay(true);
   // bring the heading row (where Play lives) and the chart into view together
   if (!stay) { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
-    window.scrollTo({top: scrollY + top - Math.max(S[4], (innerHeight - h) / 2), behavior: calm.matches ? "auto" : "smooth"}); }
+    let y = scrollY + top - Math.max(S[4], (innerHeight - h) / 2); const mb = document.querySelector(".mast").getBoundingClientRect().bottom + scrollY;
+    if (y > 0 && y < mb) y = stage.getBoundingClientRect().bottom + scrollY <= innerHeight ? 0 : scrollY + top - S[4];
+    window.scrollTo({top: y, behavior: calm.matches ? "auto" : "smooth"}); }
   rng.step = "any";
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); if (webOn()) setTimeout(() => fit(MO.move), MO.base); }, calm.matches ? MO.reward : MO.step);
 };
@@ -1803,8 +1834,10 @@ playB.addEventListener("click", () => { userTL = true; play(); });
       const lift = Math.max(0, Math.min(st.bottom - base - navTop, tl.top - base - hb - S[2]));
       return window.scrollTo({top: scrollY + base + lift, behavior: bh}); }
     secs[i].scrollIntoView({behavior: bh, block: "start"}); }));
+  /* the nav steps aside while the closing link passes underneath it, so "See my work" is never covered */
+  const cta = $("portl"), ctaUnder = () => { if (!cta || !cta.offsetParent) return false; const r = cta.getBoundingClientRect(), top = innerHeight - nav.offsetHeight - parseFloat(getComputedStyle(nav).bottom) - S[2]; return r.bottom > top && r.top < innerHeight; };
   let q = 0; const spy = () => { q = 0; const vh = innerHeight;
-    nav.classList.toggle("on", scrolled && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
+    nav.classList.toggle("on", scrolled && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3 && !ctaUnder()); // in over the charts, out for the title and the closing note
     let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * .45) k = i; }); if (lock >= 0) k = lock;
     if (k !== chipK) placeChip(k); tabs.forEach((t, i) => { t.classList.toggle("on", i === k); if (i === k) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
   addEventListener("scroll", () => { if (scrollY > 24) scrolled = true; if (lock >= 0) unlockSoon(); if (!q) q = requestAnimationFrame(spy); }, {passive: true}); addEventListener("resize", spy); new ResizeObserver(() => { if (!q) q = requestAnimationFrame(spy); }).observe(document.body); spy();
@@ -1812,9 +1845,12 @@ playB.addEventListener("click", () => { userTL = true; play(); });
   // (with reduced motion it just shows where things ended up)
   /* phones: the page opens on the full picture; the first time the visitor scrolls the chart half into view, the timeline replays once */
   if (matchMedia("(max-width:600px)").matches && !calm.matches) { let vis = false, done = false;
-    const go = () => { if (done || !vis || !scrolled) return; done = true; io.disconnect(); if (!userTL && !timer) play(true); };
-    const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; go(); }, {threshold: .5}); io.observe(stage);
+    const go = () => { if (done || !vis || !scrolled) return; done = true; if (!userTL && !timer) { play(true); autoP = true; } };
+    const io = new IntersectionObserver(es => { const r = es[0].intersectionRatio; vis = r >= .5; if (r < .15 && autoP && timer) toToday(); go(); }, {threshold: [0, .15, .5]}); io.observe(stage);
     addEventListener("scroll", () => requestAnimationFrame(go), {passive: true}); } }
+document.addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input,textarea,select,[contenteditable]")) return;
+  const k = e.key.toLowerCase(), inStage = e.target.closest?.("#stage") && !e.target.closest("button,a");
+  if (k === "k" || (k === " " && inStage)) { e.preventDefault(); userTL = true; play(true); } });
 $("eplayb").addEventListener("click", () => { userTL = true; play(); playB.focus({preventScroll: true}); });
 
 
