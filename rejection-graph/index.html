@@ -904,6 +904,9 @@ const intsNow = () => INTS.filter(a => a.date.slice(0,7) <= months[cut]);
 const allNow = () => { const a = [...visNow(), ...intsNow()]; return hideUnk ? a.filter(x => x.fam !== "unk") : a; };
 const webOn = () => view === "web";
 const phoneW = () => stage.clientWidth < 600;
+// iPhone Safari reports a tap's click as pointerType "mouse", so taps are told apart by the pointerdown that started them
+let lastPtr = "mouse"; addEventListener("pointerdown", e => { lastPtr = e.pointerType || "mouse"; }, true);
+const isTouch = e => (e.type === "click" ? lastPtr : e.pointerType) === "touch";
 
 function readColors() { const probe = document.createElement("i"); stage.appendChild(probe); const res = {}; for (const n of ["--ink","--ink2","--ink3","--bg","--rule","--gold","--sh1","--sh2","--sh3","--sh4", ...Object.keys(FAMS).map(k => "--c-" + k)]) { probe.style.color = `var(${n})`; res[n] = getComputedStyle(probe).color; } probe.remove(); colors = res;
   SH = [1,2,3,4].map(i => (res["--sh" + i].match(/[\d.]+/g) || [0,0,0]).slice(0, 3).map(Number)); }
@@ -1422,13 +1425,13 @@ function ivGo() { if (!ivRaf) ivRaf = requestAnimationFrame(ivLoop); }
 new IntersectionObserver(es => { flowSeen = es[0].isIntersecting; if (flowSeen) ivGo(); }).observe($("flw"));
 document.addEventListener("visibilitychange", ivGo);
 const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + 8 || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < 600 ? 3 : 0)) < (fcv.clientWidth < 600 ? 20 : 16)));
-const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = e.pointerType === "touch" ? 18 : 9; for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = p; } } return [best, x, y]; };
+const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = isTouch(e) ? 18 : 9; for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = p; } } return [best, x, y]; };
 const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not named" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
 const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">Interview</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not named" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : "Rejected")}</span>`;
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
-fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top); if (en) return pickHub(en.k); const p = fhov && e.pointerType !== "touch" ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
+fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), en = fendAt(e.clientX - r.left, e.clientY - r.top); if (en) return pickHub(en.k); const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
 
 // ---------- month by month ----------
 let hhov = null, hring = null, histGeo = null;
@@ -1479,7 +1482,7 @@ function renderHist() {
 { const h = $("hist"); let down = false, lastPT = "", t0 = null, dragged = false;
   const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { cut = i; $("rng").value = i; build(); } };
   h.addEventListener("pointerdown", e => { lastPT = e.pointerType; if (e.pointerType === "touch") { t0 = {x: e.clientX, y: e.clientY, id: e.pointerId}; dragged = false; return; } const r = h.getBoundingClientRect(); if (ringAt(e.clientX - r.left, e.clientY - r.top)) return; down = true; h.setPointerCapture(e.pointerId); pick(e); });
-  h.addEventListener("click", e => { if ((e.pointerType || lastPT) !== "touch" || dragged) return; const r = h.getBoundingClientRect(), g = ringAt(e.clientX - r.left, e.clientY - r.top, 20); if (g || hring) return showRing(g); pick(e); });
+  h.addEventListener("click", e => { if (!isTouch(e) || dragged) return; const r = h.getBoundingClientRect(), g = ringAt(e.clientX - r.left, e.clientY - r.top, 20); if (g || hring) return showRing(g); pick(e); });
   // Hovering an interview ring shows that interview; hovering a month point shows its count
   const tip = $("htip"), ringAt = (x, y, rad = 10) => { let best = null, bd = rad * rad; for (const g of histGeo?.rings || []) { const d = (g.x - x) ** 2 + (g.y - y) ** 2; if (d < bd) { bd = d; best = g; } } return best; };
   const showRing = (g) => { const a = g?.a || null; if (a === hring) return; hring = a; if (g) { tip.innerHTML = ringHTML(a); tip.hidden = false; const w = tip.offsetWidth, th = tip.offsetHeight; tip.style.left = Math.max(0, Math.min(h.clientWidth - w, g.x - w / 2)) + "px"; const up = g.y - tip.offsetHeight - S[3]; tip.style.top = (up >= 0 ? up : g.y + S[3]) + "px"; } else tip.hidden = true; renderHist(); };
