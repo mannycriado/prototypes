@@ -1051,7 +1051,8 @@ function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); re
 
 // Hover and selection fade the rest of the web down and back (fk runs 0 to 1), instead of snapping
 let fk = 0, lastF = null, fkRaf = 0, prevF = null, xf = 1; /* xf crossfades the old focus group into the new one */
-const want = () => sel || hover; /* while something is selected, hovering only rings the node under the pointer */
+let wPick = null; /* phones: the first tap on a web hub only highlights its group; a second tap opens it */
+const want = () => sel || wPick || hover; /* while something is selected, hovering only rings the node under the pointer */
 const focusNode = () => (fk > 0 || want()) ? lastF : null;
 const inF = (f, id) => f && (id === f.id || adj.get(f.id)?.has(id)) ? 1 : 0;
 const mix = g => prevF && xf < 1 ? (1 - xf) * g(prevF) + xf * g(lastF) : g(lastF);
@@ -1077,7 +1078,7 @@ function draw() {
     const tg = w ? 1 : 0; fk = calm.matches ? tg : fk + (tg - fk) * .3; if (Math.abs(tg - fk) < .02) fk = tg;
     if (prevF) { xf += (1 - xf) * .3; if (xf > .98) { xf = 1; prevF = null; } }
     if ((fk !== tg || prevF) && !fkRaf) fkRaf = requestAnimationFrame(() => { fkRaf = 0; draw(); }); }
-  const f = focusNode(), ring = n => n === sel || n === hover;
+  const f = focusNode(), ring = n => n === sel || n === hover || n === wPick;
   for (const l of links) {
     const m = f ? memL(l) : 0;
     ctx.globalAlpha = f ? 0.42 + (0.04 + 0.91 * m - 0.42) * fk : 0.42;
@@ -1139,6 +1140,7 @@ function draw() {
     ctx.globalAlpha = (f ? Math.min(1, (lit(n.id) - .6) / .4) : 1) * (n.lfo ? fk : 1); /* labels fade with their group */
     ctx.strokeStyle = colors["--bg"]; ctx.lineWidth = 4/tr.k; ctx.strokeText(n.label, lxx, y);
     ctx.fillStyle = n.hub || n.iv ? colors["--ink"] : colors["--ink2"]; ctx.fillText(n.label, lxx, y);
+    if (n === wPick) { const cs = 12 / tr.k; ctx.font = `500 ${cs}px ${DISP}`; ctx.strokeText("Details ›", lxx, y + cs * 1.4); ctx.fillStyle = colors["--ink2"]; ctx.fillText("Details ›", lxx, y + cs * 1.4); boxes.push([lxx - hw, y, lxx + hw, y + cs * 1.7]); } /* the cue for the second tap */
   }
   shownPrev = shownNow;
   ctx.globalAlpha = 1;
@@ -1166,15 +1168,17 @@ function zoomTo(n) {
   d3.select(cv).transition().duration(dur(650)).call(zoom.transform, d3.zoomIdentity.translate(fx + fw/2, H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
 }
 cv.addEventListener("dblclick", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const n = findAt(e.clientX - r.left, e.clientY - r.top); if (n) { if (sel !== n) select(n); zoomTo(n); } else fit(); });
-cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); select(findAt(e.clientX - r.left, e.clientY - r.top)); });
+cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), n = findAt(e.clientX - r.left, e.clientY - r.top);
+  if (n?.hub && phoneW() && isTouch(e) && wPick !== n && sel !== n) { wPick = n; sel = null; hover = null; renderPanel(); renderCaption(); draw(); return; }
+  select(n); });
 function select(n, center) {
-  if (n) userTL = true; sel = n || null; hover = null; renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
+  if (n) userTL = true; sel = n || null; hover = null; if (wPick) { wPick = null; renderCaption(); } renderKRoles(); if (fPick) { fPick = null; renderCaption(); } draw(); renderPanel(); renderLegend(); renderFlow();
   if (n && center) zoomTo(n); else if (n) reveal(n);
   if (n && phoneW()) $("panel").scrollIntoView({block: "nearest", behavior: calm.matches ? "auto" : "smooth"});
 }
 const pickHub = k => { const n = nodes.find(n => n.id === "f:" + k); if (n) select(sel === n ? null : n, sel !== n); };
 const pickCo = ck => { const n = nodes.find(n => n.id === "c:" + ck); if (n) select(n, true); return n; };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && sel) { const back = $("panel").contains(document.activeElement) && krLast; select(null); if (back) $("kroles").querySelector(`[data-k="${krLast}"]`)?.focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && wPick && !sel) { wPick = null; renderCaption(); draw(); } if (e.key === "Escape" && sel) { const back = $("panel").contains(document.activeElement) && krLast; select(null); if (back) $("kroles").querySelector(`[data-k="${krLast}"]`)?.focus(); } });
 
 // ---------- words around the charts ----------
 function renderStats(vis) {
@@ -1237,7 +1241,7 @@ function renderCaption() { renderKRoles();
     ? `Bigger dots said no more than once. A ring ${RING} is an interview.`
     : `Each dot is an application. A ring ${RING} is an interview.`;
   $("fkey").classList.toggle("must", !!fPick); $("fkey").textContent = ph ? (fPick ? "Tap again for details" : "Tap a role or a dot") : "Hover a dot for details · click a role to highlight it";
-  $("wkey").textContent = ph ? "Tap a dot for details · pinch to zoom" : "Click a dot for details · drag to move · double-click to zoom";
+  $("wkey").classList.toggle("must", !!wPick); $("wkey").textContent = ph ? (wPick ? "Tap again for details" : "Tap a role or a dot · pinch to zoom") : "Click a dot for details · drag to move · double-click to zoom";
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
 function renderLegend() {
@@ -1639,7 +1643,7 @@ const setPlay = on => { { const ep = $("eplay"); if (ep) ep.hidden = cut >= 0 ||
 const stop = () => { clearInterval(timer); timer = null; cancelAnimationFrame(rngRaf); rng.step = 1; rng.value = cut; rng.style.setProperty("--p", (months.length > 1 ? Math.max(0, cut + 1) / months.length * 100 : 100) + "%"); setPlay(false); };
 const play = (stay = false) => { // stay: don't scroll the chart into view (the phone nav plays from wherever you are)
   if (timer) return stop();
-  sel = null; hover = null;
+  sel = null; hover = null; wPick = null;
   if (cut >= months.length - 1) { cut = -1; rng.value = -1; }
   build(); setPlay(true);
   // bring the heading row (where Play lives) and the chart into view together
