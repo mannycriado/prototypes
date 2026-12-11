@@ -343,11 +343,11 @@ svg text{font-family:var(--txt)}
 #rng::-moz-range-progress{height:2px;background:var(--ink2)}
 #rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
 #rng::-moz-range-thumb{width:14px;height:14px;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
-/* interview month: the thumb pulses once in the Shimmer's soapy colours. A thin ring and a small glow, about twice the thumb at most */
-@keyframes thumbsoap{0%{box-shadow:0 0 0 0 transparent}18%{box-shadow:0 0 0 2px var(--sh1),0 0 6px 2px var(--sh2)}45%{box-shadow:0 0 0 3px var(--sh2),0 0 8px 3px var(--sh3)}72%{box-shadow:0 0 0 2px var(--sh3),0 0 6px 2px var(--sh4)}100%{box-shadow:0 0 0 0 transparent}}
+/* interview month: the thumb pulses once (0.52s: it peaks as the gliding thumb lands and clears before Play's next month at 0.65s) in the Shimmer's soapy colours. A thin ring and a small glow, about twice the thumb at most */
+@keyframes thumbsoap{0%{box-shadow:0 0 0 0 transparent}22%{box-shadow:0 0 0 2px var(--sh1),0 0 6px 2px var(--sh2)}42%{box-shadow:0 0 0 3px var(--sh2),0 0 8px 3px var(--sh3)}68%{box-shadow:0 0 0 2px var(--sh3),0 0 5px 1px var(--sh4)}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes thumbsoapc{0%,100%{box-shadow:0 0 0 0 transparent}30%,60%{box-shadow:0 0 0 2px var(--sh2)}}
-#rng.ivhit::-webkit-slider-thumb{animation:thumbsoap .9s var(--ease) both}
-#rng.ivhit::-moz-range-thumb{animation:thumbsoap .9s var(--ease) both}
+#rng.ivhit::-webkit-slider-thumb{animation:thumbsoap .52s cubic-bezier(.3,0,.3,1) both}
+#rng.ivhit::-moz-range-thumb{animation:thumbsoap .52s cubic-bezier(.3,0,.3,1) both}
 @media(prefers-reduced-motion:reduce){#rng.ivhit::-webkit-slider-thumb,#rng.ivhit::-moz-range-thumb{animation:thumbsoapc .9s linear both}}
 #when .ws{display:none}
 #when{font:var(--t-num);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:8ch}
@@ -1578,7 +1578,7 @@ const ENTER = {hist: false, wk: false, iv: false};
 const HM = {l:S[7], r:S[4], t:S[7], b:S[10]};
 // The scrubber's thumb gives a short soapy pulse each time the timeline lands on a month with an interview (not on load, not on redraws)
 let pulseCut = null; const ivPulse = () => { if (cut === pulseCut) return; const was = pulseCut; pulseCut = cut; if (was === null || cut < 0 || !INTS.some(a => a.date.startsWith(months[cut]))) return;
-  const r = $("rng"); r.classList.remove("ivhit"); void r.offsetWidth; r.classList.add("ivhit"); clearTimeout(r._ivt); r._ivt = setTimeout(() => r.classList.remove("ivhit"), 950); };
+  const r = $("rng"); r.classList.remove("ivhit"); void r.offsetWidth; r.classList.add("ivhit"); clearTimeout(r._ivt); r._ivt = setTimeout(() => r.classList.remove("ivhit"), calm.matches ? 950 : 560); };
 function renderHist() {
   { const ep = $("eplay"); if (ep) { ep.hidden = cut >= 0 || playing; $("eplayc").textContent = `${months.length} months, one at a time`; } }
   $("when").innerHTML = cut < 0 ? "Start" : `<span class="wl">${fmtM(months[cut])}</span><span class="ws">${MON[+months[cut].slice(5,7)-1]} ’${months[cut].slice(2,4)}</span>`; $("rng").setAttribute("aria-valuetext", cut < 0 ? "Before the first answer" : "Through " + fmtM(months[cut]));
