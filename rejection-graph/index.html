@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>307 No's, 7 Yeses-ish · My job search, in data</title>
+<title>Rejection, plotted</title>
 <meta name="description" content="Every job application I sent from Jul 2025 on that got an answer: 307 no's and 7 interviews, drawn as a flow by role type, a web of companies and a month-by-month line.">
 <meta name="claude:search" content="An editorial data poster of one designer's job search: 307 rejections and 7 interviews. A flow chart sends each application by date to its role type, a switchable network web ties companies to role types, and a month-by-month line chart plays back the search. Search, filters, light and dark.">
-<meta property="og:title" content="307 No's, 7 Yeses-ish">
-<meta property="og:description" content="Every application that got an answer since Jul 2025, drawn as a flow, a web and a timeline.">
+<meta property="og:title" content="Rejection, plotted">
+<meta name="twitter:title" content="Rejection, plotted">
+<meta property="og:description" content="307 no's, 7 yeses-ish. Every application that got an answer since Jul 2025, drawn as a flow, a web and a timeline.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://manny-job-search.netlify.app/og.png">
 <meta property="og:url" content="https://manny-job-search.netlify.app/">
@@ -1651,7 +1652,6 @@ function load(rows, label) {
   while (true) { const k = `${y}-${String(m).padStart(2,"0")}`; months.push(k); if (k >= lastM) break; m++; if (m > 12) { m = 1; y++; } }
   needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; loaded = true; rng.value = cut; rng.style.setProperty("--p", "100%"); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
-  document.title = `${APPS.length} No's, ${INTS.length} Yeses-ish · My job search, in data`;
   $("ttl").innerHTML = `${APPS.length} No's, <br><span class="shw"><span>${INTS.length} Yeses-ish</span></span>`;
   $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span>`;
   build();
