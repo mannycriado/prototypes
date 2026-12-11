@@ -1344,12 +1344,15 @@ function renderFlow() {
   const d = window.devicePixelRatio || 1; if (fcv.width !== Math.round(W2 * d) || fcv.height !== Math.round(H2 * d)) { fcv.width = Math.round(W2 * d); fcv.height = Math.round(H2 * d); }
   const c = fctx; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W2, H2);
   const data = allNow();
-  const phone = W2 < BP, T = S[4], Bm = S[7], L0 = S[3], L1 = W2 * (phone ? .6 : .5), ih = H2 - T - Bm, HR = phone ? 7 : 13; // HR: how much a hub grows past its 3px core
+  const phone = W2 < BP, T = S[4], Bm = S[7], L0 = S[3], ih = H2 - T - Bm, HR = phone ? 7 : 13; // HR: how much a hub grows past its 3px core
   // the dock reserves exactly what it needs: biggest dot, the number slot, and the longest role name
   // on phones the count sits above the role name, so the dock is only as wide as the longer of the two
   c.font = `500 ${phone ? FS.ui : FS["fig-md"]}px ${DISP}`; const slotW = String(Math.max(1, ...Object.values(FINAL))).length * c.measureText("0").width;
   c.font = `${phone ? FS.micro : FS.cap}px ${TXT}`; const labW = Math.max(0, ...ORDER.map(k => c.measureText(phone ? SHORT[k] : famName(k)).width));
-  const NX = W2 - (3 + HR + (phone ? S[2] : S[3]) + (phone ? Math.max(slotW, labW) : slotW + S[2] + labW) + (phone ? S[1] : S[3]));
+  // before Play the flow runs edge to edge; on the reveal it draws in to make room for the role names, which slide into the space it leaves
+  const NXd = W2 - (3 + HR + (phone ? S[2] : S[3]) + (phone ? Math.max(slotW, labW) : slotW + S[2] + labW) + (phone ? S[1] : S[3])), NXf = W2 - (3 + HR + S[1]);
+  const ct = !revealed ? 0 : Math.min(1, Math.max(0, (performance.now() - revealT0) / MO.move)), cte = 1 - (1 - ct) ** 3, NX = NXf + (NXd - NXf) * cte;
+  const L1 = W2 * (phone ? .6 : .5) * NX / NXd; // the dates stretch with it, so the whole chart fills the width
   $("stage").style.setProperty("--dock", Math.round(W2 - NX + (phone ? S[1] : S[3])) + "px");
   const mi = new Map(months.map((m, i) => [m, i])), span = Math.max(1, months.length);
   const X = a => { const i = mi.get(a.date.slice(0,7)) ?? 0, dd = +a.date.slice(8,10); return L0 + (i + (dd - .5) / 31) / span * (L1 - L0); };
@@ -1360,7 +1363,7 @@ function renderFlow() {
   const mx = Math.max(1, ...fams.map(k => FINAL[k])), nr = k => 3 + Math.sqrt((cnt[k]||0) / mx) * HR;
   fends = fams.map((k, i) => ({k, x: NX, y: T + gap * (i + .5), r: nr(k)})); const ey = new Map(fends.map(e => [e.k, e]));
   fpts = data.map(a => ({a, x: X(a), y: T + 4 + ((fi.get(a.fam) + .5) / nf * .55 + hsh(a.ck + "|" + a.role + "|" + a.date) * .45) * (ih - 8)}));
-  const now = performance.now(), still = calm.matches; let busy = false; const seen = new Set();
+  const now = performance.now(), still = calm.matches; let busy = revealed && ct < 1; const seen = new Set();
   for (const p of fpts) { const k = p.a.ck + "|" + p.a.role + "|" + p.a.date + "|" + p.a.iv; seen.add(k);
     if (!fBorn.has(k)) fBorn.set(k, fInit && !still ? now : -1e9);
     const age = now - fBorn.get(k), t = Math.min(1, age / MO.slow); p.g = easeOut(t); p.m = Math.min(1, Math.max(0, (age - MO.step) / MO.reward)); if (t < 1 || p.m < 1) busy = true; }
@@ -1403,7 +1406,7 @@ function renderFlow() {
   fends.forEach((e, ri) => { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
     c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
     // before the reveal only the dots show; then each row's number and name fade and slide in, top to bottom
-    const rv = !revealed ? 0 : Math.min(1, Math.max(0, (now - revealT0 - ri * MO.stagger) / MO.slow)), rve = 1 - (1 - rv) ** 3; if (revealed && rv < 1) busy = true;
+    const rv = !revealed ? 0 : Math.min(1, Math.max(0, (now - revealT0 - MO.base - ri * MO.stagger) / MO.slow)), rve = 1 - (1 - rv) ** 3; if (revealed && rv < 1) busy = true;
     if (!rve) return; c.globalAlpha *= rve;
     const tx = e.x + 3 + HR + (phone ? S[2] : S[3]) + (1 - rve) * S[3]; // one left edge for every role: past the largest possible dot, so labels never shift as dots grow
     const fs = phone ? FS.ui : FS["fig-md"], by = e.y + (phone ? 0 : 5); c.fillStyle = cc; c.font = `500 ${fs}px ${DISP}`;
