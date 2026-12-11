@@ -181,7 +181,7 @@ h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 #ivp .ivr svg{touch-action:pan-y}#ivp.scrub .ivr svg{touch-action:none}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
 #fcv2{pointer-events:none}
-#intro{margin:0;font:var(--t-body);color:var(--ink2)}
+#intro{margin:0;font:var(--t-body);color:var(--ink2)}#intro .is{display:none}@media(max-width:600px){#intro .il{display:none}#intro .is{display:inline}} /* phones: the short form keeps it to one line */
 /* sync: only shows inside Claude (where the Sheets connector lives), so it sits on its own in the footer's bottom-right corner */
 .foot>.sync{grid-column:1/-1;justify-self:end;margin-top:calc(-1 * var(--s-2))}.foot>.sync[hidden]{display:none}
 
@@ -201,7 +201,7 @@ h1{font:var(--t-display);letter-spacing:var(--ls-tight)}
 /* the totals: one small line under the title (the big ones stay for screen readers only) that sticks to the top as you scroll,
    so they stay in sight while the timeline plays */
 .mast{border-bottom:0;padding:var(--s-8) 0 var(--s-3);align-items:last baseline}
-@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-6)}#where .ctop{margin-bottom:var(--s-3);row-gap:var(--s-2)} /* the summary line sits with the chart: more air above it, less below */#intro{line-height:var(--lh-snug)}
+@media(max-width:600px){.mast{padding:var(--s-3) 0 var(--s-2);gap:var(--s-2)}#where{padding-top:var(--s-4)}#where .ctop{margin-bottom:var(--s-3);row-gap:var(--s-2)} /* the summary line sits with the chart: more air above it, less below */#intro{line-height:var(--lh-snug)}
   /* phones: the intro sits in a second column beside the headline, bottoms aligned */
   .mast{grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4)}.mast>h1{grid-column:1}#intro{grid-column:2;justify-self:start;align-self:end;font:var(--t-body-sm);margin-bottom:.3em}
 }
@@ -555,7 +555,7 @@ svg text{font-family:var(--txt)}
 <header class="mast">
   <p class="byl"><a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a> · Senior Visual Designer</p>
   <h1 id="ttl">307 No's, <br><span><span class="yn">7</span> Yeses-ish</span></h1>
-  <p id="intro">Every answer since Jul 2025. <br>Silence counts as a no.</p>
+  <p id="intro"><span class="il">Every answer since Jul 2025.</span><span class="is">Since Jul ’25.</span> <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
 <section class="band viz" id="where" aria-labelledby="vh">
@@ -590,7 +590,7 @@ svg text{font-family:var(--txt)}
 </section>
 <section class="end" aria-label="Closing note">
   <div class="endt">
-    <p id="endl"><span>307 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span></p>
+    <p id="endl"><span>307 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span></p>
     <p class="go" id="port" hidden><a class="btn ghost" id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com<span class="sr-only"> (opens in a new tab)</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
   </div>
   <a class="site" href="https://mannycriado.com" target="_blank" rel="noopener" aria-label="Visit mannycriado.com (opens in a new tab)">
@@ -1322,7 +1322,7 @@ function renderStats(vis) {
   const sb = st.querySelectorAll("b"); odo(sb[0], vis.length, "sno", true); odo(sb[1], iv.length, "siv", true); odo(sb[2], cos.size, "sco", true); odo(sb[3], cut + 1, "smo");
 }
 function renderIntro() {
-  $("intro").innerHTML = months.length ? `Every answer since ${fmtM(months[0])}. <br>Silence counts as a no.` : ""; // fixed length: the totals line under it does the counting
+  $("intro").innerHTML = months.length ? `<span class="il">Every answer since ${fmtM(months[0])}.</span><span class="is">Since ${MON[+months[0].slice(5,7)-1]} ’${months[0].slice(2,4)}.</span> <br>Silence counts as a no.` : ""; // fixed length: the totals line under it does the counting
 }
 let wkPrev = null; // last bar tops, so a scrub eases bars to their new height
 function renderWeek(vis) {
@@ -1777,7 +1777,7 @@ function load(rows, label) {
   needFit = true; const rng = $("rng"); rng.min = -1; rng.max = months.length - 1; cut = loaded ? Math.min(cut, months.length - 1) : months.length - 1; if (!loaded && months.includes(HS.get("month"))) { cut = months.indexOf(HS.get("month")); userTL = true; } loaded = true; rng.value = cut; rng.style.setProperty("--p", Math.max(0, cut + 1) / months.length * 100 + "%"); markIv(); /* first load shows where things ended up: Play replays it from the start */
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   $("ttl").innerHTML = `${APPS.length} No's, <br><span class="shw"><span><span class="yn">${INTS.length}</span> Yeses-ish</span></span>`;
-  $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to senior brand, UX and experiential roles.</span>`;
+  $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span>`;
   build();
 }
 
