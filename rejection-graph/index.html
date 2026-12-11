@@ -29,11 +29,12 @@
    The canvas and SVG charts read the same --s-* values at load, so chart gutters follow the scale too.
    COMPONENTS button (.btn, .btn.ghost, .btn.ic), toggle (.seg + .thumb), pane (.ftip, .card), big play (#eplayb). All read the glass and --t-* type tokens. */
 :root{color-scheme:dark;font-synthesis:none;
-/* color: one warm-neutral ramp on pure black, three text roles (--ink primary, --ink2 secondary, --ink3 muted), one accent (lavender, from the Shimmer).
+/* color: one neutral ramp (a breath cool) on pure black, three text roles (--ink primary, --ink2 secondary, --ink3 muted), one accent (lavender, from the Shimmer).
    Role colors live only in the charts. */
---bg:#000;--ink:#ECE6DA;--ink2:#B9B2A5;--ink3:#8C8579;
---rule:rgba(236,230,218,.34);--rule2:rgba(236,230,218,.12);--fill:rgba(236,230,218,.05);
---c-brand:#E0823A;--c-gfx:#C9A33C;--c-vis:#56A7A4;--c-lead:#C67FB0;--c-gen:#9DAA55;--c-other:#D6C7AA;--c-unk:#8E8A83;
+--bg:#000;--ink:#ECECF0;--ink2:#B5B5BD;--ink3:#8A8A94;
+--rule:rgba(236,236,242,.34);--rule2:rgba(236,236,242,.12);--fill:rgba(236,236,242,.05);
+/* role colors: softened from the Shimmer family (coral, gold, aqua, pink, lime, sky), a step deeper than the Shimmer itself so the rainbow still reads as "interview" */
+--c-brand:#F28C64;--c-gfx:#E3C06A;--c-vis:#5FCDBF;--c-lead:#E48BC0;--c-gen:#A8CF72;--c-other:#86ADE8;--c-unk:#8E8E98;
 --gold:var(--sh2);--errc:#E07A62;
 /* families */
 --disp:"Chakra Petch",system-ui,sans-serif;--txt:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -153,19 +154,21 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .glass,.btn,.seg{border:1px solid var(--glass-line);background:var(--glass-sheen),var(--glass-bg);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 .btn{--bh:var(--h-ctl);min-height:var(--bh);padding:0 var(--s-4);border-radius:var(--r-ctl);color:var(--ink);font:var(--t-ui);letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:border-color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease),color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
 .btn:hover{background-color:var(--glass-bg-h);border-color:var(--glass-line-h)}
-/* hover: the Shimmer edges the control (an iridescent hairline) with a soft soapy glow behind it; the colours slowly turn */
+/* reward: a click or tap sets .won for a moment. The Shimmer edges the control (an iridescent hairline), a soft soapy glow
+   blooms behind it and the colours sweep round once, then it all fades. Plain hover stays quiet glass. */
 @property --sha{syntax:"<angle>";inherits:false;initial-value:0deg}
 .btn,.seg{position:relative;isolation:isolate}
-.btn::before,.btn::after,.seg::before,.seg::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--d-base) var(--ease);background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
+.btn::before,.btn::after,.seg::before,.seg::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;background:conic-gradient(from var(--sha),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1))}
 .btn::after,.seg::after{padding:1px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.btn::before,.seg::before{z-index:-1;inset:0;filter:blur(10px)}
-@media(hover:hover){
-  .btn:hover::after,.seg:hover::after{opacity:.9}
-  .btn:hover::before,.seg:hover::before{opacity:.32}
-}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
-  @keyframes shspin{to{--sha:360deg}}
-  .btn:hover::before,.btn:hover::after,.seg:hover::before,.seg:hover::after{animation:shspin 4s linear infinite}
+.btn::before,.seg::before{z-index:-1;inset:0;filter:blur(12px)}
+@keyframes shwin{0%{opacity:0}12%{opacity:1}55%{opacity:.9}100%{opacity:0}}
+@keyframes shbloom{0%{opacity:0}12%{opacity:.5}100%{opacity:0}}
+@keyframes shsweep{from{--sha:0deg}to{--sha:300deg}}
+.btn.won::after,.seg.won::after{animation:shwin 1.2s var(--ease) both}
+.btn.won::before,.seg.won::before{animation:shbloom 1.2s var(--ease) both}
+@media(prefers-reduced-motion:no-preference){
+  .btn.won::after,.seg.won::after{animation:shwin 1.2s var(--ease) both,shsweep 1.2s cubic-bezier(.2,.7,.2,1) both}
+  .btn.won::before,.seg.won::before{animation:shbloom 1.2s var(--ease) both,shsweep 1.2s cubic-bezier(.2,.7,.2,1) both}
 }
 .btn.ghost{background:transparent;border-color:var(--rule);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .btn.ghost:hover{background:var(--glass-sheen),var(--glass-bg);border-color:var(--glass-line-h)}
@@ -265,11 +268,11 @@ svg text{font-family:var(--txt)}
 /* Play is a true square, the same height as the Flow/Web group beside it */
 #play{--sq:calc(var(--h-ctl-sm) + 2 * var(--s-h) + 2px);width:var(--sq);height:var(--sq);min-width:0;min-height:0;flex:none}
 #rng{flex:0 1 clamp(120px,16vw,220px);min-width:0;height:var(--h-tap);margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:100%}
-#rng::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--gold) var(--p),var(--rule) var(--p))}
+#rng::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p))}
 #rng::-moz-range-track{height:2px;background:var(--rule)}
-#rng::-moz-range-progress{height:2px;background:var(--gold)}
-#rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:var(--r-dot);background:var(--gold);border:2px solid var(--bg)}
-#rng::-moz-range-thumb{width:14px;height:14px;border-radius:var(--r-dot);background:var(--gold);border:2px solid var(--bg)}
+#rng::-moz-range-progress{height:2px;background:var(--ink2)}
+#rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
+#rng::-moz-range-thumb{width:14px;height:14px;border-radius:var(--r-dot);background:var(--ink);border:2px solid var(--bg)}
 #when .ws{display:none}
 #when{font:var(--t-num);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:8ch}
 .duo{display:grid;gap:var(--s-8) var(--gut);margin-top:var(--s-8);align-items:start}
@@ -288,6 +291,7 @@ svg text{font-family:var(--txt)}
 .wk .n{font:var(--t-num);fill:var(--ink2);font-variant-numeric:tabular-nums}
 .wk .hi{fill:var(--ink)}
 .wk .up{font-size:.62em;fill:var(--gold)}
+.ikey .up{color:var(--gold);font-size:.8em}
 .end{padding:var(--s-11) 0 var(--s-2);display:grid;gap:var(--s-8) var(--gut);align-items:center}
 .endt{max-width:640px}
 /* the portfolio, shown as a small browser window that links to it */
@@ -343,7 +347,7 @@ svg text{font-family:var(--txt)}
   .ivb .pt{transform-box:fill-box;transform-origin:center;animation:ptpop var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * 70ms + 200ms)}
 }
 .sig{font:var(--t-h4);color:var(--ink2);margin:0;text-align:right}
-.sig span{display:block;margin-top:var(--s-1);font:var(--t-cap);color:var(--ink3)}
+.sig>span{display:block;margin-top:var(--s-1);font:var(--t-cap);color:var(--ink3)}
 .sig a{color:inherit}
 @media(max-width:600px){.sig{text-align:left}}
 @media(max-width:1100px){.ivr{grid-template-columns:minmax(0,1fr)}}
@@ -395,7 +399,7 @@ svg text{font-family:var(--txt)}
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg><div class="ftip" id="htip" hidden></div></div>
   <div class="duo">
     <div class="wkb">
-      <h3>No's by weekday</h3>
+      <div class="tlh"><h3>No's by weekday</h3><span class="ikey"><span class="up" aria-hidden="true">▲</span> = busiest day</span></div>
       <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
     </div>
     <section class="ivb" id="ivp" aria-labelledby="ih"></section>
@@ -416,7 +420,7 @@ svg text{font-family:var(--txt)}
     <h2>About the data</h2>
     <p>From my own Application Pipeline sheet. A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p>
   </div>
-  <p class="sig">Made by Manny Criado.<span>Chart habits from <a href="https://www.reddit.com/r/dataisbeautiful/" target="_blank" rel="noopener">r/dataisbeautiful</a>, shimmer from Annihilation</span></p>
+  <p class="sig">Made by Manny Criado.<span>Data as of <span id="asof">Dec 10, 2026</span>. Chart habits from <a href="https://www.reddit.com/r/dataisbeautiful/" target="_blank" rel="noopener">r/dataisbeautiful</a>, shimmer from Annihilation</span></p>
 </footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -1485,6 +1489,9 @@ function payloadRows(res) {
   if (p?.valueRange?.values) return p.valueRange.values;
   throw new Error("The connector answered, but not with sheet rows.");
 }
+// the Shimmer as a reward: any button or the toggle gets one iridescent sweep when it's clicked or tapped
+document.addEventListener("click", e => { const c = e.target.closest?.(".btn,.seg"); if (!c || c.disabled) return;
+  c.classList.remove("won"); void c.offsetWidth; c.classList.add("won"); clearTimeout(c._won); c._won = setTimeout(() => c.classList.remove("won"), 1300); });
 const stamp = () => { const d = new Date(); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`; };
 const fresh = $("fresh"), rb = $("refresh");
 if (typeof window.claude?.use === "function") rb.hidden = false; // Refresh only works inside Claude, where the Sheets connector lives
@@ -1518,8 +1525,10 @@ new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (simGo()) s
 document.fonts?.ready.then(() => { draw(); renderFlow(); });
 readColors(); stage.dataset.view = view; size();
 let saved = null; try { saved = JSON.parse(localStorage.getItem(LS)); } catch {}
-try { if (saved?.rows) load(saved.rows, saved.label?.replace(/^refreshed/, "Refreshed")); else load(snapRows(), "Updated Dec 10"); }
-catch { load(snapRows(), "Updated Dec 10"); }
+const SNAP_ON = "Dec 10, 2026"; // keep in step with the SNAP header comment
+$("asof").textContent = SNAP_ON;
+try { if (saved?.rows) load(saved.rows, saved.label?.replace(/^refreshed/, "Refreshed")); else load(snapRows(), "Updated " + SNAP_ON.replace(/, \d+$/, "")); }
+catch { load(snapRows(), "Updated " + SNAP_ON.replace(/, \d+$/, "")); }
 setView(view, false);
 requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.add("ready"))); // no slide on first paint
 }
