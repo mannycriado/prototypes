@@ -339,6 +339,7 @@ svg text{font-family:var(--txt)}
 .wk{position:relative;height:152px;margin-top:var(--s-2)}
 .wk>svg{position:absolute;inset:0;width:100%;height:100%}
 .wk text{font-size:var(--fs-meta);fill:var(--ink3)}
+.wk rect{transform-box:fill-box;transform-origin:50% 100%;transition:fill var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
 .wk .n{font:var(--t-num);fill:var(--ink2);font-variant-numeric:tabular-nums}
 .wk .hi{fill:var(--ink)}
 .wk .up{font-size:.62em;fill:var(--no)}
@@ -458,7 +459,7 @@ svg text{font-family:var(--txt)}
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg><div class="ftip" id="htip" hidden></div></div>
   <div class="duo">
     <div class="wkb">
-      <div class="tlh"><h3>No's by weekday</h3><span class="ikey"><span class="up" aria-hidden="true">▲</span> = busiest day</span></div>
+      <div class="tlh"><h3>No's by weekday</h3></div>
       <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
     </div>
     <section class="ivb" id="ivp" aria-labelledby="ih"></section>
@@ -1158,20 +1159,31 @@ function renderWeek(vis) {
   const hi = cnt.indexOf(Math.max(...cnt)), lo = cnt.indexOf(Math.min(...cnt));
   const svg = $("wksvg"), W2 = svg.clientWidth, H2 = svg.clientHeight; if (!W2) return;
   const order = [1,2,3,4,5,6,0], mx = Math.max(1, ...cnt), t = S[6], b = S[6], slot = W2 / 7, bw = Math.min(44, slot * .56);
-  const tops = order.map(d => H2 - b - cnt[d] / mx * (H2 - t - b));
+  const tops = order.map(d => H2 - b - cnt[d] / mx * (H2 - t - b)), key = cnt.join();
   // nothing changed (a repeat render in the same frame): keep the bars, and any easing already under way
-  if (wkPrev && !ENTER.wk && wkPrev.H2 === H2 && wkPrev.W2 === W2 && wkPrev.cnt === cnt.join() && svg.childElementCount) return;
-  svg.innerHTML = `<line x1="0" x2="${W2}" y1="${H2 - b}" y2="${H2 - b}" stroke="var(--rule)"/>` + order.map((d, i) => {
-    const h = cnt[d] / mx * (H2 - t - b), x = slot * (i + .5), top = H2 - b - h, on = d === hi && cnt[d] > 0;
-    return `<rect${ENTER.wk ? ` class="gr" style="--i:${i}"` : ""} x="${x - bw/2}" y="${top}" width="${bw}" height="${h}" rx="${R_BAR}" fill="${on ? "var(--no)" : "var(--ink3)"}" opacity="${on ? 1 : .55}"/><text class="n${on ? " hi" : ""}${ENTER.wk ? " gn" : ""}"${ENTER.wk ? ` style="--i:${i}"` : ""} x="${x}" y="${top - S[2]}" text-anchor="middle">${on ? `<tspan class="up">▲</tspan> ` : ""}${cnt[d]}</text><text x="${x}" y="${H2 - S[1]}" text-anchor="middle">${slot < 36 ? D[d][0] : D[d].slice(0,3)}</text>`;
-  }).join("");
-  if (wkPrev && wkPrev.H2 === H2 && wkPrev.W2 === W2 && !ENTER.wk && !calm.matches) {
-    const rs = svg.querySelectorAll("rect"), ns = svg.querySelectorAll("text.n"), base = H2 - b, o = {duration: 260, easing: "cubic-bezier(.2,.7,.2,1)"};
-    tops.forEach((y, i) => { const h0 = base - wkPrev.tops[i], h1 = base - y; if (Math.abs(h0 - h1) < .5) return;
-      if (h1 > .5) rs[i].animate([{transform: `scaleY(${h0 / h1})`}, {transform: "none"}], o);
-      ns[i].animate([{transform: `translateY(${wkPrev.tops[i] - y}px)`}, {transform: "none"}], o); });
-  }
-  wkPrev = {H2, W2, tops, cnt: cnt.join()};
+  if (wkPrev && wkPrev.H2 === H2 && wkPrev.W2 === W2 && wkPrev.cnt === key && svg.childElementCount && !(ENTER.wk && !wkPrev.entered)) return;
+  // the bars are built once per size and then updated in place, so a month change during Play eases them
+  // instead of rebuilding them (a rebuild restarted the entrance and made bars jump)
+  const fresh = !wkPrev || wkPrev.H2 !== H2 || wkPrev.W2 !== W2 || svg.querySelectorAll("rect").length !== 7;
+  if (fresh) svg.innerHTML = `<line x1="0" x2="${W2}" y1="${H2 - b}" y2="${H2 - b}" stroke="var(--rule)"/>` + order.map((d, i) => { const x = slot * (i + .5);
+    return `<rect x="${x - bw/2}" width="${bw}" rx="${R_BAR}" style="--i:${i}"/><text class="n" style="--i:${i}" x="${x}" text-anchor="middle"></text><text x="${x}" y="${H2 - S[1]}" text-anchor="middle">${slot < 36 ? D[d][0] : D[d].slice(0, 3)}</text>`; }).join("");
+  const rs = svg.querySelectorAll("rect"), ns = svg.querySelectorAll("text.n"), base = H2 - b;
+  const enter = ENTER.wk && (fresh || !wkPrev?.entered), easeOn = !fresh && !enter && !calm.matches;
+  const own = el => el.getAnimations().filter(a => !(a instanceof CSSAnimation)), growing = el => el.getAnimations().some(a => a instanceof CSSAnimation && a.playState === "running");
+  order.forEach((d, i) => { const r = rs[i], n = ns[i], y = tops[i], h = base - y, on = d === hi && cnt[d] > 0;
+    // start from where the bar is drawn right now (mid-ease included), so quick month steps never jump
+    const ease = easeOn && !growing(r); let hv = null, nv = null;
+    if (ease) { const h0 = +r.getAttribute("height") || 0, m = new DOMMatrixReadOnly(getComputedStyle(r).transform === "none" ? undefined : getComputedStyle(r).transform);
+      hv = h0 * m.d; const nm = new DOMMatrixReadOnly(getComputedStyle(n).transform === "none" ? undefined : getComputedStyle(n).transform); nv = (+n.getAttribute("y") || base) + nm.f; }
+    own(r).forEach(a => a.cancel()); own(n).forEach(a => a.cancel()); // only our eases: the CSS entrance keeps running
+    r.setAttribute("y", y); r.setAttribute("height", Math.max(0, h)); r.style.fill = on ? "var(--no)" : "var(--ink3)"; r.style.opacity = on ? 1 : .55;
+    n.setAttribute("y", y - S[2]); n.setAttribute("class", "n" + (on ? " hi" : "")); n.innerHTML = (on ? `<tspan class="up">▲</tspan> ` : "") + cnt[d];
+    if (enter) { r.classList.add("gr"); n.classList.add("gn"); }
+    if (ease) { const o = {duration: 320, easing: "cubic-bezier(.2,.7,.2,1)"};
+      if (h > .5 && Math.abs(hv - h) > .5) r.animate([{transform: `scaleY(${hv / h})`}, {transform: "none"}], o);
+      if (Math.abs(nv - (y - S[2])) > .5) n.animate([{transform: `translateY(${nv - (y - S[2])}px)`}, {transform: "none"}], o); } });
+  if (enter) { clearTimeout(svg._gr); svg._gr = setTimeout(() => svg.querySelectorAll(".gr,.gn").forEach(el => el.classList.remove("gr", "gn")), 1400); }
+  wkPrev = {H2, W2, tops, cnt: key, entered: (!fresh && !!wkPrev?.entered) || enter};
   svg.setAttribute("aria-label", "Rejections by weekday: " + order.map(d => `${D[d].slice(0, -1)} ${cnt[d]}${d === hi ? " (most)" : ""}`).join(", "));
 }
 function renderCaption() {
