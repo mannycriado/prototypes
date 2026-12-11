@@ -420,7 +420,7 @@ svg text{font-family:var(--txt)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
 .ivr:first-of-type,.tlh+.ivr{margin-top:var(--s-3);padding-top:0;border-top:0}
 .ivl{list-style:none;margin:var(--s-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:var(--s-2)}
-.ivc{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--s-1) var(--s-2);padding:var(--s-3);border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--glass-bg);transition:opacity var(--d-base) var(--ease),border-color var(--d-base) var(--ease)}
+.ivc{display:grid;grid-template-columns:auto 1fr;align-items:center;align-content:start;gap:var(--s-1) var(--s-2);padding:var(--s-3);border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--glass-bg);transition:opacity var(--d-base) var(--ease),border-color var(--d-base) var(--ease)}
 .ivc svg{width:var(--i);height:var(--i);overflow:visible}
 .ivc .ivm{font:var(--t-num);color:var(--ink);font-variant-numeric:tabular-nums}
 .ivc .ivf{grid-column:1/-1;font:var(--t-cap);color:var(--k)}
@@ -607,7 +607,7 @@ svg text{font-family:var(--txt)}
   <div>
     <h2>About the data</h2>
     <p>From my own Application Pipeline sheet. Silence counts as a no.</p>
-    <details class="how"><summary>How I counted</summary><p>A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Roles left blank in the sheet were filled in from application emails where one named the job; the rest show as Role not logged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p></details>
+    <details class="how"><summary>How I counted</summary><p>A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. A screening call that never went further counts as a no and keeps its screening ring. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Roles left blank in the sheet were filled in from application emails where one named the job; the rest show as Role not logged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p></details>
   </div>
   <div class="sig">
     <p class="by">Made by Manny Criado</p>
@@ -949,10 +949,10 @@ const SNAP = `2026-11-13|Samsara|Associate Creative Director, Digital Design|
 2026-12-07|Rythm Health|Senior Brand & Web Designer|e
 2026-10-28|Pavago|Graphic Designer|
 2026-10-22|Zest Health|Marketing Graphic Designer|i
-2026-12-01|Pending#2|Brand Designer|i
-2026-11-10|Pending#3|Graphic Designer|s
-2026-11-23|Pending#4|Designer|i
-2026-12-01|Pending#5|Brand Designer|s`;
+2026-12-01|Pending#2|Brand Designer|i:Panel interview
+2026-11-10|Roche|Medical Graphic Designer, Content Suite|sn
+2026-11-23|Pending#4|Designer|i:Panel interview
+2026-12-01|Echo|Brand and Visual Designer|sn`;
 // Shown in place of the company for interviews still waiting on an answer
 const HIDDEN = "Still open";
 // fonts: Chakra Petch for titles, figures and chart labels; Barlow for text. Canvas text uses the same faces
@@ -967,7 +967,7 @@ const RING = '<svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle c
 const SRING = '<svg class="ring sr" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2"/></svg>'; // screening call: plain ring
 
 const KIND_TXT = {e:"rejection email", g:"14-day rule", f:"position filled", "":"Closed"};
-const snapRows = () => [["Company","Role","Stage","Last touch","Next move"], ...SNAP.split("\n").map(l => { const [d,c,r,k] = l.split("|"); return [c,r,k === "i" ? "Interviewed" : k === "s" ? "Screening" : "Rejected",d,k === "i" || k === "s" ? "" : KIND_TXT[k||""]]; })];
+const snapRows = () => [["Company","Role","Stage","Last touch","Next move"], ...SNAP.split("\n").map(l => { const [d,c,r,k] = l.split("|"); return [c,r,k === "i" ? "Interviewed" : k?.startsWith("i:") ? k.slice(2) : k === "sn" ? "Screening, no reply" : k === "s" ? "Screening" : "Rejected",d,k === "i" || k === "s" || k === "sn" || k?.startsWith("i:") ? "" : KIND_TXT[k||""]]; })];
 const ALIAS = {"gallo (e. & j. gallo winery)":"Gallo","gallo":"Gallo","ford motor company":"Ford","artiuclate":"Articulate","citizenhealth":"Citizen Health","jobtogether":"Jobgether","bio-rad (referral)":"Bio-Rad","zoom communications":"Zoom","unreal":"Unreal Snacks","premier nutriotion":"Premier Nutrition","mindbody / playlist":"Mindbody","ea sports":"Electronic Arts","barnes (careers@onebarnes.com)":"Barnes","govcio llc":"GovCIO","mcc brands, llc":"MCC Brands"};
 const coName = c => { const t = c.trim(); return ALIAS[t.toLowerCase()] || t; };
 const cleanRole = r => (r||"Role unknown").replace(/GRaphic/g,"Graphic").replace(/\bSr\.{0,2}\s*/g,"Senior ").replace(/\s*\((Indeed|ZipRecruiter|Workable|iCIMS|Remote|USA|Hybrid|R-?\d[^)]*|ROC[^)]*|\d[\d-]*)\)/gi,"").replace(/\s+/g," ").trim() || "Role unknown";
@@ -1013,15 +1013,19 @@ function parse(rows) {
     const d = String(r[iD]||"").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !r[iC]) return;
     const raw = coName(String(r[iC])), role = fixRole(raw, cleanRole(r[iR]), d);
-    const pend = (iv || scr) && (/^pending\b/i.test(raw) || ageDays(d) <= 45);
+    const pend = (iv || scr) && !/reject|declin|\bno\b|ended/.test(st) && (/^pending\b/i.test(raw) || ageDays(d) <= 45);
     apps.push({co: pend ? HIDDEN : raw, ck: pend ? "p:" + ri : raw, role, date: d, fam: famOf(role), iv, scr, pend,
-      stage: iv ? (st.includes("shortlist") ? "Shortlisted" : st.includes("offer") ? "Offer" : "Interviewed") : ""});
+      stage: iv ? (st.includes("shortlist") ? "Shortlisted" : st.includes("offer") ? "Offer" : "Interviewed") : "",
+      round: iv ? roundOf(st) : "", no: (iv || scr) && /reject|declin|\bno\b|ended/.test(st)}); // how far an interview got, and whether it ended in a no
   });
   const seen = new Set(), named = new Set(apps.filter(a => a.fam !== "unk" && !a.iv).map(a => a.ck + "|" + a.date));
   apps = apps.filter(a => { const k = a.ck + "|" + a.role.toLowerCase() + "|" + a.date + "|" + a.iv; if (seen.has(k) || (a.fam === "unk" && !a.iv && named.has(a.ck + "|" + a.date))) return false; seen.add(k); return true; });
   return apps.sort((a, b) => a.date < b.date ? -1 : 1);
 }
-const ivNote = () => "Interview";
+// the furthest round, from the Stage text: "Panel interview" -> Panel round
+const roundOf = st => /panel/.test(st) ? "Panel round" : /final/.test(st) ? "Final round" : /third|3rd/.test(st) ? "3rd round" : /second|2nd/.test(st) ? "2nd round" : /first|1st/.test(st) ? "1st round" : "";
+const ivNote = a => a?.round || "Interview";
+const ivEnd = a => a.pend ? "still open" : a.no ? "ended in a no" : ""; // the outcome, when the sheet says
 
 let userTL = false, scrolled = false, epGone = false, autoP = false, revealed = false, revealT0 = -1e9; /* userTL: the visitor has played, scrubbed or picked something, so autoplay leaves them be */
 let loaded = false, playing = false, playEnd = -1e9; // playing: the timeline is running (beams wait for it to finish)
@@ -1149,7 +1153,7 @@ function build() {
     if (!fams.has(a.fam)) fams.set(a.fam, {id:"f:"+a.fam, hub:true, fam:a.fam, label:famName(a.fam), n:0});
     fams.get(a.fam).n++;
     if (!cos.has(a.ck)) cos.set(a.ck, {id:"c:"+a.ck, ck:a.ck, hub:false, label:a.co, pend:a.pend, n:0, fc:{}});
-    const c = cos.get(a.ck); if (a.iv) c.iv = a.stage; else if (a.scr) c.scr = true; else c.n++; c.fc[a.fam] = (c.fc[a.fam]||0) + 1;
+    const c = cos.get(a.ck); if (a.iv) c.iv = a.stage; else { if (a.scr) c.scr = true; if (!a.scr || a.no) c.n++; } c.fc[a.fam] = (c.fc[a.fam]||0) + 1;
   }
   for (const c of cos.values()) c.fam = Object.entries(c.fc).sort((a,b) => b[1]-a[1])[0][0];
   nodes = [...fams.values(), ...cos.values()];
@@ -1441,9 +1445,9 @@ function renderPanel() {
       const a = apps[0];
       p.innerHTML = `${close}${eyb(a?.scr ? "Screening call" : "Interview")}<h3>${ICON.clock}${HIDDEN}</h3><p class="cap">Waiting to hear back${a ? " · " + esc(fmtM(a.date.slice(0,7))) : ""}</p><p class="cap">The company and role stay private until I hear back.</p>`;
     } else {
-      const ni = apps.filter(a => a.iv).length, ns = apps.filter(a => a.scr).length, nr = apps.length - ni - ns;
+      const ni = apps.filter(a => a.iv).length, ns = apps.filter(a => a.scr && !a.no).length, nr = apps.length - ni - ns;
       const cap = [ni ? plural(ni, "interview") : "", ns ? plural(ns, "screening call") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
-      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : a.scr ? "Screening" : "No"}</span><small>${esc(shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
+      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : a.scr ? (a.no ? "No · screened" : "Screening") : "No"}</span><small>${esc(shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
     }
   } else if (sel && sel.hub) {
     const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
@@ -1481,7 +1485,7 @@ function odo(el, val, key, delta) {
 }
 const ivCards = seen => { const all = [...INTS].sort((x, y) => x.date < y.date ? -1 : 1), on = new Set(seen);
   return `<ol class="ivl" aria-label="The ${all.length} interviews">${all.map((a, i) => { const lit = on.has(a), m = a.date.slice(0,7);
-    return lit ? `<li class="ivc" data-iv="${i}" style="--k:${kv(a.fam)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="url(#shim)" stroke-width="2"/></svg><span class="ivm">${MON[+m.slice(5)-1]} ’${m.slice(2,4)}</span><span class="ivf">${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</span><span class="ivs">${a.pend ? ICON.clock + "Still open" : "Interviewed"}</span></li>`
+    return lit ? `<li class="ivc" data-iv="${i}" style="--k:${kv(a.fam)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="url(#shim)" stroke-width="2"/></svg><span class="ivm">${MON[+m.slice(5)-1]} ’${m.slice(2,4)}</span><span class="ivf">${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</span><span class="ivs">${esc(a.round || "Interviewed")}</span>${ivEnd(a) ? `<span class="ivs">${a.pend ? ICON.clock : ""}${esc(ivEnd(a)[0].toUpperCase() + ivEnd(a).slice(1))}</span>` : ""}</li>`
       : `<li class="ivc gh" aria-hidden="true"><svg viewBox="0 0 16 16"></svg><span class="ivm">–</span><span class="ivf">–</span><span class="ivs">–</span></li>`; }).join("")}</ol>`; };
 function renderInterviews() {
   // every answered application as a dot, with the interviews in the shimmer
@@ -1677,8 +1681,8 @@ const fendAt = (x, y) => !revealed ? null : fends.find(e => Math.hypot(e.x - x, 
 // Interviews win: their rings get a wider target (16px mouse, 26px touch) and beat any nearby dot or role label
 const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = isTouch(e); let best = null, bd = t ? 18 : 9, iv = null, ivd = t ? 26 : S[4]; // finger slop: touch is wider than the pointer
   for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (p.a.iv && p.g > .3) { if (dd < ivd) { ivd = dd; iv = p; } } else if (dd < bd) { bd = dd; best = p; } } return [iv || best, x, y]; };
-const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · Interview</span>`;
-const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">${a.scr ? "Screening call" : "Interview"}</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? ivNote(a) : a.scr ? "Screening call" : "Rejected")}</span>`;
+const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · ${esc([ivNote(a), ivEnd(a)].filter(Boolean).join(" · "))}</span>`;
+const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">${a.scr ? "Screening call" : ivNote(a)}</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? [ivNote(a), a.no ? "Ended in a no" : ""].filter(Boolean).join(" · ") : a.scr ? (a.no ? "Screening call, then no reply" : "Screening call") : "Rejected")}</span>`;
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); if (!e.target.closest("#eplayb") && !epGone) { epGone = true; epSync(); } });
@@ -1778,12 +1782,12 @@ function renderHist() {
   const end = () => { down = false; t0 = null; }; h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end); }
 
 // Interviews logged outside the sheet (from email); skipped if the sheet ever lists the same company as an interview
-const EXTRA = [["Health Plan of San Joaquin","Creative Services Specialist, Graphics Design","Interviewed","2026-06-02",""]];
+const EXTRA = [["Health Plan of San Joaquin","Creative Services Specialist, Graphics Design","Interviewed, rejected","2026-06-02",""]];
 const withExtra = rows => { const h = rows[0].map(x => String(x).trim().toLowerCase()), iC = h.indexOf("company"), iS = h.indexOf("stage");
   const have = new Set(rows.slice(1).filter(r => /interview/i.test(r[iS]||"")).map(r => String(r[iC]||"").trim().toLowerCase()));
   return [...rows, ...EXTRA.filter(e => !have.has(e[0].toLowerCase())).map(e => h.map(k => ({company:e[0], role:e[1], stage:e[2], "last touch":e[3], "next move":e[4]})[k] ?? ""))]; };
 function load(rows, label) {
-  const parsed = parse(withExtra(rows)); APPS = parsed.filter(a => !a.iv && !a.scr); INTS = parsed.filter(a => a.iv); SCRS = parsed.filter(a => a.scr);
+  const parsed = parse(withExtra(rows)); APPS = parsed.filter(a => !a.iv && (!a.scr || a.no)); INTS = parsed.filter(a => a.iv); SCRS = parsed.filter(a => a.scr && !a.no); // a screening that went quiet is a no, and keeps its screening mark
   if (!APPS.length) throw new Error("No rows with Stage = Rejected were found.");
   FINAL = famCount(parsed); ORDER = Object.keys(FAMS).filter(k => FINAL[k]).sort((a, b) => (a === "unk") - (b === "unk") || FINAL[b] - FINAL[a]);
   const first = parsed[0].date.slice(0,7), lastM = parsed[parsed.length-1].date.slice(0,7);
