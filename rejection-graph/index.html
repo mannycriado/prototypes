@@ -457,7 +457,7 @@ svg text{font-family:var(--txt)}
   .hud.on{transform:none;opacity:1}
   #vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#vcap{display:none}
   #where .ctop>:first-child{display:none}
-  .flw .key{top:var(--s-1);bottom:auto}.stage.used .key{opacity:1}.key .kh{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must) .kh{opacity:0}
+  .flw .key{top:var(--s-1);bottom:auto}.stage.used .key:not(.must){opacity:1}.key .kh{transition:opacity var(--d-slow) var(--ease)}.stage.used .key:not(.must) .kh{opacity:0}
 }
 /* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
 @media(max-width:600px){
@@ -468,9 +468,12 @@ svg text{font-family:var(--txt)}
   .seg .thumb{background:var(--glass-bg-on);box-shadow:none}
   #play{--sq:var(--h-tap);margin:0 calc(-1 * var(--s-2));background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
   #play:hover{background:none;border-color:transparent}#play:active{background:var(--glass-bg)}
+  #play::before,#play::after{display:none} /* bare icon: no box to edge, so the tap reward shows as a brief glow on the glyph */
+  #play.won svg{animation:playglow 1.2s var(--ease) both}
   #when{font:var(--t-cap);color:var(--ink2);width:3.4em}
 }
-@media(max-width:600px) and (prefers-reduced-motion:reduce){.hud{transition:none}}
+@keyframes playglow{0%{filter:drop-shadow(0 0 0 transparent)}25%{filter:drop-shadow(0 0 6px var(--sh2)) drop-shadow(0 0 2px var(--sh4))}100%{filter:drop-shadow(0 0 0 transparent)}}
+@media(max-width:600px) and (prefers-reduced-motion:reduce){.hud{transition:none}#play.won svg{animation:none}}
 </style>
 </head>
 <body>
