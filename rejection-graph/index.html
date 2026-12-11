@@ -521,7 +521,7 @@ svg text{font-family:var(--txt)}
 /* Phones: a quieter control row. Controls draw at 36px; each keeps a 44px tap area */
 @media(max-width:600px){
   /* same radii as everywhere: the rail is --r-group, the buttons and thumb inside it --r-ctl (rail = ctl + its padding) */
-  .seg{--sb:calc(var(--h-ctl-sm) - 2 * var(--s-1) - 2px);padding:var(--s-1);gap:var(--s-1);border-radius:calc(var(--r-ctl) + var(--s-1));border-color:var(--rule);background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg{--sb:calc(var(--h-ctl-sm) - 2 * var(--s-1) - 2px);padding:var(--s-1);gap:var(--s-1);border-radius:calc(var(--r-ctl) + var(--s-1));border-color:var(--rule);background:var(--glass-bg); /* same edge and fill as the nav, minus blur and shadow: it sits in the page */box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .seg button{min-height:var(--sb);min-width:var(--s-8)}
   .seg button::after{content:"";position:absolute;left:0;right:0;top:calc((var(--h-tap) - var(--sb)) / -2);bottom:calc((var(--h-tap) - var(--sb)) / -2)} /* 44px to tap */
   .seg .thumb{top:var(--s-1);bottom:var(--s-1);background:var(--glass-bg-on);box-shadow:none}
