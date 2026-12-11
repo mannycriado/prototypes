@@ -360,7 +360,7 @@ button.row{cursor:pointer}button.row:hover .nm{text-decoration:underline;text-de
 /* as-of chip: whenever the timeline sits short of today, each section header says which month it shows and offers the way back.
    It shares its slot with the key, toggled by visibility, so the page never changes height */
 .tlr{display:grid;justify-items:end;align-items:baseline}.tlr>*{grid-area:1/1}
-.asof{position:relative;display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-h) var(--s-3);border:1px solid var(--rule);border-radius:var(--r-float);background:var(--glass-bg);color:var(--ink2);font:var(--t-cap);line-height:var(--lh-ui);white-space:nowrap;cursor:pointer;transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}
+.asof{position:relative;display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-h) var(--s-3);border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--glass-bg);color:var(--ink2);font:var(--t-cap);line-height:var(--lh-ui);white-space:nowrap;cursor:pointer;transition:color var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}
 .asof:hover{color:var(--ink);border-color:var(--glass-line-h)}
 .asof::after{content:"";position:absolute;inset:calc((var(--h-tap) - 100%) / -2) 0}
 .asof svg{width:var(--i-sm);height:var(--i-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
