@@ -143,10 +143,11 @@ h1{font:var(--t-display);letter-spacing:-.02em}
 .shimdefs{position:absolute;width:0;height:0;overflow:hidden}
 #fcv2{pointer-events:none}
 #intro{margin:0;font:var(--t-body);color:var(--ink2)}
-.src{display:flex;align-items:center;justify-content:flex-end;gap:var(--s-2);margin:calc(-1 * var(--s-1)) 0}
+/* sync: only shows inside Claude (where the Sheets connector lives), so it sits on its own in the footer's bottom-right corner */
+.foot>.sync{grid-column:1/-1;justify-self:end;margin-top:calc(-1 * var(--s-2))}.foot>.sync[hidden]{display:none}
 
-.src .btn{--bh:var(--h-ctl-sm);padding:0;font-size:var(--fs-cap);color:var(--ink3);background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.src .btn:hover{color:var(--ink);background:none;border-color:var(--glass-line)}
+.sync .btn{--bh:var(--h-ctl-sm);padding:0;font-size:var(--fs-cap);color:var(--ink3);background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sync .btn:hover{color:var(--ink);background:none;border-color:var(--glass-line)}
 .btn.ic{display:inline-grid;place-items:center;width:var(--bh);padding:0}
 .btn.ic[hidden]{display:none}
 .btn.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -424,7 +425,7 @@ svg text{font-family:var(--txt)}
   .card::before{content:"";position:absolute;top:var(--s-3);left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--glass-line-h)}
   /* the footer credit link gets a full-height tap area without moving the lines around it */
   .sig a{position:relative}.sig a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:var(--h-tap);transform:translateY(-50%)}
-  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.src .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.src{justify-content:flex-start}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
+  .end .go a{display:inline-flex;align-items:center;min-height:var(--h-tap)}.btn,.sync .btn,.seg button{min-height:var(--h-tap)}.btn.ic{width:var(--h-tap)}.rk{min-height:var(--h-tap)}.card .x{width:var(--h-tap);height:var(--h-tap);top:var(--s-1);right:var(--s-1)}
   /* phones: toggle, Play, scrubber and month share one row. The toggle drops to icons (names stay for screen readers), the month shortens */
   .tools{width:100%;flex-wrap:nowrap;gap:var(--s-2)}.seg{flex:none}.tlrow{flex:1 1 auto;gap:var(--s-2)}#rng{flex:1 1 auto}#play{--sq:calc(var(--h-tap) + 2 * var(--s-h) + 2px)}
   #when{min-width:0;flex:none;width:3.7em;text-align:right} /* fixed, so the slider keeps one length as month names change */#rng{min-width:56px}
@@ -492,11 +493,12 @@ svg text{font-family:var(--txt)}
   <div class="sig">
     <p class="by">Made by Manny Criado</p>
     <ul>
-      <li class="src"><span id="fresh">Data as of Dec 10, 2026</span><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></li>
       <li>Chart habits from <a href="https://www.reddit.com/r/dataisbeautiful/" target="_blank" rel="noopener">r/dataisbeautiful</a></li>
       <li>Shimmer from Annihilation</li>
+      <li><span id="fresh">Data as of Dec 10, 2026</span></li>
     </ul>
   </div>
+  <div class="sync" hidden><button class="btn ic" id="refresh" type="button" title="Pull the latest rows from the sheet" aria-label="Refresh from the Application Pipeline sheet" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button></div>
 </footer>
 <nav class="mnav" id="mnav" aria-label="Sections">
   <div class="mpill glass">
@@ -1304,7 +1306,13 @@ function renderInterviews() {
     for (const [svg, kind] of [[tl, "tl"], [wf, "wf"]]) { if (!svg) continue; const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width), x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx;
       if (x < -8 || y < -8 || x > r.width / sx + 8 || y > r.height / sx + 8) continue;
       if (kind === "tl") { let best = null, bd = 12 * 12; for (const p of ivGeo.tlPts) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } } if (best) return {a: best.a, svg, t: best.t, x: best.x * sx + r.left, y: best.y * sx + r.top}; }
-      else { const c = Math.floor(x / Q), rw = Math.floor(y / Q), i = rw * C + c; if (c >= 0 && c < C && rw >= 0 && items[i]) return {a: items[i], svg, i, x: (c + .5) * Q * sx + r.left, y: (rw + .5) * Q * sx + r.top}; } }
+      else { const c = Math.floor(x / Q), rw = Math.floor(y / Q), i = rw * C + c;
+        // interviews are few and small: one within reach wins over the plain dot under the finger
+        const reach = (isTouch(e) ? 20 : 9) / sx; let j = -1, bd = reach * reach;
+        for (let rr = Math.max(0, Math.floor((y - reach) / Q)); rr <= Math.floor((y + reach) / Q); rr++) for (let cc = Math.max(0, Math.floor((x - reach) / Q)); cc <= Math.min(C - 1, Math.floor((x + reach) / Q)); cc++) {
+          const k = rr * C + cc; if (!items[k]?.iv) continue; const d = ((cc + .5) * Q - x) ** 2 + ((rr + .5) * Q - y) ** 2; if (d < bd) { bd = d; j = k; } }
+        if (j < 0 && c >= 0 && c < C && rw >= 0 && items[i]) j = i;
+        if (j >= 0) return {a: items[j], svg, i: j, x: (j % C + .5) * Q * sx + r.left, y: (Math.floor(j / C) + .5) * Q * sx + r.top}; } }
     return null; };
   const mark = (h, on) => { if (h?.t != null) { const c = h.svg.querySelector(`[data-t="${h.t}"]`); if (c) c.setAttribute("fill", on ? "url(#shim)" : "var(--bg)"); return; } // rings fill with the sheen, like the month chart
     if (h?.i == null) return; const el = h.svg.children[h.i], c = el?.tagName === "circle" ? el : el?.querySelector("circle"); if (c) { c.setAttribute("stroke", on ? "var(--ink)" : "none"); c.setAttribute("stroke-width", on ? 1.5 : 0); } };
@@ -1649,7 +1657,7 @@ document.addEventListener("click", e => { const c = e.target.closest?.(".btn,.se
   c.classList.remove("won"); void c.offsetWidth; c.classList.add("won"); clearTimeout(c._won); c._won = setTimeout(() => c.classList.remove("won"), 1300); });
 const stamp = () => { const d = new Date(); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`; };
 const fresh = $("fresh"), rb = $("refresh");
-if (typeof window.claude?.use === "function") rb.hidden = false; // Refresh only works inside Claude, where the Sheets connector lives
+if (typeof window.claude?.use === "function") { rb.hidden = false; rb.closest(".sync").hidden = false; } // Refresh only works inside Claude, where the Sheets connector lives
 rb.addEventListener("click", async () => {
   rb.disabled = true; fresh.className = ""; fresh.textContent = "Pulling the latest rows…";
   try {
