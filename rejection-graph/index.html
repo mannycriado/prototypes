@@ -1333,8 +1333,11 @@ function renderInterviews() {
 // interview overlay: hover (or tap) a ring on the timeline or any dot in the grid to see what it was.
 // The card sits above the point and stays inside the section; with no room above it drops below.
 { const ivp = $("ivp");
-  const pick = e => { if (!ivGeo) return null; const {tl, wf, C, Q, items} = ivGeo;
-    for (const [svg, kind] of [[tl, "tl"], [wf, "wf"]]) { if (!svg) continue; const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width), x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx;
+  const pick = (e, hold) => { if (!ivGeo) return null; const {tl, wf, C, Q, items} = ivGeo;
+    for (const [svg, kind] of [[tl, "tl"], [wf, "wf"]]) { if (!svg) continue; const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width); let x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx;
+      /* hold: a drag that started on the grid keeps steering past its edges, pinned to the nearest dot in the finger's direction */
+      if (hold && kind === "wf") { const rows = Math.ceil(items.length / C); x = Math.max(0, Math.min(C * Q - .01, x)); y = Math.max(0, Math.min(rows * Q - .01, y)); if (Math.floor(y / Q) * C + Math.floor(x / Q) >= items.length) y = Math.max(0, y - Q); }
+      else if (hold) continue;
       if (x < -8 || y < -8 || x > r.width / sx + 8 || y > r.height / sx + 8) continue;
       if (kind === "tl") { let best = null, bd = 12 * 12; for (const p of ivGeo.tlPts) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } } if (best) return {a: best.a, svg, t: best.t, x: best.x * sx + r.left, y: best.y * sx + r.top}; }
       else { const c = Math.floor(x / Q), rw = Math.floor(y / Q), i = rw * C + c;
@@ -1359,9 +1362,9 @@ function renderInterviews() {
   // keep the finger (touch-action none via .scrub), so the drag scrubs instead of scrolling the page
   let scrub = false, skipClick = false;
   ivp.addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; skipClick = false; const h = pick(e); if (!h) return;
-    scrub = true; try { e.target.setPointerCapture(e.pointerId); } catch {}
+    scrub = h.i != null; if (!scrub) return; try { e.target.setPointerCapture(e.pointerId); } catch {}
     if (h.a !== ivHov?.a) { show(h); skipClick = true; } });
-  ivp.addEventListener("pointermove", e => { if (!scrub || e.pointerType !== "touch") return; const h = pick(e); if (h && h.a !== ivHov?.a) { show(h); skipClick = true; } });
+  ivp.addEventListener("pointermove", e => { if (!scrub || e.pointerType !== "touch") return; const h = pick(e, true); if (h && h.a !== ivHov?.a) { show(h); skipClick = true; } });
   ivp.addEventListener("pointerup", () => { scrub = false; }); ivp.addEventListener("pointercancel", () => { scrub = false; skipClick = false; });
   ivp.addEventListener("click", e => { if (skipClick) { skipClick = false; return; } const h = pick(e); show(h && h.a === ivHov?.a ? null : h); });
   document.addEventListener("pointerdown", e => { if (ivHov && !ivp.contains(e.target)) show(null); });
