@@ -29,12 +29,12 @@
    The canvas and SVG charts read the same --s-* values at load, so chart gutters follow the scale too.
    COMPONENTS button (.btn, .btn.ghost, .btn.ic), toggle (.seg + .thumb), pane (.ftip, .card), big play (#eplayb). All read the glass and --t-* type tokens. */
 :root{color-scheme:dark;font-synthesis:none;
-/* color: one warm-neutral ramp on pure black, three text roles (--ink primary, --ink2 secondary, --ink3 muted), one accent (gold).
+/* color: one warm-neutral ramp on pure black, three text roles (--ink primary, --ink2 secondary, --ink3 muted), one accent (lavender, from the Shimmer).
    Role colors live only in the charts. */
 --bg:#000;--ink:#ECE6DA;--ink2:#B9B2A5;--ink3:#8C8579;
 --rule:rgba(236,230,218,.34);--rule2:rgba(236,230,218,.12);--fill:rgba(236,230,218,.05);
 --c-brand:#E0823A;--c-gfx:#C9A33C;--c-vis:#56A7A4;--c-lead:#C67FB0;--c-gen:#9DAA55;--c-other:#D6C7AA;--c-unk:#8E8A83;
---gold:var(--c-gfx);--errc:#E07A62;
+--gold:var(--sh2);--errc:#E07A62;
 /* families */
 --disp:"Chakra Petch",system-ui,sans-serif;--txt:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
 /* the Shimmer: interviews only */
@@ -1172,7 +1172,7 @@ function odo(el, val, key, delta) {
   const lv = odoLive[key]; if (lv && now - lv.t0 < DL_MS) { const sp = document.createElement("span"); sp.className = "dl"; sp.setAttribute("aria-hidden", "true"); sp.textContent = "+" + lv.n; sp.style.animationDelay = -(now - lv.t0) + "ms"; sp.addEventListener("animationend", () => sp.remove()); el.appendChild(sp); }
 }
 function renderInterviews() {
-  // Each figure gets a companion: one ring per interview, and every answered application as a dot with the interviews in gold
+  // Each figure gets a companion: one ring per interview, and every answered application as a dot with the interviews in the shimmer
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length;
   ivGeo = null; ivHov = null;
   // Empty states keep both rows in place: the axis says "No interviews yet", the grid says "No answers yet" (or shows the answers, none lit)
