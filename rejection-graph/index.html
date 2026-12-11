@@ -230,7 +230,7 @@ body.focus .key:not(.must){opacity:0}
   .mnav.on{transform:none;opacity:1;pointer-events:auto}
   .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--ctl-line);border-radius:var(--r-float);background:var(--ctl-sheen),var(--glass-float);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--ctl-hi),var(--card-sh)} /* a floating control: the control finish over the float fill, plus blur and a soft shadow */
   .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);position:relative;z-index:var(--z-raise);transition:color var(--d-base) var(--ease),flex-grow var(--d-spring) var(--ease-spring),transform var(--d-fast) var(--ease)}
-  .mt:active{transform:scale(.96)}
+
   .mpill{position:relative}
   .mthumb{position:absolute;top:var(--s-1);bottom:var(--s-1);left:0;width:var(--mw,0);transform:translateX(var(--mx,0));border-radius:var(--r-ctl);background:var(--ctl-sheen),var(--ctl-bg-on);box-shadow:var(--ctl-chip);pointer-events:none}
   .mnav.wide{--mt-grow:4.8} /* with the month showing there is less room: the open tab takes most of it, the others stay icon-wide (44px+) */
@@ -245,7 +245,7 @@ body.focus .key:not(.must){opacity:0}
   /* Play lives inside the same bar as the tabs: same height, radius, type and hover, so it reads as one control set */
   .mdiv{flex:none;width:1px;align-self:stretch;margin:var(--s-2) 0;background:var(--ctl-line)}
   .mplay{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:var(--h-tap);border:0;border-radius:var(--r-ctl);background:transparent;color:var(--ink);font:var(--t-ui);cursor:pointer;position:relative;z-index:var(--z-raise);transition:background-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
-  .mplay:hover{background-color:var(--ctl-bg-h)}.mplay:active{transform:scale(.96)}
+  .mplay:hover{background-color:var(--ctl-bg-h)}.mplay:active{background-color:var(--ctl-bg-on)}
   .mpi{display:grid;place-items:center}
   .mplay svg.i{width:var(--i);height:var(--i);fill:currentColor;stroke-width:1} /* filled glyph: one step smaller so it weighs the same as the stroked tab icons */
   .mplay{width:auto;min-width:var(--h-tap);padding:0;gap:0;transition:padding var(--d-spring) var(--ease-spring),gap var(--d-spring) var(--ease-spring)}
@@ -268,7 +268,7 @@ svg.i{width:var(--i);height:var(--i);flex:none;fill:none;stroke:currentColor;str
 .go a svg.i{width:var(--i-sm);height:var(--i-sm);margin-left:var(--s-1);vertical-align:-2px}
 #fresh svg.i{width:var(--i-sm);height:var(--i-sm);margin-right:var(--s-1);vertical-align:-2px}
 .ftip b svg.i,.card h3 svg.i{width:.8em;height:.8em;margin-right:var(--s-1);vertical-align:-.05em;stroke-width:2}
-.btn:active,.seg button:active{transform:scale(.97)}
+.btn:active{background-color:var(--ctl-bg-on)} /* pressed: one fill step, no shrink (a scale re-rasterizes the label and it jumps a pixel) */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn:disabled{opacity:var(--o-dim);cursor:progress}
 .err{color:var(--errc)}
