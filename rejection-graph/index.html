@@ -74,7 +74,7 @@
 /* motion. Two curves: --ease (out) for anything that arrives, moves or fades; --ease-io (in-out) for breathing and pulses.
    A duration ladder from a press to an entrance, then the ambient loop periods. JS reads the same tokens (MO in the script),
    so canvas and CSS stay in step. Only opacity, transform, filter and box-shadow animate. */
---ease:cubic-bezier(.2,.7,.2,1);--ease-io:cubic-bezier(.45,0,.55,1);
+--ease:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.45,0,.55,1);
 --ease-spring:linear(0, 0.028, 0.1, 0.198, 0.309, 0.423, 0.533, 0.634, 0.724, 0.801, 0.866, 0.917, 0.958, 0.988, 1.01, 1.024, 1.033, 1.037, 1.038, 1.037, 1.034, 1.03, 1.026, 1.022, 1.017, 1.014, 1.01, 1.007, 1.005, 1.003, 1.001, 1); /* a damped spring, ~4% overshoot: things you push (the nav chip) settle like objects */
 --d-fast:120ms;   /* hover, press */
 --d-base:200ms;   /* state changes, small fades */
@@ -88,7 +88,7 @@
 --d-breathe:4s;   /* ambient: interview rings breathe and ripple, the soap hue turns */
 --d-drift:6s;     /* ambient: the yes count, the big Play ring */
 --d-sheen:9s;     /* ambient: the slow shimmer sweep on text */
---stagger:50ms;   /* gap between items entering in a row */
+--stagger:40ms;   /* gap between items entering in a row */
 /* dots in lists */
 --dot:8px; --thumb:14px; /* scrubber knob; 20px on phones */ /* interview marks: glowing spheres half the thumb wide, left on the track as the thumb passes */
 /* icons: three sizes and one line stroke. Canvas lines read the stroke ladder too (LW in the script) */
@@ -313,6 +313,7 @@ h2{font:var(--t-h2);margin-bottom:var(--s-2)}
 #rng,#when{transition:opacity var(--d-slow) var(--ease),filter var(--d-slow) var(--ease),translate var(--d-slow) var(--ease),visibility 0s}
 body.pre #rng,body.pre #when{opacity:0;visibility:hidden;filter:blur(6px);translate:calc(-1 * var(--s-3)) 0}
 #when{transition-delay:var(--stagger)}
+body.pre #rng,body.pre #when{transition-duration:350ms,350ms,350ms,0s;transition-delay:0s}
 @media(prefers-reduced-motion:reduce){#rng,#when{transition:none}}
 .stage[data-view=flow] .eplay{right:var(--dock,0)}
 #eplayb{pointer-events:auto;display:grid;justify-items:center;gap:var(--s-2);padding:var(--s-4);background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;border-radius:var(--r-float)}
@@ -504,9 +505,9 @@ svg text{font-family:var(--txt)}
   @keyframes fromL{from{opacity:0;transform:translateX(calc(-1 * var(--s-6)))}}
   @keyframes fromR{from{opacity:0;transform:translateX(var(--s-6))}}
   #flw>canvas{animation:fromL var(--d-slow) var(--ease)}
-  .card{animation:pop var(--d-base) var(--ease)}
+  .card{animation:pop 250ms var(--ease)}
 @keyframes swapin{from{opacity:0;transform:translateY(var(--s-1))}}
-.card.swap>*{animation:swapin var(--d-base) var(--ease) both}
+.card.swap>*{animation:swapin 150ms var(--ease) both}
   .ods{transition:transform var(--d-step) var(--ease)}
   @keyframes dlup{0%{opacity:0;transform:translateY(.4em)}15%{opacity:1}100%{opacity:0;transform:translateY(-1.2em)}}
   .dl{animation:dlup var(--d-reward) var(--ease) forwards}
@@ -514,9 +515,9 @@ svg text{font-family:var(--txt)}
   .sl{transform-box:fill-box;transform-origin:center;animation:sbreathe var(--d-breathe) var(--ease-io) infinite var(--b)}
   @keyframes spin{to{transform:rotate(360deg)}}
   #refresh:disabled svg{animation:spin var(--d-reward) linear infinite}
-  .ftip{animation:fadein var(--d-fast) var(--ease)}
+  .ftip{animation:fadein 150ms ease-out}
   .hist .dr{stroke-dasharray:1;stroke-dashoffset:0;animation:draw var(--d-enter) var(--ease) both}
-  .hist .fd{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i,0) * var(--stagger) / 2 + var(--d-move))}
+  .hist .fd{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(min(var(--i,0) * 16ms,300ms) + var(--d-move))}
   #wksvg:not(.in) rect,#wksvg:not(.in) text.n{visibility:hidden} /* bars wait for their entrance instead of flashing in full first */
   .wk .gr{transform-box:fill-box;transform-origin:50% 100%;animation:grow var(--d-slow) var(--ease) both;animation-delay:calc(var(--i) * var(--stagger))}
   .wk .gn{animation:fadein var(--d-base) var(--ease) both;animation-delay:calc(var(--i) * var(--stagger) + var(--d-base))}
@@ -595,7 +596,7 @@ svg text{font-family:var(--txt)}
 #play.press{background:var(--ctl-tray);box-shadow:var(--ctl-press)}
 /* the flow's Play button: it presses, lets go, then steps aside as the months start */
 .eplay{transition:opacity 220ms var(--ease) 70ms,scale 220ms var(--ease) 70ms}
-.eplay.fire{opacity:0;scale:.97;pointer-events:none}
+.eplay.fire{opacity:0;scale:.97;pointer-events:none;transition-delay:0s}
 .eplay.fire #eplayb{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.eplay{transition:none}}
 /* No's by month: the heading reads like its siblings below, and the month's count is its caption */
@@ -658,13 +659,13 @@ body:not(.past) #months>.tlh .asof{display:none}
 }
 @media(prefers-reduced-motion:reduce){.eplay.pill .eb::after{inset:-4px;opacity:.5}}
 /* spotlight: during a playthrough the sections below the flow dim until they are scrolled to, hovered or focused */
-.dimz{transition:opacity 420ms var(--ease)}
-body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:600ms}
+.dimz{transition:opacity 400ms var(--ease)}
+body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:350ms}
 @media(hover:hover){body.playing .dimz:not(.lit):hover{opacity:1;transition-duration:240ms}}
 /* my name turns my chili red on hover or keyboard focus, along with its underline */
 #byl:hover,#byl:focus-visible{color:var(--chili);border-bottom-color:var(--chili)}
 /* hover portrait under my name (desktop only, where the space under the byline is empty): no plate, and it never takes the pointer */
-.pfp{position:absolute;left:0;top:calc(100% + var(--s-3));z-index:var(--z-card);pointer-events:none;opacity:0;visibility:hidden;translate:0 calc(-1 * var(--s-1));transition:opacity 180ms var(--ease),translate 180ms var(--ease),visibility 0s 180ms}
+.pfp{position:absolute;left:0;top:calc(100% + var(--s-3));z-index:var(--z-card);pointer-events:none;opacity:0;visibility:hidden;translate:0 calc(-1 * var(--s-1));transition:opacity 150ms var(--ease),translate 150ms var(--ease),visibility 0s 150ms}
 .pfp canvas{display:block;width:var(--pf,192px);height:var(--pf,192px)}
 .pfp.on{opacity:1;visibility:visible;translate:0;transition-delay:0s}
 .byl{position:relative}
@@ -732,7 +733,7 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
   @media(prefers-reduced-motion:reduce){.mnav .mpill>.tlrow{transition:none}}
 }
 /* the tab highlight glides without a spring: the overshoot carried it past the pill's edge on a long hop. Its own layer keeps the glide smooth while the page scrolls under it */
-@media(max-width:600px){.mnav .mthumb{will-change:transform}.mnav .mthumb.ready{transition:transform 360ms cubic-bezier(.22,.8,.26,1),width 360ms cubic-bezier(.22,.8,.26,1)}}
+@media(max-width:600px){.mnav .mthumb{will-change:transform}.mnav .mthumb.ready{transition:transform 250ms var(--ease),width 250ms var(--ease)}}
 @media(prefers-reduced-motion:reduce){.mnav .mthumb.ready{transition:none}}
 /* calmer page: the Shimmer marks interviews by colour alone. The headline 3 and the month-chart marks hold still, and the scrubber is a plain line with a flat thumb and no interview markers */
 .yn{animation:none}
@@ -746,6 +747,8 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .mnav .mplay:active::before,.mnav .mplay.press::before{background:rgba(20,20,23,.85)}}
 @media(max-width:600px) and (prefers-reduced-transparency:reduce){.mnav{--mglass:var(--ctl-tray)}}
 @media(max-width:600px){body.playing .dimz:not(.lit):not(:focus-within){opacity:0}}
+@media(max-width:600px){body.pre .mnav .mpill>.tlrow,body.tlhid .mnav .mpill>.tlrow{transition-duration:350ms,350ms,350ms,350ms,350ms,0s}}
+@media(prefers-reduced-motion:reduce){body.pre #rng,body.pre #when,.mnav .mpill>.tlrow{transition:none!important}}
 </style>
 </head>
 <body class="pre">
