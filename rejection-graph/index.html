@@ -1686,11 +1686,14 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   if (timer) return stop();
   sel = null; hover = null;
   if (cut >= months.length - 1) { cut = -1; rng.value = -1; }
+  // the phone nav's height once Play has opened its timeline row, measured before the row starts growing
+  let navH = 0; if (!stay && phoneW()) { const nv = $("mnav"); navH = nv.offsetHeight + (parseFloat(getComputedStyle(nv).bottom) || 0);
+    if (document.body.classList.contains("pre")) navH += parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--h-tap")) + 2 * S[1]; }
   build(); setPlay(true);
-  // bring the heading row (where Play lives) and the chart into view together
-  if (!stay) { const top = document.querySelector(".ctop").getBoundingClientRect().top, h = stage.getBoundingClientRect().bottom - top;
-    let y = scrollY + top - Math.max(S[4], (innerHeight - h) / 2); const mb = document.querySelector(".mast").getBoundingClientRect().bottom + scrollY;
-    if (y > 0 && y < mb) y = stage.getBoundingClientRect().bottom + scrollY <= innerHeight ? 0 : scrollY + top - S[4];
+  // centre the flow in what's left of the screen; if it's taller than that, keep its month axis in view
+  if (!stay) { const r = stage.getBoundingClientRect(), t = S[3], bt = innerHeight - navH - S[3], room = bt - t;
+    let y = scrollY + (r.height <= room ? r.top - t - (room - r.height) / 2 : r.bottom - bt);
+    y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
     window.scrollTo({top: y, behavior: calm.matches ? "auto" : "smooth"}); }
   rng.step = "any";
   timer = setInterval(() => { if (cut >= months.length - 1) return stop(); cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); }, calm.matches ? MO.reward : MO.step);
