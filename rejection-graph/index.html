@@ -1794,11 +1794,11 @@ function load(rows, label) {
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   $("ttl").innerHTML = `<span class="t1"><span>I've applied to</span> <span>${APPS.length + INTS.length + SCRS.length} design jobs.</span></span> <br><span class="shw"><span><span class="yn">${INTS.length}</span> went somewhere.</span></span>`; // says what this is with no other context; counts stay live from the sheet
   document.title = `I've applied to ${APPS.length + INTS.length + SCRS.length} design jobs. ${INTS.length} went somewhere.`;
-  $("endl").innerHTML = `<span><b id="endn">${APPS.length}</b> no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span>`;
+  $("endl").innerHTML = `<span><b id="endn">${APPS.length + INTS.length + SCRS.length}</b> applications. That's a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span>`;
   // the closing number lands: its digits wait at zero below the fold and roll up to the count the first time the line scrolls in
-  { const en = $("endn"), n = APPS.length; delete odoPrev.endn; if (endSeen || calm.matches || !("IntersectionObserver" in window)) odo(en, n, "endn");
+  { const en = $("endn"), n = APPS.length + INTS.length + SCRS.length; delete odoPrev.endn; if (endSeen || calm.matches || !("IntersectionObserver" in window)) odo(en, n, "endn");
     else { odo(en, n, "endn"); const st = en.querySelectorAll(".ods"); st.forEach((s, k) => { s.style.transition = "none"; s.style.transform = `translateY(${k === st.length - 1 ? -1 : 0}em)`; });
-      endIO?.disconnect(); endIO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; endIO.disconnect(); endSeen = true; odoPrev.endn = "0"; odo($("endn"), APPS.length, "endn"); }, { rootMargin: "0px 0px -18% 0px" }); endIO.observe(en); } }
+      endIO?.disconnect(); endIO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; endIO.disconnect(); endSeen = true; odoPrev.endn = "0"; odo($("endn"), n, "endn"); }, { rootMargin: "0px 0px -18% 0px" }); endIO.observe(en); } }
   build();
 }
 
