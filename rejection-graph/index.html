@@ -1506,10 +1506,10 @@ function renderFlow() {
   { const k = still ? 1 : Math.min(1, (now - fT0) / (ftg ? MO.slow : MO.move)), e = ftg ? 1 - Math.pow(1 - k, 3) : k * k * (3 - 2 * k); ffk = k >= 1 ? ftg : fFrom + (ftg - fFrom) * e; } if (ffk !== ftg) busy = true;
   const focus = fNow || (ffk > 0 ? fLast : null), f = ffk;
   const dark = isDark(); c.lineCap = "round";
-  // time axis, kept quiet: where the search starts, where it is now, and a tick where the year turns
+  // time axis, kept quiet: where the search starts, where the year turns and where it is now, each with the same small tick
   { const ay = H2 - 8, short = m => MON[+m.slice(5) - 1] + " ’" + m.slice(2, 4), last = months.length - 1;
     c.font = `${FS.meta}px ${TXT}`; c.fillStyle = colors["--ink3"];
-    c.textAlign = "left"; c.fillText(short(months[0]), L0, ay); c.textAlign = "right"; c.fillText(short(months[last]), L1, ay); c.textAlign = "center";
+    c.textAlign = "left"; c.fillText(short(months[0]), L0, ay); c.textAlign = "right"; c.fillText(short(months[last]), L1, ay); c.textAlign = "center"; c.globalAlpha = .6; c.fillRect(L0, H2 - Bm + 2, 1, 6); c.fillRect(L1 - 1, H2 - Bm + 2, 1, 6); c.globalAlpha = 1; // the same tick on both ends as on the year turn
     months.forEach((m, i) => { if (!i || !m.endsWith("-01")) return; const x = L0 + i / span * (L1 - L0);
       c.globalAlpha = .6; c.fillRect(x - .5, H2 - Bm + 2, 1, 6); c.globalAlpha = 1; const hw = c.measureText(short(m)).width / 2, pad = 8; /* year label only where it clears both end labels; the tick stays */
       if (x - hw >= L0 + c.measureText(short(months[0])).width + pad && x + hw <= L1 - c.measureText(short(months[last])).width - pad) c.fillText(short(m), x, ay); }); }
