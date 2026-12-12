@@ -616,20 +616,48 @@ body:not(.past) #months>.tlh .asof{display:none}
 /* once the chart has been tapped or clicked, the how-to steps aside and the key stays; "tap again for details" is the exception */
 .key .kh{transition:opacity var(--d-slow) var(--ease)}
 .stage.used .key:not(.must) .kh{opacity:0}
+/* ---- critique pass ---- */
+.vsub{display:none}
+/* the one filled button on the page: the way out to the work */
+.btn.pri{background:var(--ink);color:#0b0b0d;border-color:transparent;font-weight:500}
+.btn.pri:hover{background:#fff;color:#0b0b0d;border-color:transparent}
+.btn.pri:active,.btn.pri.press{background:#c9c9cf;color:#0b0b0d}
+/* before Play the pill on the chart is the one way in; the small Play and its scrubber arrive together */
+@media(min-width:601px){.tools .tlrow{transition:opacity var(--d-slow) var(--ease)}body.pre .tools .tlrow{opacity:0;visibility:hidden}}
+.hcap .kh{transition:opacity var(--d-slow) var(--ease)}
+#months.used .hcap .kh,body.past .hcap .kh{opacity:0}
+@media(max-width:359px){.hcap .kh{display:none}}
+@media(max-width:600px){
+  /* the headline sets in three lines, so it can be the largest thing on the screen */
+  #ttl{font-size:min(40px,calc((100vw - 2 * var(--edge)) / 9.2))}
+  #ttl .t1>span{display:block}
+  #ttl br{display:none}
+  /* the flow gets its title back, captioned like the charts below */
+  #vh{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;font:var(--t-h3);margin:0}
+  #where .ctop>:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--s-1) var(--s-4)}
+  .vsub{display:inline;font:var(--t-cap);color:var(--ink3)}
+  /* every tab keeps its name, under its icon */
+  .mnav,.mnav.wide{--mt-grow:1}
+  .mnav .mt{flex-direction:column;gap:var(--s-h);padding:var(--s-1) var(--s-1)}
+  .mnav .mt .i{width:var(--i-md,18px);height:var(--i-md,18px)}
+  .mnav .mt span,.mnav .mt.on span,.mnav.wide .mt.on span{max-width:none;margin-left:0;opacity:1;font-size:var(--fs-micro);line-height:1.2;transition:none}
+}
+.eplay.pill .el,.eplay.pill .ec{white-space:nowrap}
+@media(max-width:359px){.eplay.pill .ec{display:none}.eplay.pill #eplayb{padding-right:var(--s-4)}}
 </style>
 </head>
 <body class="pre">
 <svg class="shimdefs" id="shimdefs" aria-hidden="true" focusable="false"><defs><linearGradient id="shim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sh1)"/><stop offset=".33" style="stop-color:var(--sh2)"/><stop offset=".66" style="stop-color:var(--sh3)"/><stop offset="1" style="stop-color:var(--sh4)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient></defs></svg>
 <main class="sheet">
 <header class="mast">
-  <p class="byl">Hi, I'm <a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a>, a seasoned designer looking for work.</p>
+  <p class="byl">Hi, I'm <a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a>, a seasoned designer open to brand, product, UX and experiential roles.</p>
   <h1 id="ttl"><span class="t1"><span>I've applied to</span> <span>314 design jobs.</span></span> <br><span><span class="yn">3</span> went somewhere.</span></h1>
   <p id="intro"><span class="il">Every answer since Jul 2025.</span><span class="is">Since Jul ’25.</span> <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
 <section class="band viz" id="where" aria-labelledby="vh">
   <div class="ctop">
-    <div><h2 id="vh">Where they went</h2><p class="cap" id="vcap"></p></div>
+    <div><h2 id="vh">Where they went</h2><span class="vsub">each dot is one application</span><p class="cap" id="vcap"></p></div>
     <div class="tools"><div class="tlrow" role="group" aria-label="Timeline"><button class="btn ic" id="play" title="Play the timeline" type="button" aria-label="Play the timeline" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button><span class="rngw"><input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month"><span class="ivds" id="ivds" aria-hidden="true"></span></span><span id="when" aria-hidden="true"></span></div>
     </div>
   </div>
@@ -657,7 +685,7 @@ body:not(.past) #months>.tlh .asof{display:none}
 <section class="end" aria-label="Closing note">
   <div class="endt">
     <p id="endl"><span>311 no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span></p>
-    <p class="go" id="port" hidden><a class="btn ghost" id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com<span class="sr-only"> (opens in a new tab)</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
+    <p class="go" id="port" hidden><a class="btn pri" id="portl" href="https://mannycriado.com" target="_blank" rel="noopener">See my work at mannycriado.com<span class="sr-only"> (opens in a new tab)</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
   </div>
   <a class="site" href="https://mannycriado.com" target="_blank" rel="noopener" aria-label="Visit mannycriado.com (opens in a new tab)">
     <span class="bar" aria-hidden="true"><i></i><i></i><i></i><span>mannycriado.com</span></span>
@@ -1058,6 +1086,7 @@ const fmtM = k => { if (!k) return "the start"; const [y,m] = k.split("-").map(N
 const ageDays = d => { const [y,m,dd] = d.split("-").map(Number); return (Date.now() - Date.UTC(y, m-1, dd)) / 864e5; };
 const initial = s => (String(s).trim().match(/[A-Za-z0-9]/) || ["·"])[0].toUpperCase();
 const shortD = d => { const [y,m,dd] = d.split("-").map(Number); return `${MON[m-1]} ${dd} ’${String(y).slice(2)}`; };
+const shortM = d => `${MON[+d.slice(5,7)-1]} ’${d.slice(2,4)}`; // "Nov ’26": interviews are dated by month everywhere
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 // An interview is Pending (no company, no role) while it's under 45 days old, or when the snapshot stores it that way
@@ -1087,7 +1116,7 @@ const roundOf = st => /panel/.test(st) ? "Panel round" : /final/.test(st) ? "Fin
 const ivNote = a => a?.round || "Interview";
 const ivEnd = a => a.pend ? "still open" : a.no ? "ended in a no" : ""; // the outcome, when the sheet says
 
-let userTL = false, scrolled = false, epGone = false, revealed = false, revealT0 = -1e9; /* userTL: the visitor has played, scrubbed or picked something, so nothing moves the timeline out from under them */
+let userTL = false, scrolled = false, epGone = false, revealed = false, revealT0 = -1e9, labT0 = null; /* userTL: the visitor has played, scrubbed or picked something, so nothing moves the timeline out from under them */
 let loaded = false, playing = false, playEnd = -1e9; // playing: the timeline is running (beams wait for it to finish)
 let APPS = [], INTS = [], SCRS = [], ORDER = [], FINAL = {}, months = [], cut = 0, sel = null, hover = null, nodes = [], links = [], adj = new Map();
 let hideUnk = false; // the legend (and its unknown-roles toggle) was cut; every role type shows
@@ -1221,8 +1250,8 @@ function renderWeek(vis) {
     if (ease) { const h0 = +r.getAttribute("height") || 0, m = new DOMMatrixReadOnly(getComputedStyle(r).transform === "none" ? undefined : getComputedStyle(r).transform);
       hv = h0 * m.d; const nm = new DOMMatrixReadOnly(getComputedStyle(n).transform === "none" ? undefined : getComputedStyle(n).transform); nv = (+n.getAttribute("y") || base) + nm.f; }
     own(r).forEach(a => a.cancel()); own(n).forEach(a => a.cancel()); // only our eases: the CSS entrance keeps running
-    r.setAttribute("y", y); r.setAttribute("height", Math.max(0, h)); r.style.fill = on ? "var(--no)" : "var(--ink3)"; r.style.opacity = on ? 1 : .55;
-    n.setAttribute("y", y - S[2]); n.setAttribute("class", "n" + (on ? " hi" : "")); n.innerHTML = (on ? `<tspan class="up">▲</tspan> ` : "") + cnt[d];
+    r.setAttribute("y", y); r.setAttribute("height", Math.max(0, h)); r.style.fill = "var(--ink3)"; r.style.opacity = on ? .85 : .55;
+    n.setAttribute("y", y - S[2]); n.setAttribute("class", "n" + (on ? " hi" : "")); n.textContent = cnt[d];
     if (enter) { r.classList.add("gr"); n.classList.add("gn"); }
     if (ease) { const o = {duration: MO.slow, easing: MO.ease};
       if (h > .5 && Math.abs(hv - h) > .5) r.animate([{transform: `scaleY(${hv / h})`}, {transform: "none"}], o);
@@ -1252,7 +1281,7 @@ function renderCaption() { renderKRoles();
     if (mm) mm.textContent = ms(months[Math.max(0, cut)]);
     $("vcap").innerHTML = cut < 0 ? "Before the first answer. Press play to watch them arrive."
       : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
-      : `<span class="ln">Most no's: <b>${esc(famName(top))}</b> (${fc[top]} of ${fc[top] + iv.filter(a => a.fam === top).length})</span><span class="ln">Worst month: <b>${ms(wm)}</b> (${mc[wm]})</span>`; } /* one fact per line, never split */
+      : `<span class="ln">Most no's: <b>${esc(famName(top))}</b> (${fc[top]} of its ${fc[top] + iv.filter(a => a.fam === top).length} applications)</span><span class="ln">Worst month: <b>${ms(wm)}</b> (${mc[wm]})</span>`; } /* one fact per line, never split */
   /* phones drop the caption above the chart, so its legend lives in the key, with the how-to after it */
   $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call<span class="kh"> · hover a dot or click a role</span>`;
 }
@@ -1301,13 +1330,13 @@ function renderPanel() {
       p.innerHTML = `${close}${eyb(a?.scr ? "Screening call" : "Interview")}<h3>${ICON.clock}${HIDDEN}</h3><p class="cap">Waiting to hear back${a ? " · " + esc(fmtM(a.date.slice(0,7))) : ""}</p><p class="cap">The company and role stay private until I hear back.</p>`;
     } else {
       const ni = apps.filter(a => a.iv).length, ns = apps.filter(a => a.scr && !a.no).length, nr = apps.length - ni - ns;
-      const cap = [ni ? plural(ni, "interview") : "", ns ? plural(ns, "screening call") : "", nr ? plural(nr, "rejection") : ""].filter(Boolean).join(" · ");
-      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : a.scr ? (a.no ? "No · screened" : "Screening") : "No"}</span><small>${esc(shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
+      const cap = [ni ? plural(ni, "interview") : "", ns ? plural(ns, "screening call") : "", nr ? (nr === 1 ? "1 no" : nr + " no's") : ""].filter(Boolean).join(" · ");
+      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : a.scr ? (a.no ? "No · screened" : "Screening") : "No"}</span><small>${esc(a.iv ? shortM(a.date) : shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
     }
   } else if (sel && sel.hub) {
     const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
     const cos = new Map(); for (const a of apps) { const c = cos.get(a.ck) || {label: a.co, n: 0, iv: 0, last: "", pend: a.pend, role: ""}; c.n++; if (a.iv) c.iv++; if (a.date > c.last) { c.last = a.date; c.role = a.fam === "unk" ? "Role not logged" : a.role; } cos.set(a.ck, c); }
-    p.innerHTML = `${close}${eyb("Role type", kv(sel.fam))}<h3 style="color:${kv(sel.fam)}">${esc(sel.label)}</h3><p class="cap">${plural(apps.length, "application")} · ${plural(cos.size, "company").replace("companys", "companies")}${ni ? " · " + plural(ni, "interview") : ""}</p><ul class="rows" style="--k:${kv(sel.fam)}">${[...cos].sort((a,b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)).map(([ck, c]) => { const nn = c.n - c.iv; return `<li><button class="row" type="button" data-ck="${esc(ck)}"><span class="av${c.iv ? " iv" : ""}" aria-hidden="true">${c.pend ? ICON.clock : esc(initial(c.label))}</span><span class="tx"><span class="nm">${esc(c.label)}</span><span class="sub">${esc(c.pend ? "Waiting to hear back" : c.n === 1 ? c.role : plural(c.n, "application"))}</span></span><span class="fg"><span class="fv">${c.iv ? `<span class="yn">Interview</span>` : `${nn} ${nn === 1 ? "no" : "no's"}`}</span><small>${esc(c.pend ? fmtM(c.last.slice(0,7)) : shortD(c.last))}</small></span></button></li>`; }).join("")}</ul>`;
+    p.innerHTML = `${close}${eyb("Role type", kv(sel.fam))}<h3 style="color:${kv(sel.fam)}">${esc(sel.label)}</h3><p class="cap">${plural(apps.length, "application")} · ${plural(cos.size, "company").replace("companys", "companies")}${ni ? " · " + plural(ni, "interview") : ""}</p><ul class="rows" style="--k:${kv(sel.fam)}">${[...cos].sort((a,b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label)).map(([ck, c]) => { const nn = c.n - c.iv; return `<li><button class="row" type="button" data-ck="${esc(ck)}"><span class="av${c.iv ? " iv" : ""}" aria-hidden="true">${c.pend ? ICON.clock : esc(initial(c.label))}</span><span class="tx"><span class="nm">${esc(c.label)}</span><span class="sub">${esc(c.pend ? "Waiting to hear back" : c.n === 1 ? c.role : plural(c.n, "application"))}</span></span><span class="fg"><span class="fv">${c.iv ? `<span class="yn">Interview</span>` : `${nn} ${nn === 1 ? "no" : "no's"}`}</span><small>${esc(c.pend ? fmtM(c.last.slice(0,7)) : c.iv ? shortM(c.last) : shortD(c.last))}</small></span></button></li>`; }).join("")}</ul>`;
   }
   p.hidden = !sel; if (!sel) p.innerHTML = ""; setFocus(!!sel);
   if (sel && wasOpen && panelFor !== sel.id) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
@@ -1330,8 +1359,8 @@ function odo(el, val, key, delta) {
     const o = Array(s.length - old.length).fill("").concat([...old]);
     if (o.every((ch, i) => isD(ch) ? /\d/.test(s[i]) : ch === s[i])) from = o;
   }
-  el.setAttribute("aria-label", s);
-  el.innerHTML = [...s].map((ch, i) => /\d/.test(ch)
+  el.removeAttribute("aria-label"); // an aria-label on a <b> is never announced: the number rides along as hidden text instead
+  el.innerHTML = `<span class="sr-only">${s} </span>` + [...s].map((ch, i) => /\d/.test(ch)
     ? `<span class="od" aria-hidden="true"><span class="odp">${ch}</span><span class="ods" style="transform:translateY(${-(from ? pos(from[i]) : pos(ch))}em);transition-delay:${(s.length - 1 - i) * 45}ms"><span>&nbsp;</span>${"0123456789".replace(/./g, d => `<span>${d}</span>`)}</span></span>`
     : `<span aria-hidden="true">${ch}</span>`).join("");
   if (from) { void el.offsetWidth; el.querySelectorAll(".ods").forEach((st, j) => { const ch = [...s].filter(c => /\d/.test(c))[j]; st.style.transform = `translateY(${-pos(ch)}em)`; }); }
@@ -1341,7 +1370,7 @@ function odo(el, val, key, delta) {
 const ivCards = seen => { const all = [...INTS].sort((x, y) => x.date < y.date ? -1 : 1), on = new Set(seen);
   return `<ol class="ivl" aria-label="The ${all.length} interviews">${all.map((a, i) => { const lit = on.has(a), m = a.date.slice(0,7);
     return lit ? `<li class="ivc" data-iv="${i}" style="--k:${kv(a.fam)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="url(#shim)" stroke-width="2"/></svg><span class="ivm">${MON[+m.slice(5)-1]} ’${m.slice(2,4)}</span><span class="ivf">${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</span><span class="ivs">${esc(a.round || "Interviewed")}</span>${ivEnd(a) ? `<span class="ivs">${a.pend ? ICON.clock : ""}${esc(ivEnd(a)[0].toUpperCase() + ivEnd(a).slice(1))}</span>` : ""}</li>`
-      : `<li class="ivc gh" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2.6"/></svg><span class="ivm">–</span><span class="ivf">&nbsp;</span></li>`; }).join("")}</ol>`; };
+      : `<li class="ivc gh"${!on.size && !i ? "" : ' aria-hidden="true"'}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2.6"/></svg><span class="ivm">${!on.size && !i ? "None yet" : "&nbsp;"}</span><span class="ivf">${!on.size && !i ? "The first came in " + shortM(all[0].date) : "&nbsp;"}</span></li>`; }).join("")}</ol>`; };
 function renderInterviews() {
   // every answered application as a dot, with the interviews in the shimmer
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length + scrNow().length; // every answered application, screenings included
@@ -1356,10 +1385,10 @@ function renderInterviews() {
   const ghost = !all.length, gr = rows, gC = C;
   const waffle = ghost
     ? `<svg class="wf" width="${gC * Q}" height="${gr * Q}" viewBox="0 0 ${gC * Q} ${gr * Q}" role="img" aria-label="No answers yet">${Array.from({length: gC * gr}, (_, i) => `<circle cx="${(i % gC) * Q + Q / 2}" cy="${Math.floor(i / gC) * Q + Q / 2}" r="2.4" fill="none" stroke="var(--ink3)" stroke-width=".8" opacity=".35"/>`).join("")}${em(gC * Q / 2, gr * Q / 2 + 4, "No answers yet")}</svg>`
-    : `<svg class="wf${ENTER.iv ? " sweep" : ""}" width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} answered applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; const nw = i >= seenN0 ? ' class="nw"' : ""; return k ? life(x, y, 3, 3 + w++, `<circle${nw} cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle${nw} cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".75"/>`; }).join(""); })()}</svg>`;
+    : `<svg class="wf${ENTER.iv ? " sweep" : ""}" width="${C * Q}" height="${rows * Q}" viewBox="0 0 ${C * Q} ${rows * Q}" role="img" aria-label="${ni} interviews out of ${tot} applications, in date order">${(() => { let w = 0; return all.map(([, k], i) => { const x = (i % C) * Q + Q / 2, y = Math.floor(i / C) * Q + Q / 2; const nw = i >= seenN0 ? ' class="nw"' : ""; return k ? life(x, y, 3, 3 + w++, `<circle${nw} cx="${x}" cy="${y}" r="3" fill="url(#shim)"/>`) : `<circle${nw} cx="${x}" cy="${y}" r="2.4" fill="var(--ink3)" opacity=".75"/>`; }).join(""); })()}</svg>`;
   // one row: both figures over the dot grid (the month chart above already places each interview in time)
   $("ivp").innerHTML = `<div class="tlh"><h3 id="ih">Made it to interviews</h3><span class="tlr"><button class="asof" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/></svg><span class="am"></span><span class="bt">Back to today</span><span class="bs">Today</span></button></span></div>
-    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><div class="figs"><p class="fig"><b data-odo="ivn"></b>interviews</p><p class="fig"><b data-odo="ivp"></b>of answered applications</p></div>${waffle}</div>${ivCards(iv)}<div class="ftip" id="itip" hidden></div>`;
+    <div class="ivr${ENTER.iv ? " rise" : ""}" style="--i:0"><div class="figs"><p class="fig"><b data-odo="ivn"></b>interviews</p><p class="fig"><b data-odo="ivp"></b>of ${tot} applications</p></div>${waffle}</div>${ivCards(iv)}<div class="ftip" id="itip" hidden></div>`;
   odo($("ivp").querySelector('[data-odo="ivn"]'), ni, "ivn", true); odo($("ivp").querySelector('[data-odo="ivp"]'), tot && ni ? (ni / tot * 100).toFixed(1) + "%" : "0%", "ivpct");
   const svgs = $("ivp").querySelectorAll(".ivr svg");
   ivGeo = {tl: null, tlPts, wf: svgs[0], C, Q, items: all.map(x => x[2])}; ivPrev = {cut, n: all.length};
@@ -1423,7 +1452,7 @@ function renderFlow() {
   c.font = `${phone ? FS.micro : FS.cap}px ${TXT}`; const labW = Math.max(0, ...ORDER.map(k => c.measureText(phone ? SHORT[k] : famName(k)).width));
   // before Play the flow runs edge to edge; on the reveal it draws in to make room for the role names, which slide into the space it leaves
   const NXd = W2 - (3 + HR + (phone ? S[2] : S[3]) + (phone ? Math.max(slotW, labW) : slotW + S[2] + labW) + (phone ? S[1] : S[3])), NXf = W2 - (3 + HR + S[1]);
-  const ct = !revealed ? 0 : Math.min(1, Math.max(0, (performance.now() - revealT0) / MO.move)), cte = 1 - (1 - ct) ** 3, NX = NXf + (NXd - NXf) * cte;
+  const NX = NXd; // the role names and counts are on from the first paint, so the dock is always in place
   const L1 = W2 * (phone ? .6 : .5) * NX / NXd; // the dates stretch with it, so the whole chart fills the width
   $("stage").style.setProperty("--dock", Math.round(W2 - NX + (phone ? S[1] : S[3])) + "px");
   const mi = new Map(months.map((m, i) => [m, i])), span = Math.max(1, months.length);
@@ -1435,7 +1464,7 @@ function renderFlow() {
   const mx = Math.max(1, ...fams.map(k => FINAL[k])), nr = k => 3 + Math.sqrt((cnt[k]||0) / mx) * HR;
   fends = fams.map((k, i) => ({k, x: NX, y: T + gap * (i + .5), r: nr(k)})); const ey = new Map(fends.map(e => [e.k, e]));
   fpts = data.map(a => ({a, x: X(a), y: T + 4 + ((fi.get(a.fam) + .5) / nf * .55 + hsh(a.ck + "|" + a.role + "|" + a.date) * .45) * (ih - 8)}));
-  const now = performance.now(), still = calm.matches; let busy = revealed && ct < 1; const seen = new Set();
+  const now = performance.now(), still = calm.matches; let busy = false; const seen = new Set(); if (labT0 === null) labT0 = still ? -1e9 : now;
   for (const p of fpts) { const k = p.a.ck + "|" + p.a.role + "|" + p.a.date + "|" + p.a.iv; seen.add(k);
     if (!fBorn.has(k)) fBorn.set(k, fInit && !still ? now : -1e9);
     const age = now - fBorn.get(k), t = Math.min(1, age / MO.slow); p.g = easeOut(t); p.m = Math.min(1, Math.max(0, (age - MO.step) / MO.reward)); if (t < 1 || p.m < 1) busy = true; }
@@ -1476,12 +1505,12 @@ function renderFlow() {
   c.globalAlpha = 1; c.textAlign = "left";
   const sk = skNow || (ffk > 0 && !fNow ? fLastSk : null);
   // the legend's column label, on the same left edge as the numbers, fading in with the first row
-  if (fends.length && revealed) { const e0 = fends[0], rv0 = Math.min(1, Math.max(0, (now - revealT0 - MO.base) / MO.slow)), r0 = 1 - (1 - rv0) ** 3;
+  if (fends.length) { const e0 = fends[0], rv0 = Math.min(1, Math.max(0, (now - labT0 - MO.base) / MO.slow)), r0 = 1 - (1 - rv0) ** 3;
     if (r0) { c.globalAlpha = r0; c.fillStyle = colors["--ink3"]; c.font = `${phone ? FS.micro : FS.cap}px ${TXT}`; c.fillText("Role type", e0.x + 3 + HR + (phone ? S[2] : S[3]) + (1 - r0) * S[3], T); c.globalAlpha = 1; } }
   fends.forEach((e, ri) => { const cc = fc(e.k), n = Math.round(fShow[e.k]); c.globalAlpha = !n ? .35 : sk && sk !== e.k ? lerp(1, .35, f) : 1;
     c.fillStyle = cc; c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
-    // before the reveal only the dots show; then each row's number and name fade and slide in, top to bottom
-    const rv = !revealed ? 0 : Math.min(1, Math.max(0, (now - revealT0 - MO.base - ri * MO.stagger) / MO.slow)), rve = 1 - (1 - rv) ** 3; if (revealed && rv < 1) busy = true;
+    // on the first paint each row's number and name fade and slide in, top to bottom; Play then counts them up again from zero
+    const rv = Math.min(1, Math.max(0, (now - labT0 - MO.base - ri * MO.stagger) / MO.slow)), rve = 1 - (1 - rv) ** 3; if (rv < 1) busy = true;
     if (!rve) return; c.globalAlpha *= rve;
     const tx = e.x + 3 + HR + (phone ? S[2] : S[3]) + (1 - rve) * S[3]; // one left edge for every role: past the largest possible dot, so labels never shift as dots grow
     const fs = phone ? FS.ui : FS["fig-md"], by = e.y + (phone ? 0 : 5); c.fillStyle = cc; c.font = `500 ${fs}px ${DISP}`;
@@ -1537,12 +1566,12 @@ function ivLoop(now) { ivRaf = 0; if (calm.matches || view !== "flow" || !flowSe
 function ivGo() { if (!ivRaf) ivRaf = requestAnimationFrame(ivLoop); }
 new IntersectionObserver(es => { flowSeen = es[0].isIntersecting; if (flowSeen) ivGo(); }).observe($("flw"));
 document.addEventListener("visibilitychange", ivGo);
-const fendAt = (x, y) => !revealed ? null : fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + S[2] || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < BP ? 3 : 0)) < (fcv.clientWidth < BP ? 20 : 16)));
+const fendAt = (x, y) => fends.find(e => Math.hypot(e.x - x, e.y - y) < e.r + S[2] || (x > e.x && x < fcv.clientWidth && Math.abs(y - e.y - (fcv.clientWidth < BP ? 3 : 0)) < (fcv.clientWidth < BP ? 20 : 16)));
 // Interviews win: their rings get a wider target (16px mouse, 26px touch) and beat any nearby dot or role label
 const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = isTouch(e); let best = null, bd = t ? 18 : 9, iv = null, ivd = t ? 26 : S[4]; // finger slop: touch is wider than the pointer
   for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (p.a.iv && p.g > .3) { if (dd < ivd) { ivd = dd; iv = p; } } else if (dd < bd) { bd = dd; best = p; } } return [iv || best, x, y]; };
-const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : a.role)}</b><span class="m">${esc(a.pend ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · ${esc([ivNote(a), ivEnd(a)].filter(Boolean).join(" · "))}</span>`;
-const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">${a.scr ? "Screening call" : ivNote(a)}</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(fmtD(a.date))} · ${esc(a.iv ? [ivNote(a), a.no ? "Ended in a no" : ""].filter(Boolean).join(" · ") : a.scr ? (a.no ? "Screening call, then no reply" : "Screening call") : "Rejected")}</span>`;
+const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</b><span class="m">${esc(fmtM(a.date.slice(0,7)))} · ${esc([ivNote(a), ivEnd(a)].filter(Boolean).join(" · "))}</span>`;
+const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">${a.scr ? "Screening call" : ivNote(a)}</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(a.iv ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · ${esc(a.iv ? [ivNote(a), a.no ? "Ended in a no" : ""].filter(Boolean).join(" · ") : a.scr ? (a.no ? "Screening call, then no reply" : "Screening call") : "No")}</span>`;
 fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); if (!e.target.closest("#eplayb") && !epGone) { epGone = true; epSync(); } });
@@ -1589,6 +1618,7 @@ function renderHist() {
   const ticks = months.map((m, i) => (i % step === 0) ? `<text x="${X(i)}" y="${H2 - S[1]}" text-anchor="middle">${esc(MON[+m.slice(5)-1] + (m.endsWith("-01") || i === 0 ? " ’" + m.slice(2,4) : ""))}</text>` : "").join("") + (last % step ? `<text x="${X(last)}" y="${H2 - 4}" text-anchor="end">${esc(MON[+months[last].slice(5)-1])}</text>` : "");
   // A month's count shows only while its point is hovered (the current month already has its own label)
   histGeo = {pts, cnt};
+  { const pk = cnt.indexOf(Math.max(...cnt)); svg.setAttribute("aria-label", `Line chart of no's per month, ${fmtM(months[0])} to ${fmtM(months[months.length - 1])}. ${months.map((m, i) => `${MON[+m.slice(5)-1]} ${m.slice(0,4)}: ${cnt[i]}`).join(", ")}. Most: ${fmtM(months[pk])} with ${cnt[pk]}.`); }
   const hv = hhov != null && hhov !== cut && pts[hhov] ? `<circle cx="${pts[hhov][0]}" cy="${pts[hhov][1]}" r="3.5" fill="var(--no)"/><text class="v" x="${pts[hhov][0]}" y="${pts[hhov][1] - S[3]}" text-anchor="middle">${cnt[hhov]}</text>` : "";
   const on0 = cut >= 0, cx = X(Math.max(0, cut)), cy = Y(cnt[Math.max(0, cut)]), lab = !on0 ? "" : part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${MON[+months[cut].slice(5)-1]} ’${months[cut].slice(2,4)}`;
   const glide = !!histPrev && on0 && cut === histPrev.cut + 1 && !ENTER.hist && !calm.matches && hhov == null;
@@ -1611,7 +1641,7 @@ function renderHist() {
     ${ivm}
     ${ticks}`;
   // the month's count sits in the heading row, captioned like "by the day I logged them" below
-  const hcap = $("hcap"); if (hcap) hcap.textContent = lab;
+  const hcap = $("hcap"); if (hcap) hcap.innerHTML = `<span class="kh">${matchMedia("(hover:none)").matches ? "tap" : "click"} a month to rewind · </span>${esc(lab)}`;
   // Play steps one month on: the new stretch of line draws in and the marker, its label and the month's rings glide over from last month
   if (glide) { const o = {duration: MO.move, easing: MO.ease}, dx = histPrev.cx - cx;
     svg.querySelector(".hseg")?.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {...o, fill: "forwards"});
@@ -1622,7 +1652,7 @@ function renderHist() {
   histPrev = on0 ? {cut, cx, cy} : null;
 }
 { const h = $("hist"); let down = false, lastPT = "", t0 = null, dragged = false;
-  const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { unveil(); cut = i; $("rng").value = i; build(); } };
+  const pick = e => { if (timer) stop(); const r = h.getBoundingClientRect(), iw = r.width - HM.l - HM.r; const i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left - HM.l) / iw)) * (months.length - 1)); if (i !== cut) { $("months").classList.add("used"); unveil(); cut = i; $("rng").value = i; build(); } };
   h.addEventListener("pointerdown", e => { lastPT = e.pointerType; if (e.pointerType === "touch") { t0 = {x: e.clientX, y: e.clientY, id: e.pointerId}; dragged = false; return; } const r = h.getBoundingClientRect(); if (ringAt(e.clientX - r.left, e.clientY - r.top)) return; down = true; h.setPointerCapture(e.pointerId); pick(e); });
   h.addEventListener("click", e => { if (!isTouch(e) || dragged) return; const r = h.getBoundingClientRect(), g = ringAt(e.clientX - r.left, e.clientY - r.top, 20); if (g || hring) return showRing(g); pick(e); });
   // Hovering an interview ring shows that interview; hovering a month point shows its count
