@@ -1697,20 +1697,24 @@ playB.addEventListener("click", () => { userTL = true; play(); });
   new ResizeObserver(() => placeChip(chipK)).observe(mp); // Play widens to carry the month: the tabs give up that room, so the chip follows
   new ResizeObserver(() => { if (chipK < 0) return; chip.classList.remove("ready"); placeChip(chipK); requestAnimationFrame(() => requestAnimationFrame(() => chip.classList.add("ready"))); }).observe(row); // the pill resizes as Play opens: the chip follows it frame by frame, no spring chase
   new MutationObserver(() => placeChip(chipK)).observe(nav, {attributes: true, attributeFilter: ["class"]}); // Play on/off changes the tab shares: the chip springs to the new size
-  let lock = -1, lt = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { lock = -1; spy(); }, 160); };
+  let lock = -1, lt = 0, goT = null, goW = 0, goEnd = 0; const unlockSoon = () => { clearTimeout(lt); lt = setTimeout(() => { if (goT !== null && Math.abs(scrollY - goT) > 4 && performance.now() < goEnd) return unlockSoon(); goT = null; lock = -1; spy(); }, 160); };
+  /* a tapped tab holds until the page arrives. iOS Safari sometimes drops a smooth scroll it was asked for: if nothing has moved after a beat, jump there instead */
+  const goTo = y => { const y0 = scrollY; goT = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight)); goEnd = performance.now() + 1600; clearTimeout(goW);
+    window.scrollTo({top: goT, behavior: calm.matches ? "auto" : "smooth"});
+    goW = setTimeout(() => { if (goT !== null && Math.abs(scrollY - y0) < 2 && Math.abs(scrollY - goT) > 4) window.scrollTo({top: goT, behavior: "auto"}); }, 260); unlockSoon(); };
   const cta = $("portl");
-  tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy(); unlockSoon(); const bh = calm.matches ? "auto" : "smooth";
+  tabs.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); lock = i; spy();
     if (i === 0) { /* Where: lift the chart clear of this nav, as long as its controls stay below the totals bar */
       const st = stage.getBoundingClientRect(), tl = document.querySelector("#where .tools").getBoundingClientRect(), hb = 0;
       const navTop = innerHeight - nav.offsetHeight - parseFloat(getComputedStyle(nav).bottom) - S[2];
       const base = secs[0].getBoundingClientRect().top - parseFloat(getComputedStyle(secs[0]).scrollMarginTop || 0);
       const lift = Math.max(0, Math.min(st.bottom - base - navTop, tl.top - base - hb - S[2]));
-      return window.scrollTo({top: scrollY + base + lift, behavior: bh}); }
+      return goTo(scrollY + base + lift); }
     /* other tabs land their section at the top. If that would park "See my work" under this nav, stop short so the link stays below the fold, as long as the whole section still clears the nav */
     const sr = secs[i].getBoundingClientRect(), y = scrollY + sr.top - parseFloat(getComputedStyle(secs[i]).scrollMarginTop || 0), d = y - scrollY;
     const navTop = innerHeight - nav.offsetHeight - parseFloat(getComputedStyle(nav).bottom) - S[2], cr = cta?.offsetParent ? cta.getBoundingClientRect() : null;
     let ty = y; if (cr && cr.top - d < innerHeight && cr.bottom - d > navTop) { const y2 = y - (innerHeight - (cr.top - d)); if (sr.bottom - (y2 - scrollY) <= navTop) ty = y2; }
-    window.scrollTo({top: Math.max(0, ty), behavior: bh}); }));
+    goTo(Math.max(0, ty)); }));
   /* the nav steps aside while the closing link passes underneath it, so "See my work" is never covered */
   let q = 0; const spy = () => { q = 0; const vh = innerHeight;
     nav.classList.toggle("on", (scrolled || revealed) && secs[0].getBoundingClientRect().top < vh * .4 && end.getBoundingClientRect().top > vh * .3); // in over the charts, out for the title and the closing note
