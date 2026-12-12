@@ -233,7 +233,8 @@ body.focus .key:not(.must){opacity:0}
 @media(max-width:600px){
   .mnav{--mt-grow:2.2;display:flex;position:fixed;z-index:var(--z-nav);left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
     transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
-  .mnav.on{transform:none;opacity:1;pointer-events:auto}
+  .mnav.on{transform:translate3d(0,0,0);opacity:1;pointer-events:auto}
+  .mnav{will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden} /* keep the fixed bar on its own layer: without it iOS Safari repaints it mid-scroll and it blinks */
   .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--ctl-line);border-radius:var(--r-float);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh)} /* a floating tray: solid, lifted by its shadow, no blur */
   .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);position:relative;z-index:var(--z-raise);transition:color var(--d-base) var(--ease),flex-grow var(--d-spring) var(--ease-spring),transform var(--d-fast) var(--ease)}
 
