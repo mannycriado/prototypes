@@ -613,6 +613,9 @@ body:not(.past) #months>.tlh .asof{display:none}
 .mast>#intro{margin-top:0}
 @media(max-width:600px){.mast{row-gap:var(--s-3)}.byl{margin-bottom:0}.mast>#intro{margin-top:0}}
 @media(max-width:600px){.flw .key{left:var(--inset);right:auto;text-align:left}} /* the key moves left so "Role type" can head the legend */
+/* once the chart has been tapped or clicked, the how-to steps aside and the key stays; "tap again for details" is the exception */
+.key .kh{transition:opacity var(--d-slow) var(--ease)}
+.stage.used .key:not(.must) .kh{opacity:0}
 </style>
 </head>
 <body class="pre">
@@ -1251,7 +1254,7 @@ function renderCaption() { renderKRoles();
       : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
       : `<span class="ln">Most no's: <b>${esc(famName(top))}</b> (${fc[top]} of ${fc[top] + iv.filter(a => a.fam === top).length})</span><span class="ln">Worst month: <b>${ms(wm)}</b> (${mc[wm]})</span>`; } /* one fact per line, never split */
   /* phones drop the caption above the chart, so its legend lives in the key, with the how-to after it */
-  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call · hover a dot or click a role`;
+  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call<span class="kh"> · hover a dot or click a role</span>`;
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
 function renderLegend() {
