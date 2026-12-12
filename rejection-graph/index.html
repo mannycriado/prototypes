@@ -604,6 +604,11 @@ svg text{font-family:var(--txt)}
 body:not(.past) #months>.tlh .asof{display:none}
 #months>.tlh .tlr{height:1lh;align-items:center}
 @media(max-width:600px){#months>.tlh .asof .bt{display:none}#months>.tlh .asof .bs{display:inline}}
+/* masthead breathing room: the byline leads into the headline, the headline gets display leading, the intro steps away from it */
+.byl{margin-bottom:calc(-1 * var(--s-1))}
+.mast>h1{line-height:1.06}
+.mast>#intro{margin-top:0}
+@media(max-width:600px){.mast{row-gap:var(--s-3)}.byl{margin-bottom:0}.mast>#intro{margin-top:0}}
 </style>
 </head>
 <body class="pre">
