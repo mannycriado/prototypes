@@ -691,6 +691,8 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 @keyframes nrp{0%{scale:1;opacity:.7}100%{scale:3.6;opacity:0}}
 /* a row with no second line centres its title on the avatar instead of floating high */
 .row .nm.solo{grid-row:1/-1;align-self:center}
+/* the caption is only the live tally now: one line held, so Play never shifts the chart */
+#vcap{min-height:calc(1em * var(--lh-snug))}
 </style>
 </head>
 <body class="pre">
@@ -1320,15 +1322,15 @@ let krLast = null;
 function renderCaption() { renderKRoles();
   const ph = phoneW(), cos = new Map(); for (const a of visNow()) cos.set(a.ck, (cos.get(a.ck)||0) + 1);
   $("vh").textContent = "Where they went";
-  // the answer first, after Monarch: where most no's landed and the worst month so far, bold where it counts
+  // the caption line is the live tally while Play runs or the scrubber sits short of the end; at rest it is empty
   { const vis = visNow(), fc = {}, mc = {}; for (const a of vis) { fc[a.fam] = (fc[a.fam]||0) + 1; const m = a.date.slice(0,7); mc[m] = (mc[m]||0) + 1; }
-    const top = Object.keys(fc).filter(k => k !== "unk").sort((x, y) => fc[y] - fc[x])[0], wm = Object.keys(mc).sort((x, y) => mc[y] - mc[x] || (x < y ? 1 : -1))[0], ms = m => `${MON[+m.slice(5,7)-1]} ’${m.slice(2,4)}`;
+    const ms = m => `${MON[+m.slice(5,7)-1]} ’${m.slice(2,4)}`;
     // while Play runs or the scrubber sits short of the end, the same line is the live tally (it took over from the sticky bar)
     const live = playing || cut < months.length - 1, iv = intsNow(), nCo = new Set([...vis, ...iv].map(a => a.ck)).size, mm = $("mplay")?.querySelector(".mpm");
     if (mm) mm.textContent = ms(months[Math.max(0, cut)]);
     $("vcap").innerHTML = cut < 0 ? "Before the first answer. Press play to watch them arrive."
       : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
-      : `<span class="ln">Most no's: <b>${esc(famName(top))}</b> (${fc[top]})</span><span class="ln">Worst month: <b>${ms(wm)}</b> (${mc[wm]})</span>`; } /* one fact per line, never split */
+      : ""; } /* at rest the charts speak for themselves; the line only carries the live tally */
   /* phones drop the caption above the chart, so its legend lives in the key, with the how-to after it */
   $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call<span class="kh"> · hover a dot or click a role</span>`;
 }
