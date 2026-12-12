@@ -578,6 +578,23 @@ svg text{font-family:var(--txt)}
 /* clean edges: the light comes from each face's gradient, never from 1px inset lines (they thin and thicken round the corners),
    and fills stop inside the border so its hairline reads as one even ring, corners included */
 .btn,.asof,.eb,#eplayb,.mpill,.mthumb,.kroles button{background-clip:padding-box !important}
+/* PRESS: sinks quick, lets go slow, and holds long enough to be seen; .press is set from pointerdown so iOS shows it too */
+.btn{transition-duration:var(--d-fast),var(--d-fast),var(--d-fast),240ms,240ms,var(--d-fast)}
+.btn.press,.asof.press{background-color:var(--ctl-bg);box-shadow:var(--ctl-press);translate:0 1px}
+.btn:active,.asof:active,.btn.press,.asof.press,.eplay.pill #eplayb.press,.mplay.press,.mt.press{transition-duration:90ms;transition-timing-function:cubic-bezier(.3,.6,.4,1)}
+.mplay.press{background-color:var(--ctl-tray);box-shadow:var(--ctl-press);translate:0 1px}
+.mt.press{translate:0 1px}
+#eplayb.press .eb{transform:scale(.97);box-shadow:var(--ctl-press)}
+.eplay.pill #eplayb.press{box-shadow:var(--ctl-press),0 0 0 transparent;translate:0 1px}
+.eplay.pill #eplayb.press .eb{transform:none}
+.eplay.pill #eplayb:active,.eplay.pill #eplayb.press{scale:.985}
+.eplay.pill #eplayb{transition-property:box-shadow,translate,background-color,scale;transition-duration:240ms,240ms,var(--d-fast),240ms}
+#play.press{background:var(--ctl-tray);box-shadow:var(--ctl-press)}
+/* the flow's Play button: it presses, lets go, then steps aside as the months start */
+.eplay{transition:opacity 220ms var(--ease) 70ms,scale 220ms var(--ease) 70ms}
+.eplay.fire{opacity:0;scale:.97;pointer-events:none}
+.eplay.fire #eplayb{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.eplay{transition:none}}
 </style>
 </head>
 <body class="pre">
@@ -1727,7 +1744,14 @@ playB.addEventListener("click", () => { userTL = true; play(); });
 /* K plays or pauses, but only while focus is in the chart section, so a stray key elsewhere never starts it (WCAG 2.1.4) */
 document.addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== "k" || !e.target.closest?.("#where") || e.target.closest("textarea,select,[contenteditable]")) return;
   e.preventDefault(); userTL = true; play(true); });
-$("eplayb").addEventListener("click", () => { userTL = true; play(); playB.focus({preventScroll: true}); });
+$("eplayb").addEventListener("click", () => { const ep = $("eplay"); if (ep.classList.contains("fire")) return; userTL = true;
+  const go = () => { ep.classList.remove("fire"); play(); playB.focus({preventScroll: true}); };
+  if (calm.matches) return go(); ep.classList.add("fire"); setTimeout(go, 260); }); // let the press land and the button bow out before the months take over
+/* press feedback that survives iOS and a quick tap: on at pointerdown, off no sooner than 120ms later */
+{ const SEL = ".btn,.asof,#eplayb,.mplay,.mt";
+  document.addEventListener("pointerdown", e => { if (e.button) return; const b = e.target.closest(SEL); if (!b) return; b.classList.add("press"); const t0 = performance.now();
+    const up = () => { removeEventListener("pointerup", up, true); removeEventListener("pointercancel", up, true); setTimeout(() => b.classList.remove("press"), Math.max(0, 120 - (performance.now() - t0))); };
+    addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true); }, {passive: true}); }
 
 
 function payloadRows(res) {
