@@ -38,7 +38,7 @@
 --c-brand:#F28C64;--c-gfx:#E3C06A;--c-vis:#5FCDBF;--c-lead:#E48BC0;--c-gen:#A8CF72;--c-other:#86ADE8;--c-unk:#8E8E98;
 --gold:var(--sh2);
 /* the no: one red for the rejection charts (no's by month, no's by weekday) */
---no:#F2555A;--errc:#E07A62;
+--chili:#F2533F;--no:var(--chili);--errc:#E07A62;
 /* families */
 --disp:"Chakra Petch",system-ui,sans-serif;--txt:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
 /* the Shimmer: interviews only */
@@ -645,6 +645,8 @@ body:not(.past) #months>.tlh .asof{display:none}
 .eplay.pill .el,.eplay.pill .ec{white-space:nowrap}
 @media(max-width:359px){.eplay.pill .ec{display:none}.eplay.pill #eplayb{padding-right:var(--s-4)}}
 .byl{text-wrap:balance}
+/* desktop: the byline sits top-right, level with the headline's first line */
+@media(min-width:1000px){.mast>.byl{grid-column:8/-1;grid-row:1;align-self:start;justify-self:end;margin:var(--s-2) 0 0;text-align:right;font:var(--t-lead);font-size:var(--fs-h2);color:var(--ink2)}.mast>.byl a{color:var(--ink)}.mast>h1{grid-row:1}}
 /* byline: forced even break where text-wrap:balance is missing */
 @supports not (text-wrap:balance){@media(max-width:520px){.byl .b2{display:block}}}
 /* play pill: two quiet Shimmer rings breathe out from the play circle and fade before they reach the pill's edge */
@@ -659,6 +661,9 @@ body:not(.past) #months>.tlh .asof{display:none}
 .dimz{transition:opacity 420ms var(--ease)}
 body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:600ms}
 @media(hover:hover){body.playing .dimz:not(.lit):hover{opacity:1;transition-duration:240ms}}
+/* my name, in my chili red; the underline is the same hue, quieter */
+#byl{color:var(--chili);border-bottom-color:color-mix(in srgb,var(--chili) 45%,transparent)}
+#byl:hover{color:var(--chili);border-bottom-color:var(--chili)}
 </style>
 </head>
 <body class="pre">
