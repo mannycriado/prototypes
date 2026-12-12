@@ -726,7 +726,8 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
   /* the scrubber's own container: full width over the tabs and the disc, a gap above them, tucked behind the bar until Play */
   .mnav .mpill>.tlrow{position:relative;z-index:-2;box-sizing:border-box;max-height:calc(var(--h-tap) + 2 * var(--s-1) + 2px);margin:0 calc(-1 * var(--mout)) calc(var(--s-2) + 1px);padding:var(--s-1) var(--s-3) var(--s-1) var(--s-4);border-radius:var(--r-float);border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
     transition:max-height var(--d-slow) var(--ease),margin-bottom var(--d-slow) var(--ease),padding var(--d-slow) var(--ease),opacity var(--d-slow) var(--ease),translate var(--d-slow) var(--ease),visibility 0s}
-  body.pre .mnav .mpill>.tlrow{max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;opacity:0;filter:none;translate:0 var(--h-tap);visibility:hidden}
+  body.tlhid .mpill{row-gap:0}
+  body.pre .mnav .mpill>.tlrow,body.tlhid .mnav .mpill>.tlrow{max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;opacity:0;filter:none;translate:0 var(--h-tap);visibility:hidden}
   .mnav .mpill>.tlrow #play{display:none}
   @media(prefers-reduced-motion:reduce){.mnav .mpill>.tlrow{transition:none}}
 }
@@ -1360,6 +1361,9 @@ function renderKRoles() { const box = $("kroles"); if (!box) return; const c = {
 $("kroles").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; userTL = true; krLast = b.dataset.k; pickHub(b.dataset.k);
   if (sel) requestAnimationFrame(() => $("panel").querySelector("button, a[href]")?.focus({preventScroll: true})); });
 let krLast = null;
+// phones: the scrubber container shows only while the timeline is live (playing, or parked short of the end). Back at the end it tucks away after a beat; a finger on it holds it open
+let tlT = 0, tlDown = false; document.body.classList.add("tlhid");
+const tlSync = live => { const bd = document.body; if (live) { clearTimeout(tlT); tlT = 0; bd.classList.remove("tlhid"); } else if (!bd.classList.contains("tlhid") && !tlT) tlT = setTimeout(function hide() { tlT = 0; if (tlDown) { tlT = setTimeout(hide, 600); return; } bd.classList.add("tlhid"); }, calm.matches ? 0 : 2000); };
 function renderCaption() { renderKRoles();
   const ph = phoneW(), cos = new Map(); for (const a of visNow()) cos.set(a.ck, (cos.get(a.ck)||0) + 1);
   $("vh").textContent = "What I applied for";
@@ -1367,7 +1371,7 @@ function renderCaption() { renderKRoles();
   { const vis = visNow(), fc = {}, mc = {}; for (const a of vis) { fc[a.fam] = (fc[a.fam]||0) + 1; const m = a.date.slice(0,7); mc[m] = (mc[m]||0) + 1; }
     const ms = m => `${MON[+m.slice(5,7)-1]} ’${m.slice(2,4)}`;
     // while Play runs or the scrubber sits short of the end, the same line is the live tally (it took over from the sticky bar)
-    const live = playing || cut < months.length - 1, iv = intsNow(), nCo = new Set([...vis, ...iv].map(a => a.ck)).size, mm = $("mplay")?.querySelector(".mpm");
+    const live = playing || cut < months.length - 1, iv = intsNow(), nCo = new Set([...vis, ...iv].map(a => a.ck)).size, mm = $("mplay")?.querySelector(".mpm"); tlSync(live);
     if (mm) mm.textContent = ms(months[Math.max(0, cut)]);
     // the skeleton is only rebuilt when the mode changes, so the digits can roll in place like the role counts do
     const vc = $("vcap"), mode = cut < 0 ? "pre" : live ? "live" : "rest";
@@ -1797,6 +1801,7 @@ const shimDefs = $("shimdefs"), syncShim = () => { try { calm.matches ? shimDefs
 syncShim(); calm.addEventListener?.("change", () => { syncShim(); ivGo(); drawIv(); });
 
 const rng = $("rng"), playB = $("play");
+document.querySelector(".tlrow").addEventListener("pointerdown", () => { tlDown = true; }); for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { tlDown = false; });
 // interview months as shimmer marks under the track (soapy colours in turn), placed where the thumb sits at that month
 const ivSeen = new Set(); // interview months the thumb has passed this visit: their marks show, the rest wait
 const markIv = () => { const n = months.length, box = $("ivds"), all = [...new Set(INTS.map(a => a.date.slice(0,7)))].map(m => months.indexOf(m)).filter(i => i >= 0).sort((x, y) => x - y), SH = ["--sh1","--sh2","--sh3","--sh4"];
@@ -1829,7 +1834,7 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   if (cut >= months.length - 1) { cut = -1; rng.value = -1; }
   // the phone nav's height once Play has opened its timeline row, measured before the row starts growing
   let navH = 0; if (!stay && phoneW()) { const nv = $("mnav"); navH = nv.offsetHeight + (parseFloat(getComputedStyle(nv).bottom) || 0);
-    if (document.body.classList.contains("pre")) navH += parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--h-tap")) + 3 * S[1] + S[2] + 3; } /* the scrubber container that is about to slide up: its row, padding, border and the gap under it */
+    if (document.body.classList.contains("pre") || document.body.classList.contains("tlhid")) navH += parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--h-tap")) + 3 * S[1] + S[2] + 3; } /* the scrubber container that is about to slide up: its row, padding, border and the gap under it */
   build(); setPlay(true);
   // centre the flow in what's left of the screen; if it's taller than that, keep its month axis in view
   if (!stay) { const r = stage.getBoundingClientRect(), t = S[3], bt = innerHeight - navH - S[3], room = bt - t;
