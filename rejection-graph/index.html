@@ -409,11 +409,13 @@ svg text{font-family:var(--txt)}
 .ivd{position:absolute;top:50%;left:calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f));width:calc(var(--thumb) / 2);height:calc(var(--thumb) / 2);translate:-50% -50%;border-radius:var(--r-dot);opacity:0;scale:.2;transition:opacity var(--d-slow) var(--ease),scale var(--d-slow) var(--ease);
   background:radial-gradient(circle at 32% 28%,#fff 0 12%,transparent 46%),conic-gradient(from var(--ra,0deg),var(--sh1),var(--sh2),var(--sh3),var(--sh4),var(--sh1));
   box-shadow:0 0 calc(var(--thumb) / 3) 1px color-mix(in srgb,var(--c) 75%,transparent),0 0 var(--thumb) 2px color-mix(in srgb,var(--c) 30%,transparent)}
-.ivd.seen{opacity:1;scale:1}.ivd.seen.here{opacity:0;scale:.6;transition-duration:var(--d-fast)}
+/* each sphere decays: it lands bright and glowing the moment the thumb leaves it, then fades over ~2.4s to a faint ember that marks the month */
+.ivd.seen{opacity:.3;scale:.6;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}.ivd.seen.here{opacity:0;scale:.4;transition-duration:var(--d-fast)}
 @property --ra{syntax:"<angle>";inherits:false;initial-value:0deg}
-@media(prefers-reduced-motion:no-preference){.ivd.seen{animation:ivspin 6s linear infinite,ivglow 2.4s ease-in-out infinite;animation-delay:var(--dl,0s)}}
+@media(prefers-reduced-motion:no-preference){.ivd.seen.fresh{animation:ivdecay 2.4s cubic-bezier(.3,0,.4,1) forwards,ivspin 2.4s linear}}
+@keyframes ivdecay{0%{opacity:1;scale:1.15;filter:brightness(1.4) saturate(1.2);box-shadow:0 0 calc(var(--thumb) / 3) 1px color-mix(in srgb,var(--c) 75%,transparent),0 0 var(--thumb) 2px color-mix(in srgb,var(--c) 30%,transparent)}
+  12%{opacity:1;scale:1}100%{opacity:.3;scale:.6;filter:none;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}}
 @keyframes ivspin{to{--ra:360deg}}
-@keyframes ivglow{50%{filter:brightness(1.35) saturate(1.2)}}
 #rng::-webkit-slider-runnable-track{height:var(--s-h);background:linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p))}
 #rng::-moz-range-track{height:var(--s-h);background:linear-gradient(to right,var(--ink2) var(--p),var(--rule) var(--p))}
 #rng::-moz-range-progress{height:var(--s-h);background:transparent} /* the track draws the fill, so the marks sit on top of it in every browser */
@@ -1617,7 +1619,8 @@ const rng = $("rng"), playB = $("play");
 const ivSeen = new Set(); // interview months the thumb has passed this visit: their marks show, the rest wait
 const markIv = () => { const n = months.length, box = $("ivds"), all = [...new Set(INTS.map(a => a.date.slice(0,7)))].map(m => months.indexOf(m)).filter(i => i >= 0).sort((x, y) => x - y), SH = ["--sh1","--sh2","--sh3","--sh4"];
   if (box.dataset.n !== String(n)) { box.dataset.n = n; box.innerHTML = all.map((i, k) => `<span class="ivd" data-i="${i}" style="--f:${(i + 1) / n};--c:var(${SH[k % 4]});--dl:${-k * .9}s"></span>`).join(""); }
-  for (const d of box.children) { const i = +d.dataset.i; d.classList.toggle("seen", ivSeen.has(i)); d.classList.toggle("here", i === cut); } };
+  for (const d of box.children) { const i = +d.dataset.i, on = ivSeen.has(i) && i !== cut; d.classList.toggle("seen", ivSeen.has(i)); d.classList.toggle("here", i === cut);
+    if (on && !d.dataset.out) { d.classList.remove("fresh"); void d.offsetWidth; d.classList.add("fresh"); } if (!on) d.classList.remove("fresh"); d.dataset.out = on ? "1" : ""; } }; // fresh: a sphere decays each time the thumb leaves it
 // touching the scrubber takes over from Play; a tap anywhere on the track jumps there (iOS only moves the thumb if you grab it)
 const rngAt = x => { const r = rng.getBoundingClientRect(), th = parseFloat(getComputedStyle(rng).getPropertyValue("--thumb")) || 14, f = Math.min(1, Math.max(0, (x - r.left - th / 2) / (r.width - th))); return Math.round(+rng.min + f * (rng.max - rng.min)); };
 rng.addEventListener("pointerdown", e => { if (timer) stop(); if (e.pointerType !== "touch") return; e.preventDefault(); rng.setPointerCapture(e.pointerId); document.activeElement?.blur?.(); /* no focus on tap: iOS would draw the keyboard ring */
