@@ -669,6 +669,10 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .pfp canvas{display:block;width:var(--pf,192px);height:var(--pf,192px)}
 .pfp.on{opacity:1;visibility:visible;translate:0;transition-delay:0s}
 .byl{position:relative}
+/* interviews are a filled Shimmer node everywhere; the outlined ring now means a screening call only */
+.ring{fill:url(#shim);stroke:none}
+.ring.sr{fill:none;stroke:var(--ink2);stroke-width:var(--stroke-thin)}
+.mt .shr{fill:url(#shim);stroke:none}
 </style>
 </head>
 <body class="pre">
@@ -1394,7 +1398,7 @@ function odo(el, val, key, delta) {
 }
 const ivCards = seen => { const all = [...INTS].sort((x, y) => x.date < y.date ? -1 : 1), on = new Set(seen);
   return `<ol class="ivl" aria-label="The ${all.length} interviews">${all.map((a, i) => { const lit = on.has(a), m = a.date.slice(0,7);
-    return lit ? `<li class="ivc" data-iv="${i}" style="--k:${kv(a.fam)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="url(#shim)" stroke-width="2"/></svg><span class="ivm">${MON[+m.slice(5)-1]} ’${m.slice(2,4)}</span><span class="ivf">${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</span><span class="ivs">${esc(a.round || "Interviewed")}</span>${ivEnd(a) ? `<span class="ivs">${a.pend ? ICON.clock : ""}${esc(ivEnd(a)[0].toUpperCase() + ivEnd(a).slice(1))}</span>` : ""}</li>`
+    return lit ? `<li class="ivc" data-iv="${i}" style="--k:${kv(a.fam)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="url(#shim)"/></svg><span class="ivm">${MON[+m.slice(5)-1]} ’${m.slice(2,4)}</span><span class="ivf">${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</span><span class="ivs">${esc(a.round || "Interviewed")}</span>${ivEnd(a) ? `<span class="ivs">${a.pend ? ICON.clock : ""}${esc(ivEnd(a)[0].toUpperCase() + ivEnd(a).slice(1))}</span>` : ""}</li>`
       : `<li class="ivc gh"${!on.size && !i ? "" : ' aria-hidden="true"'}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2.6"/></svg><span class="ivm">${!on.size && !i ? "None yet" : "&nbsp;"}</span><span class="ivf">${!on.size && !i ? "The first came in " + shortM(all[0].date) : "&nbsp;"}</span></li>`; }).join("")}</ol>`; };
 function renderInterviews() {
   // every answered application as a dot, with the interviews in the shimmer
@@ -1436,7 +1440,7 @@ function renderInterviews() {
         if (j < 0 && c >= 0 && c < C && rw >= 0 && items[i]) j = i;
         if (j >= 0) return {a: items[j], svg, i: j, x: (j % C + .5) * Q * sx + r.left, y: (Math.floor(j / C) + .5) * Q * sx + r.top}; } }
     return null; };
-  const mark = (h, on) => { if (h?.t != null) { const c = h.svg.querySelector(`[data-t="${h.t}"]`); if (c) c.setAttribute("fill", on ? "url(#shim)" : "var(--bg)"); return; } // rings fill with the sheen, like the month chart
+  const mark = (h, on) => { if (h?.t != null) { const c = h.svg.querySelector(`[data-t="${h.t}"]`); if (c) { c.setAttribute("stroke", on ? "var(--ink)" : "none"); c.setAttribute("stroke-width", on ? 1.5 : 0); } return; }
     if (h?.i == null) return; const el = h.svg.children[h.i], c = el?.tagName === "circle" ? el : el?.querySelector("circle"); if (c) { c.setAttribute("stroke", on ? "var(--ink)" : "none"); c.setAttribute("stroke-width", on ? 1.5 : 0); } };
   const show = h => { const tip = $("itip"); if (!tip) return; if (h?.a === ivHov?.a) { return; } mark(ivHov, false); ivHov = h; mark(h, true); ivp.classList.toggle("scrub", !!h);
     if (!h) { tip.hidden = true; return; }
@@ -1579,10 +1583,10 @@ function drawIv() {
     { const lv = soapLv(performance.now() - s.born); if (lv > .002) { const rr1 = 7 * (.5 + .5 * s.g); // entrance: the same soapy glow the scrubber thumb gives an interview month
       c.save(); c.globalAlpha = lv * s.ra; c.shadowColor = pal(u + .33); c.shadowBlur = 10 * lv; c.strokeStyle = pal(u); c.lineWidth = 3 * lv; c.beginPath(); c.arc(s.x, s.y, rr1 + 1.5 * lv, 0, 7); c.stroke(); c.restore(); } }
     { const pr = 7 * (.5 + .5 * s.g) + LW.base / 2; c.globalAlpha = s.pa; c.fillStyle = colors["--bg"]; c.beginPath(); c.arc(s.x, s.y, pr, 0, 7); c.fill(); } // an opaque plate: other strands pass behind the ring, never through it, even while it is dimmed
-    const dr = 4.5 * (.3 + .7 * s.g) * (1 + .18 * breathe(ph)); c.globalAlpha = s.da; c.fillStyle = sheen(c, s.x, s.y, dr, u + .5); c.beginPath(); c.arc(s.x, s.y, dr, 0, 7); c.fill();
+    const dr = 6.5 * (.5 + .5 * s.g) * (1 + .08 * breathe(ph)); /* interviews are a filled Shimmer node; the outlined ring is the screening call */ c.globalAlpha = s.da; c.fillStyle = sheen(c, s.x, s.y, dr, u + .5); c.beginPath(); c.arc(s.x, s.y, dr, 0, 7); c.fill();
     const a = u * 6.283, rr = 7 * (.5 + .5 * s.g), rg = c.createLinearGradient(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr, s.x - Math.cos(a) * rr, s.y - Math.sin(a) * rr);
     rg.addColorStop(0, pal(u)); rg.addColorStop(.5, pal(u + .33)); rg.addColorStop(1, pal(u + .66));
-    c.globalAlpha = s.ra; c.strokeStyle = rg; c.lineWidth = LW.base; c.beginPath(); c.arc(s.x, s.y, rr, 0, 7); c.stroke();
+    c.strokeStyle = rg;
     { const q = ripple(ph); c.globalAlpha = s.ra * (1 - q) * .6; c.lineWidth = LW.thin; c.beginPath(); c.arc(s.x, s.y, rr + 9 * q, 0, 7); c.stroke(); }
   });
   c.globalAlpha = 1;
@@ -1648,7 +1652,7 @@ function renderHist() {
   const on0 = cut >= 0, cx = X(Math.max(0, cut)), cy = Y(cnt[Math.max(0, cut)]), lab = !on0 ? "" : part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${MON[+months[cut].slice(5)-1]} ’${months[cut].slice(2,4)}`;
   const glide = !!histPrev && on0 && cut === histPrev.cut + 1 && !ENTER.hist && !calm.matches && hhov == null;
   histGeo.rings = [];
-  const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g data-m="${i}" opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i) + (j - (n - 1) / 2) * (S[2] + 1), y = sy, on = hring === a; histGeo.rings.push({x, y, a}); return life(x, y, on ? 4.5 : 3.2, histGeo.rings.length, `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="${on ? "url(#shim)" : "var(--bg)"}" stroke="url(#shim)" stroke-width="1.4"/>`); }).join("")}</g>` : ""; }).join("");
+  const ivm = months.map((m, i) => { const its = INTS.filter(a => a.date.startsWith(m)).sort((p, q) => p.date < q.date ? -1 : 1), n = its.length; return n ? `<g data-m="${i}" opacity="${i <= cut ? 1 : .35}">${its.map((a, j) => { const x = X(i) + (j - (n - 1) / 2) * (S[2] + 1), y = sy, on = hring === a; histGeo.rings.push({x, y, a}); return life(x, y, on ? 4.5 : 3.2, histGeo.rings.length, `<circle cx="${x}" cy="${y}" r="${on ? 4.5 : 3.2}" fill="url(#shim)"/>`); }).join("")}</g>` : ""; }).join("");
   svg.innerHTML = `
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top)}" y2="${Y(top)}" stroke="var(--rule2)"/>
     <line x1="${HM.l}" x2="${W2-HM.r}" y1="${Y(top/2)}" y2="${Y(top/2)}" stroke="var(--rule2)"/>
