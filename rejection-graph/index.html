@@ -1523,7 +1523,7 @@ function renderFlow() {
   let nv = 0; for (const p of fpts) nv += p.g; const sp = Math.max(0, 1 - nv / 120), lw0 = (phone ? 1 : .8) + .5 * sp, base = (dark ? .17 : .2) * (1 + 1.1 * sp);
   for (const p of fpts) if (!p.a.iv) { const on = focus && focus(p); strand(p, (on ? base * (1 - f) : focus ? lerp(base, .03, f) : base) * p.g, lw0, fcm(p.a.fam, p.m)); }
   c.globalCompositeOperation = "source-over";
-  if (focus && f > 0) for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, .9 * f * p.g, lerp(lw0, 1.8, f), fcm(p.a.fam, p.m * (1 - f)));
+  if (focus && f > 0) { let nf = 0; for (const p of fpts) if (!p.a.iv && focus(p)) nf++; const lwF = 1 + .35 * Math.max(0, 1 - nf / 60); /* focused lines: 1px for a big category, up to 1.35px when only a few are lit */ for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, (.6 + .3 * Math.max(0, 1 - nf / 60)) * f * p.g, lerp(lw0, lwF, f), fcm(p.a.fam, p.m * (1 - f))); }
   fIv = [];
   for (const p of fpts) if (p.a.iv) { const e = ey.get(p.a.fam); if (!e) continue; const on = !focus || focus(p), tx = e.x - e.r;
     fIv.push({x: p.x, y: p.y, tx, ty: e.y, mxp: p.x + (tx - p.x) * .55, g: p.g, col: fc(p.a.fam), pa: p.g, born: fBorn.get(p.a.ck + "|" + p.a.role + "|" + p.a.date + "|" + p.a.iv), sa: (on ? .95 : lerp(.95, .2, f)) * p.g, da: (on ? 1 : lerp(1, .2, f)) * p.g, ra: (on ? 1 : lerp(1, .4, f)) * p.g}); }
