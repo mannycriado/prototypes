@@ -672,6 +672,8 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .ring{fill:url(#shim);stroke:none}
 .ring.sr{fill:none;stroke:var(--ink2);stroke-width:var(--stroke-thin)}
 .mt .shr{fill:url(#shim);stroke:none}
+/* while the name decodes its box keeps its width, so the byline never reflows */
+.nmx.run{display:inline-block;white-space:nowrap;vertical-align:bottom;overflow-x:clip}
 </style>
 </head>
 <body class="pre">
@@ -1896,6 +1898,12 @@ if ("IntersectionObserver" in window) { const lio = new IntersectionObserver(es 
           c.globalAlpha = Math.min(1, (.4 + .6 * v) * k) * pulse * m; c.beginPath(); c.arc(x, y, Math.min(P / 2 - .05, (.25 + 1.6 * v) * k) * (.45 + .55 * m), 0, 6.2832); c.fill(); } }
       c.globalAlpha = 1; if (on && !still) raf = requestAnimationFrame(draw); };
     const wide = matchMedia("(min-width:1000px)"); /* only where the byline has its own column, with empty space under it */ const show = () => { if (on || !wide.matches) return; on = true; const room = document.querySelector(".tools").getBoundingClientRect().top - a.parentNode.getBoundingClientRect().bottom - 2 * S[3], sz = Math.min(W, Math.floor(room)); if (sz < 120) { on = false; return; } w.style.setProperty("--pf", sz + "px"); /* fits the gap above the timeline controls */ t0 = performance.now(); w.style.left = Math.max(0, Math.min(a.offsetLeft, a.parentNode.clientWidth - w.offsetWidth)) + "px"; w.classList.add("on"); if (!raf) raf = requestAnimationFrame(draw); }, hide = () => { on = false; w.classList.remove("on"); };
+    // the name itself decodes on hover: each letter flickers through dither blocks and settles left to right, like the portrait resolving
+    { const nm = a.textContent, sp = document.createElement("span"), G = "\u2591\u2592\u2593\u2591\u2592/\\_"; sp.className = "nmx"; sp.textContent = nm; a.textContent = ""; a.append(sp); a.setAttribute("aria-label", nm + " (portfolio, opens in a new tab)");
+      let st = 0, tm = 0; const stop = () => { clearInterval(tm); tm = 0; sp.textContent = nm; sp.style.width = ""; sp.classList.remove("run"); },
+        run = () => { if (calm.matches || tm) return; sp.style.width = sp.getBoundingClientRect().width + "px"; sp.classList.add("run"); st = performance.now(); const due = [...nm].map((_, i) => 90 + i / nm.length * 300 + Math.random() * 90);
+          tm = setInterval(() => { const t = performance.now() - st; if (t > 520) return stop(); sp.textContent = [...nm].map((ch, i) => ch === " " || t >= due[i] ? ch : G[Math.random() * G.length | 0]).join(""); }, 40); };
+      a.addEventListener("pointerenter", run); a.addEventListener("focus", run); a.addEventListener("pointerleave", stop); a.addEventListener("blur", stop); }
     a.addEventListener("pointerenter", show); a.addEventListener("pointerleave", hide); a.addEventListener("focus", show); a.addEventListener("blur", hide); } }
 document.fonts?.ready.then(() => renderFlow());
 readColors(); stage.dataset.view = view;
