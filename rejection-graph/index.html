@@ -409,7 +409,7 @@ body:not(.past) .asof{visibility:hidden}
 svg text{font-family:var(--txt)}
 .hist text{font-size:var(--fs-meta);fill:var(--ink3)}
 .hist .v{font:var(--t-num);fill:var(--ink);font-variant-numeric:tabular-nums}
-.hist .hl{font:var(--t-num);fill:var(--ink)}
+.hist .hl{font:var(--t-cap);fill:var(--ink3)} /* the month readout is a caption, styled like "by the day I logged them" */
 .tlrow{display:flex;gap:var(--s-3);align-items:center}
 /* Play is a true square, the height of a control */
 #play{--sq:calc(var(--h-ctl-sm) + 2 * var(--s-h) + 2px);width:var(--sq);height:var(--sq);min-width:0;min-height:0;flex:none}
