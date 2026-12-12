@@ -251,6 +251,7 @@ body.focus .key:not(.must){opacity:0}
   .mpill>.tlrow{order:-1;flex:0 0 100%;display:flex;align-items:center;gap:var(--s-2);max-height:var(--h-tap);margin-bottom:var(--s-1);padding:0 var(--s-2) 0 0;overflow:hidden;
     transition:max-height var(--d-slow) var(--ease),margin-bottom var(--d-slow) var(--ease),opacity var(--d-slow) var(--ease),filter var(--d-slow) var(--ease),visibility 0s}
   body.pre .mpill>.tlrow{max-height:0;margin-bottom:0;opacity:0;filter:blur(6px);visibility:hidden}
+  body.pre .mpill{row-gap:0} /* the hidden row takes no gap, so the tabs sit evenly in the pill */ .mpill{transition:row-gap var(--d-slow) var(--ease)}
   .mpill>.tlrow #play{--sq:var(--h-tap);margin:0;border-radius:var(--r-ctl)}
   .mpill>.tlrow #when{width:3.4em}
   .mpill .mthumb{top:auto;height:var(--h-tap);bottom:var(--s-1)} /* the chip stays on the tab row */
