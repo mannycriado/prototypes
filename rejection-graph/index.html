@@ -745,6 +745,7 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .mnav .mrow::before,.mnav .mplay::before,.mnav .mpill>.tlrow{background:var(--mglass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
 .mnav .mplay:active::before,.mnav .mplay.press::before{background:rgba(20,20,23,.85)}}
 @media(max-width:600px) and (prefers-reduced-transparency:reduce){.mnav{--mglass:var(--ctl-tray)}}
+@media(max-width:600px){body.playing .dimz:not(.lit):not(:focus-within){opacity:0}}
 </style>
 </head>
 <body class="pre">
