@@ -1390,7 +1390,7 @@ function renderCaption() { renderKRoles();
     if (mode === "live") { const bs = vc.querySelectorAll("b"); odo(bs[0], vis.length, "tno"); odo(bs[1], iv.length, "tiv"); vc.querySelector(".tw").textContent = iv.length === 1 ? "interview" : "interviews"; }
     else { delete odoPrev.tno; delete odoPrev.tiv; } } /* at rest the charts speak for themselves; the line only carries the live tally */
   /* phones drop the caption above the chart, so its legend lives in the key, with the how-to after it */
-  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call<span class="kh"> · hover a dot or click a role</span>`;
+  $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span class="kh">${fPick ? "Tap again for details" : "Tap a dot"}</span>` : `${RING} interview · ${SRING} screening call<span class="kh"> · hover a dot or click a role</span>`;
 }
 const famCount = data => { const c = {}; for (const a of data) c[a.fam] = (c[a.fam]||0) + 1; return c; };
 function renderLegend() {
