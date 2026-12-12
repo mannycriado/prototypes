@@ -1291,7 +1291,7 @@ function renderCaption() { renderKRoles();
     if (mm) mm.textContent = ms(months[Math.max(0, cut)]);
     $("vcap").innerHTML = cut < 0 ? "Before the first answer. Press play to watch them arrive."
       : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
-      : `<span class="ln">Most no's: <b>${esc(famName(top))}</b> (${fc[top]} of its ${fc[top] + iv.filter(a => a.fam === top).length} applications)</span><span class="ln">Worst month: <b>${ms(wm)}</b> (${mc[wm]})</span>`; } /* one fact per line, never split */
+      : `<span class="ln">Most no's: <b>${esc(famName(top))}</b> (${fc[top]})</span><span class="ln">Worst month: <b>${ms(wm)}</b> (${mc[wm]})</span>`; } /* one fact per line, never split */
   /* phones drop the caption above the chart, so its legend lives in the key, with the how-to after it */
   $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call<span class="kh"> · hover a dot or click a role</span>`;
 }
