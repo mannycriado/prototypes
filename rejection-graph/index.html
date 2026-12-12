@@ -57,10 +57,10 @@
    a real drop shadow so each control sits on the page, and a press that sinks: the lift becomes an inset and the face drops 1px.
    Toggles: the bar is a solid tray, the chosen option a raised key inside it. Every shadow list keeps four layers so states ease into each other */
 --ctl-bg:#1c1c20;--ctl-bg-h:#232328;--ctl-bg-on:#2b2b31;--ctl-tray:#141417;--ctl-line:rgba(255,255,255,.075);--ctl-line-h:rgba(255,255,255,.17);
---ctl-sheen:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 48%,rgba(0,0,0,.16));
---ctl-hi:inset 0 1px 0 rgba(255,255,255,.085),inset 0 -1px 0 rgba(0,0,0,.45),0 1px 1px rgba(0,0,0,.7),0 3px 8px rgba(0,0,0,.45);
---ctl-press:inset 0 2px 3px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.03),0 0 0 transparent,0 0 0 transparent;
---ctl-chip:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.4),0 1px 1px rgba(0,0,0,.7),0 3px 8px rgba(0,0,0,.4);
+--ctl-sheen:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,0) 50%,rgba(0,0,0,.14));
+--ctl-hi:0 0 0 transparent,0 0 0 transparent,0 1px 1px rgba(0,0,0,.7),0 3px 8px rgba(0,0,0,.45);
+--ctl-press:inset 0 2px 4px rgba(0,0,0,.55),0 0 0 transparent,0 0 0 transparent,0 0 0 transparent;
+--ctl-chip:0 0 0 transparent,0 0 0 transparent,0 1px 1px rgba(0,0,0,.7),0 2px 4px rgba(0,0,0,.4);
 --ctl-blur:none;
 --card-sh:0 var(--s-2) var(--s-6) rgba(0,0,0,.55);
 /* space: 4px base, plus a 2px half-step for nudges inside small controls */
@@ -234,7 +234,7 @@ body.focus .key:not(.must){opacity:0}
   .mnav{--mt-grow:2.2;display:flex;position:fixed;z-index:var(--z-nav);left:var(--s-3);right:var(--s-3);bottom:calc(var(--s-3) + env(safe-area-inset-bottom));gap:var(--s-2);align-items:center;
     transform:translateY(calc(100% + var(--s-6)));opacity:0;pointer-events:none;transition:transform var(--d-base) var(--ease),opacity var(--d-base) var(--ease)}
   .mnav.on{transform:none;opacity:1;pointer-events:auto}
-  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--ctl-line);border-radius:var(--r-float);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),var(--card-sh)} /* a floating tray: solid, lifted by its shadow, no blur */
+  .mpill{flex:1;display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--ctl-line);border-radius:var(--r-float);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh)} /* a floating tray: solid, lifted by its shadow, no blur */
   .mt{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:0;min-height:var(--h-tap);padding:0 var(--s-3);border-radius:var(--r-ctl);color:var(--ink2);text-decoration:none;font:var(--t-ui);position:relative;z-index:var(--z-raise);transition:color var(--d-base) var(--ease),flex-grow var(--d-spring) var(--ease-spring),transform var(--d-fast) var(--ease)}
 
   .mpill{position:relative}
@@ -570,6 +570,9 @@ svg text{font-family:var(--txt)}
 .mast>#intro br{display:none}
 .mast{padding-bottom:var(--s-7)}
 @media(max-width:600px){.mast>#intro{margin-top:calc(-1 * var(--s-1));font:var(--t-body-sm)}.mast{padding-bottom:var(--s-6)}}
+/* clean edges: the light comes from each face's gradient, never from 1px inset lines (they thin and thicken round the corners),
+   and fills stop inside the border so its hairline reads as one even ring, corners included */
+.btn,.asof,.eb,#eplayb,.mpill,.mthumb,.kroles button{background-clip:padding-box !important}
 </style>
 </head>
 <body class="pre">
