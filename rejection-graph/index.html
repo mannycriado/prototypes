@@ -694,10 +694,9 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 /* the caption is only the live tally now; it sits on the heading's own line, so Play never shifts the chart */
 #vcap{min-height:0}
 @media(min-width:601px){#where .ctop>:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s-3)}}
-/* the tally counts like the role numbers: digits roll, and a +N echo lifts off above the figure */
+/* the tally counts like the role numbers: digits roll in place */
 #vcap b{position:relative;display:inline-block;font-variant-numeric:lining-nums tabular-nums}
 #vcap .od{line-height:var(--lh-solid);vertical-align:baseline}
-#vcap .dl{left:0;top:auto;bottom:100%;margin:0 0 .15em;font-size:.8em}
 </style>
 </head>
 <body class="pre">
@@ -1336,8 +1335,8 @@ function renderCaption() { renderKRoles();
     // the skeleton is only rebuilt when the mode changes, so the digits can roll in place like the role counts do
     const vc = $("vcap"), mode = cut < 0 ? "pre" : live ? "live" : "rest";
     if (vc.dataset.mode !== mode) { vc.dataset.mode = mode; vc.innerHTML = mode === "pre" ? "No answers yet" : mode === "live" ? `<b></b> no's · <b></b> <span class="tw"></span>` : ""; }
-    if (mode === "live") { const bs = vc.querySelectorAll("b"); odo(bs[0], vis.length, "tno", true); odo(bs[1], iv.length, "tiv", true); vc.querySelector(".tw").textContent = iv.length === 1 ? "interview" : "interviews"; }
-    else { delete odoPrev.tno; delete odoPrev.tiv; delete odoLive.tno; delete odoLive.tiv; } } /* at rest the charts speak for themselves; the line only carries the live tally */
+    if (mode === "live") { const bs = vc.querySelectorAll("b"); odo(bs[0], vis.length, "tno"); odo(bs[1], iv.length, "tiv"); vc.querySelector(".tw").textContent = iv.length === 1 ? "interview" : "interviews"; }
+    else { delete odoPrev.tno; delete odoPrev.tiv; } } /* at rest the charts speak for themselves; the line only carries the live tally */
   /* phones drop the caption above the chart, so its legend lives in the key, with the how-to after it */
   $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call<span class="kh"> · hover a dot or click a role</span>`;
 }
