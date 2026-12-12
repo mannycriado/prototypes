@@ -479,9 +479,9 @@ svg text{font-family:var(--txt)}
 .site .bar span{flex:1;margin-right:calc(3 * var(--dot) + 2 * var(--s-2));text-align:center;font:var(--t-meta);color:var(--ink2)}
 .site img{display:block;width:100%;height:auto}
 .end p{font:var(--t-lead);margin:0 0 var(--s-3);text-wrap:pretty}
-#endl span{display:block}
-#endl span:nth-child(3){font:var(--t-body);color:var(--ink2);margin-top:var(--s-3)}
-#endl span:first-child{font:var(--t-title);letter-spacing:var(--ls-tight);margin-bottom:var(--s-2);text-wrap:balance}
+#endl>span{display:block}
+#endl>span:nth-child(3){font:var(--t-body);color:var(--ink2);margin-top:var(--s-3)}
+#endl>span:first-child{font:var(--t-title);letter-spacing:var(--ls-tight);margin-bottom:var(--s-2);text-wrap:balance}
 .foot{display:grid;gap:var(--s-4) var(--gut);align-items:start;margin-top:var(--s-10);padding-top:var(--s-5);border-top:1px solid var(--rule2)}
 .foot h2{font:var(--t-h2);margin-bottom:var(--s-1)}
 .foot p{margin:0;font:var(--t-cap);color:var(--ink3);max-width:80ch}
@@ -697,6 +697,12 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 /* the tally counts like the role numbers: digits roll in place */
 #vcap b{position:relative;display:inline-block;font-variant-numeric:lining-nums tabular-nums}
 #vcap .od{line-height:var(--lh-solid);vertical-align:baseline}
+/* the closing gets its own beat: a long pause after the data, the count rolling in, and words and work starting on one line */
+.end{padding-top:calc(2 * var(--s-11) + var(--s-3));align-items:start}
+@media(max-width:600px){.end{padding-top:calc(1.5 * var(--s-11))}}
+#endn{font:inherit;font-variant-numeric:lining-nums tabular-nums}
+#endn .od{line-height:var(--lh-solid)}
+#endn .ods{transition-duration:900ms}
 </style>
 </head>
 <body class="pre">
@@ -1405,7 +1411,7 @@ function renderPanel() {
 let ivGeo = null, ivHov = null, ivPrev = null; // marks and dots under the pointer, for the overlay
 // Odometer: every digit is a strip [blank, 0..9] that slides to its new place, and a "+N" in the sheen floats up when a count grows.
 // Values are remembered by key, so a section that re-renders still rolls from the old number; a live +N survives the re-render too.
-const odoPrev = {}, odoLive = {}, DL_MS = MO.reward;
+const odoPrev = {}, odoLive = {}, DL_MS = MO.reward; let endSeen = false, endIO = null;
 function odo(el, val, key, delta) {
   if (!el) return; const s = String(val), old = odoPrev[key], now = performance.now(); odoPrev[key] = s;
   const pos = ch => /\d/.test(ch) ? +ch + 1 : 0, isD = ch => ch === "" || /\d/.test(ch);
@@ -1742,7 +1748,11 @@ function load(rows, label) {
   const fr = $("fresh"); fr.textContent = label; fr.className = "";
   $("ttl").innerHTML = `<span class="t1"><span>I've applied to</span> <span>${APPS.length + INTS.length + SCRS.length} design jobs.</span></span> <br><span class="shw"><span><span class="yn">${INTS.length}</span> went somewhere.</span></span>`; // says what this is with no other context; counts stay live from the sheet
   document.title = `I've applied to ${APPS.length + INTS.length + SCRS.length} design jobs. ${INTS.length} went somewhere.`;
-  $("endl").innerHTML = `<span>${APPS.length} no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span>`;
+  $("endl").innerHTML = `<span><b id="endn">${APPS.length}</b> no's is a lot of no's.</span> <span>I'm still designing, and still applying.</span> <span>Open to brand, product, UX and experiential roles.</span>`;
+  // the closing number lands: its digits wait at zero below the fold and roll up to the count the first time the line scrolls in
+  { const en = $("endn"), n = APPS.length; delete odoPrev.endn; if (endSeen || calm.matches || !("IntersectionObserver" in window)) odo(en, n, "endn");
+    else { odo(en, n, "endn"); const st = en.querySelectorAll(".ods"); st.forEach((s, k) => { s.style.transition = "none"; s.style.transform = `translateY(${k === st.length - 1 ? -1 : 0}em)`; });
+      endIO?.disconnect(); endIO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; endIO.disconnect(); endSeen = true; odoPrev.endn = "0"; odo($("endn"), APPS.length, "endn"); }, { rootMargin: "0px 0px -18% 0px" }); endIO.observe(en); } }
   build();
 }
 
