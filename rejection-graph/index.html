@@ -721,6 +721,9 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
   body.pre .mnav .mplay::before{content:"";position:absolute;z-index:-1;right:calc(-1 * var(--s-1) - 1px);top:50%;width:var(--mpd);height:var(--mpd);translate:0 -50%;border-radius:50%;border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:background-color var(--d-fast) var(--ease)}
   body.pre .mnav .mplay:active::before,body.pre .mnav .mplay.press::before{background:var(--ctl-tray);box-shadow:var(--ctl-press)}
 }
+/* the tab highlight glides without a spring: the overshoot carried it past the pill's edge on a long hop. Its own layer keeps the glide smooth while the page scrolls under it */
+@media(max-width:600px){.mnav .mthumb{will-change:transform}.mnav .mthumb.ready{transition:transform 360ms cubic-bezier(.22,.8,.26,1),width 360ms cubic-bezier(.22,.8,.26,1)}}
+@media(prefers-reduced-motion:reduce){.mnav .mthumb.ready{transition:none}}
 </style>
 </head>
 <body class="pre">
