@@ -710,8 +710,17 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .pfl{display:inline-flex;align-items:center;gap:6px;min-height:var(--h-tap);padding:0 var(--s-2);font:var(--t-ui);color:var(--chili);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--chili) 45%,transparent);text-underline-offset:4px}
 .pfl svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .pfl:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--r-ctl)}
-/* no rule between the tabs and Play: the gap alone separates them */
-.mnav .mdiv{background:none}
+/* before the first Play the phone bar is two pieces: the section tabs in their pill, and Play in its own disc beside it.
+   The row's layout is untouched (the sliding chip measures it); the two shapes are drawn behind it. */
+@media(max-width:600px){
+  body.pre .mnav .mpill{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.pre .mnav .mdiv{display:none}
+  body.pre .mnav .mrow::before{content:"";position:absolute;top:calc(-1 * var(--s-1) - 1px);bottom:calc(-1 * var(--s-1) - 1px);left:calc(-1 * var(--s-1) - 1px);right:calc(var(--mpw) - 1px);border-radius:var(--r-float);border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+  body.pre .mnav .mplay{--mpd:52px;--mpw:56px;width:var(--mpw);min-width:var(--mpw);justify-content:flex-end;padding-right:calc((var(--mpd) - var(--i)) / 2 - var(--s-1) - 1px);background:none;box-shadow:none}
+  body.pre .mnav .mrow{--mpw:56px}
+  body.pre .mnav .mplay::before{content:"";position:absolute;z-index:-1;right:calc(-1 * var(--s-1) - 1px);top:50%;width:var(--mpd);height:var(--mpd);translate:0 -50%;border-radius:50%;border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:background-color var(--d-fast) var(--ease)}
+  body.pre .mnav .mplay:active::before,body.pre .mnav .mplay.press::before{background:var(--ctl-tray);box-shadow:var(--ctl-press)}
+}
 </style>
 </head>
 <body class="pre">
