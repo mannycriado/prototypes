@@ -443,16 +443,18 @@ svg text{font-family:var(--txt)}
 .duo h3{font:var(--t-h3);color:var(--ink);margin-bottom:var(--s-1)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-6);padding:var(--s-4) 0;border-top:1px solid var(--rule2)}
 .ivr:first-of-type,.tlh+.ivr{margin-top:var(--s-3);padding-top:0;border-top:0}
-.ivl{list-style:none;margin:var(--s-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:var(--s-2)}
-.ivc{display:grid;grid-template-columns:auto 1fr;align-items:center;align-content:start;gap:var(--s-1) var(--s-2);padding:var(--s-3);border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--glass-bg);transition:opacity var(--d-base) var(--ease),border-color var(--d-base) var(--ease)}
-.ivc svg{width:var(--i);height:var(--i);overflow:visible}
-.ivc .ivm{font:var(--t-num);color:var(--ink);font-variant-numeric:tabular-nums}
-.ivc .ivf{grid-column:1/-1;font:var(--t-cap);color:var(--k)}
-.ivc .ivs{grid-column:1/-1;display:flex;align-items:center;gap:var(--s-1);font:var(--t-meta);color:var(--ink3)}
+/* the interviews: one grouped list, a row each, oldest first. Ring | month over role | round over outcome, right-aligned */
+.ivl{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--ctl-line);border-radius:var(--r-ctl);background:var(--ctl-tray);background-clip:padding-box;overflow:hidden}
+.ivc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:var(--s-3);row-gap:var(--s-h);padding:var(--s-3) var(--s-4);border-top:1px solid var(--rule2);transition:opacity var(--d-base) var(--ease),background-color var(--d-base) var(--ease)}
+.ivc:first-child{border-top:0}
+.ivc svg{grid-column:1;grid-row:1/3;width:var(--i);height:var(--i);overflow:visible}
+.ivc .ivm{grid-column:2;grid-row:1;font:var(--t-num);color:var(--ink);font-variant-numeric:tabular-nums}
+.ivc .ivf{grid-column:2;grid-row:2;font:var(--t-cap);color:var(--k);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivc .ivs{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:var(--s-1);font:var(--t-meta);color:var(--ink2);white-space:nowrap}
+.ivc .ivs+.ivs{grid-row:2;color:var(--ink3)}
 .ivc .ivs svg{width:var(--i-sm);height:var(--i-sm);fill:none;stroke:currentColor;stroke-width:var(--stroke)}
-.ivc.gh{border-style:dashed;background:none}.ivc.gh>*{visibility:hidden}
-.ivc.hot{border-color:var(--glass-line-h)}
-@media(max-width:600px){.ivl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ivc.gh{color:var(--ink3)}.ivc.gh .ivm{color:var(--ink3)} /* still to come on the timeline: a dashed ring and a dash, same row height */
+.ivc.hot{background-color:var(--ctl-bg)}
 .ivr .fig{margin:0;font:var(--t-fig-label-sm);color:var(--ink2)}
 .ivr .figs{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-7)}
 .ivr .fig b{display:block;margin-bottom:var(--s-1);font:var(--t-fig);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
@@ -1301,7 +1303,7 @@ function odo(el, val, key, delta) {
 const ivCards = seen => { const all = [...INTS].sort((x, y) => x.date < y.date ? -1 : 1), on = new Set(seen);
   return `<ol class="ivl" aria-label="The ${all.length} interviews">${all.map((a, i) => { const lit = on.has(a), m = a.date.slice(0,7);
     return lit ? `<li class="ivc" data-iv="${i}" style="--k:${kv(a.fam)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="url(#shim)" stroke-width="2"/></svg><span class="ivm">${MON[+m.slice(5)-1]} ’${m.slice(2,4)}</span><span class="ivf">${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</span><span class="ivs">${esc(a.round || "Interviewed")}</span>${ivEnd(a) ? `<span class="ivs">${a.pend ? ICON.clock : ""}${esc(ivEnd(a)[0].toUpperCase() + ivEnd(a).slice(1))}</span>` : ""}</li>`
-      : `<li class="ivc gh" aria-hidden="true"><svg viewBox="0 0 16 16"></svg><span class="ivm">–</span><span class="ivf">–</span><span class="ivs">–</span></li>`; }).join("")}</ol>`; };
+      : `<li class="ivc gh" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2.6"/></svg><span class="ivm">–</span><span class="ivf">&nbsp;</span></li>`; }).join("")}</ol>`; };
 function renderInterviews() {
   // every answered application as a dot, with the interviews in the shimmer
   const iv = intsNow(), vis = visNow(), ni = iv.length, tot = ni + vis.length + scrNow().length; // every answered application, screenings included
