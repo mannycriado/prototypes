@@ -689,6 +689,8 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .ncur svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:no-preference){.ncur em{animation:nrp 1.8s cubic-bezier(.2,.6,.3,1) infinite}.ncur em+em{animation-delay:.9s}}
 @keyframes nrp{0%{scale:1;opacity:.7}100%{scale:3.6;opacity:0}}
+/* a row with no second line centres its title on the avatar instead of floating high */
+.row .nm.solo{grid-row:1/-1;align-self:center}
 </style>
 </head>
 <body class="pre">
@@ -1376,7 +1378,7 @@ function renderPanel() {
     } else {
       const ni = apps.filter(a => a.iv).length, ns = apps.filter(a => a.scr && !a.no).length, nr = apps.length - ni - ns;
       const cap = [ni ? plural(ni, "interview") : "", ns ? plural(ns, "screening call") : "", nr ? (nr === 1 ? "1 no" : nr + " no's") : ""].filter(Boolean).join(" · ");
-      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : a.scr ? (a.no ? "No · screened" : "Screening") : "No"}</span><small>${esc(a.iv ? shortM(a.date) : shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
+      p.innerHTML = `${close}<p class="eyb"><button class="bkr" type="button" data-hub="${sel.fam}" aria-label="Back to ${esc(famName(sel.fam))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(famName(sel.fam))}</button></p><h3>${esc(sel.label)}</h3><p class="cap">${cap}</p><ul class="rows">${apps.map(a => `<li><div class="row" style="--k:${kv(a.fam)}"><span class="av${a.iv ? " iv" : ""}" aria-hidden="true">${esc(initial(sel.label))}</span><span class="tx"><span class="nm wr${a.fam === "unk" || a.fam === sel.fam ? " solo" : ""}">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span>${a.fam === "unk" || a.fam === sel.fam ? "" : `<span class="sub">${esc(famName(a.fam))}</span>`}</span><span class="fg"><span class="fv">${a.iv ? `<span class="yn">${esc(ivNote(a))}</span>` : a.scr ? (a.no ? "No · screened" : "Screening") : "No"}</span><small>${esc(a.iv ? shortM(a.date) : shortD(a.date))}</small></span></div></li>`).join("")}</ul>`;
     }
   } else if (sel && sel.hub) {
     const apps = allNow().filter(a => a.fam === sel.fam), ni = apps.filter(a => a.iv).length;
