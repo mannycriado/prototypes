@@ -661,9 +661,8 @@ body:not(.past) #months>.tlh .asof{display:none}
 .dimz{transition:opacity 420ms var(--ease)}
 body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:600ms}
 @media(hover:hover){body.playing .dimz:not(.lit):hover{opacity:1;transition-duration:240ms}}
-/* my name, in my chili red; the underline is the same hue, quieter */
-#byl{color:var(--chili);border-bottom-color:color-mix(in srgb,var(--chili) 45%,transparent)}
-#byl:hover{color:var(--chili);border-bottom-color:var(--chili)}
+/* my name turns my chili red on hover or keyboard focus, along with its underline */
+#byl:hover,#byl:focus-visible{color:var(--chili);border-bottom-color:var(--chili)}
 /* hover portrait under my name (desktop only, where the space under the byline is empty): no plate, and it never takes the pointer */
 .pfp{position:absolute;left:0;top:calc(100% + var(--s-3));z-index:var(--z-card);pointer-events:none;opacity:0;visibility:hidden;translate:0 calc(-1 * var(--s-1));transition:opacity 180ms var(--ease),translate 180ms var(--ease),visibility 0s 180ms}
 .pfp canvas{display:block;width:var(--pf,192px);height:var(--pf,192px)}
