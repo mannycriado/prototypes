@@ -676,15 +676,19 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .nmx.run{display:inline-block;white-space:nowrap;vertical-align:bottom;overflow-x:clip}
 /* the name carries no underline; hover colour and the decode mark it as a link */
 #byl,#byl:hover,#byl:focus-visible{border-bottom:0}
-/* over the name the pointer becomes a chili node carrying the call to action */
+/* over the name the pointer becomes a node that ripples like the interview dots, with the call to action beside it */
 #byl.nc{cursor:none}
 .ncur{position:fixed;left:0;top:0;z-index:var(--z-sheet);pointer-events:none;opacity:0;transition:opacity 140ms var(--ease)}
 .ncur.on{opacity:1}
-.ncur i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--chili) 45%,transparent);scale:.4;transition:scale 220ms var(--ease)}
+.ncur i,.ncur em{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%}
+.ncur i{background:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--chili) 45%,transparent);scale:.4;transition:scale 220ms var(--ease)}
 .ncur.on i{scale:1}
-.ncur b{position:absolute;left:10px;top:-42px;display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:var(--chili);color:#000;font:var(--t-ui);white-space:nowrap}
+.ncur em{border:1px solid var(--chili);opacity:.6;scale:2.2}
+.ncur b{position:absolute;left:10px;top:-42px;display:flex;align-items:center;gap:6px;height:28px;color:var(--ink);font:var(--t-ui);white-space:nowrap}
 .ncur.flip b{left:auto;right:10px}
 .ncur svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){.ncur em{animation:nrp 1.8s cubic-bezier(.2,.6,.3,1) infinite}.ncur em+em{animation-delay:.9s}}
+@keyframes nrp{0%{scale:1;opacity:.7}100%{scale:3.6;opacity:0}}
 </style>
 </head>
 <body class="pre">
@@ -1915,8 +1919,8 @@ if ("IntersectionObserver" in window) { const lio = new IntersectionObserver(es 
         run = () => { if (calm.matches || tm) return; sp.style.width = sp.getBoundingClientRect().width + "px"; sp.classList.add("run"); st = performance.now(); const due = [...nm].map((_, i) => 90 + i / nm.length * 300 + Math.random() * 90);
           tm = setInterval(() => { const t = performance.now() - st; if (t > 520) return stop(); sp.textContent = [...nm].map((ch, i) => ch === " " || t >= due[i] ? ch : G[Math.random() * G.length | 0]).join(""); }, 40); };
       a.addEventListener("pointerenter", run); a.addEventListener("focus", run); a.addEventListener("pointerleave", stop); a.addEventListener("blur", stop); }
-    // over the name the pointer turns into a chili node with the call to action beside it
-    { const cu = document.createElement("span"); cu.className = "ncur"; cu.setAttribute("aria-hidden", "true"); cu.innerHTML = '<i></i><b>View portfolio<svg viewBox="0 0 12 12"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></b>'; document.body.append(cu); let bw = 0;
+    // over the name the pointer turns into a rippling node with the call to action beside it
+    { const cu = document.createElement("span"); cu.className = "ncur"; cu.setAttribute("aria-hidden", "true"); cu.innerHTML = '<em></em><em></em><i></i><b>View portfolio<svg viewBox="0 0 12 12"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></b>'; document.body.append(cu); let bw = 0;
       const mv = e => { if (e.pointerType !== "mouse") return; if (!bw) bw = cu.lastChild.offsetWidth; a.classList.add("nc"); cu.classList.toggle("flip", e.clientX + 14 + bw + S[2] > document.documentElement.clientWidth); cu.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`; cu.classList.add("on"); }, off = () => { cu.classList.remove("on"); a.classList.remove("nc"); };
       a.addEventListener("pointerenter", mv); a.addEventListener("pointermove", mv); a.addEventListener("pointerleave", off); a.addEventListener("click", off); addEventListener("scroll", off, { passive: true }); }
     a.addEventListener("pointerenter", show); a.addEventListener("pointerleave", hide); a.addEventListener("focus", show); a.addEventListener("blur", hide); } }
