@@ -747,7 +747,7 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .mnav .mplay:active::before,.mnav .mplay.press::before{background:rgba(20,20,23,.85)}}
 @media(max-width:600px) and (prefers-reduced-transparency:reduce){.mnav{--mglass:var(--ctl-tray)}}
 @media(max-width:600px){body.playing .dimz:not(.lit):not(:focus-within){opacity:0}}
-@media(max-width:600px){body.pre .mnav .mpill>.tlrow,body.tlhid .mnav .mpill>.tlrow{transition-duration:350ms,350ms,350ms,350ms,350ms,0s}}
+@media(max-width:600px){body.pre .mnav .mpill>.tlrow,body.tlhid .mnav .mpill>.tlrow{transition:max-height 0s 350ms,margin-bottom 0s 350ms,padding 0s 350ms,border-width 0s 350ms,opacity 280ms cubic-bezier(.4,0,.9,.6) 70ms,translate 350ms cubic-bezier(.4,0,.9,.6),visibility 0s 350ms}}
 @media(prefers-reduced-motion:reduce){body.pre #rng,body.pre #when,.mnav .mpill>.tlrow{transition:none!important}}
 </style>
 </head>
