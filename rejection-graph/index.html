@@ -710,21 +710,25 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .pfl{display:inline-flex;align-items:center;gap:6px;min-height:var(--h-tap);padding:0 var(--s-2);font:var(--t-ui);color:var(--chili);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--chili) 45%,transparent);text-underline-offset:4px}
 .pfl svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .pfl:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--r-ctl)}
-/* the phone bar is two pieces: the section tabs (and, once Play has run, the scrubber above them) in a pill, and Play/Pause in its own disc beside it.
-   The disc never moves or leaves: the pill grows upward to show the scrubber. The row's layout is untouched (the sliding chip measures it); the two shapes are drawn behind it. */
+/* the phone bar is three pieces: the section tabs in a pill, Play/Pause in its own disc beside it, and, once Play has run,
+   the scrubber in a container of its own that slides up from behind the bar and spans both. Nothing in the bar itself moves.
+   The row's layout is untouched (the sliding chip measures it); the shapes are drawn behind it. */
 @media(max-width:600px){
-  .mnav{--mpd:52px;--mpw:56px}
+  .mnav{--mpd:52px;--mpw:56px;--mout:calc(var(--s-1) + 1px)}
   .mnav .mpill{isolation:isolate;background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .mnav .mdiv,body:not(.pre) .mnav .mpill.tl .mdiv{display:none}
   body:not(.pre) .mnav .mpill.tl .mplay{display:inline-flex}
-  .mnav .mpill::before{content:"";position:absolute;z-index:-1;top:-1px;bottom:-1px;left:-1px;right:calc(var(--mpw) + var(--s-1) - 1px);border-radius:var(--r-float);border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-  .mnav .mplay{width:var(--mpw);min-width:var(--mpw);justify-content:flex-end;padding:0 calc((var(--mpd) - var(--i)) / 2 - var(--s-1) - 1px) 0 0;background:none;box-shadow:none}
+  .mnav .mrow::before{content:"";position:absolute;z-index:-1;top:calc(-1 * var(--mout));bottom:calc(-1 * var(--mout));left:calc(-1 * var(--mout));right:calc(var(--mpw) - 1px);border-radius:var(--r-float);border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+  .mnav .mplay{width:var(--mpw);min-width:var(--mpw);justify-content:flex-end;padding:0 calc((var(--mpd) - var(--i)) / 2 - var(--mout)) 0 0;background:none;box-shadow:none}
   .mnav .mplay:hover{background:none}
-  .mnav .mplay::before{content:"";position:absolute;z-index:-1;right:calc(-1 * var(--s-1) - 1px);top:50%;width:var(--mpd);height:var(--mpd);translate:0 -50%;border-radius:50%;border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:background-color var(--d-fast) var(--ease)}
+  .mnav .mplay::before{content:"";position:absolute;z-index:-1;right:calc(-1 * var(--mout));top:50%;width:var(--mpd);height:var(--mpd);translate:0 -50%;border-radius:50%;border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:background-color var(--d-fast) var(--ease)}
   .mnav .mplay:active::before,.mnav .mplay.press::before{background:var(--ctl-tray);box-shadow:var(--ctl-press)}
-  /* the scrubber keeps to the pill: Play/Pause is the disc now, so its own button steps out and the track takes that room */
-  .mnav .mpill>.tlrow{margin-right:calc(var(--mpw) + var(--s-1));padding-left:var(--s-2)}
+  /* the scrubber's own container: full width over the tabs and the disc, a gap above them, tucked behind the bar until Play */
+  .mnav .mpill>.tlrow{position:relative;z-index:-2;box-sizing:border-box;max-height:calc(var(--h-tap) + 2 * var(--s-1) + 2px);margin:0 calc(-1 * var(--mout)) calc(var(--s-2) + 1px);padding:var(--s-1) var(--s-3) var(--s-1) var(--s-4);border-radius:var(--r-float);border:1px solid var(--ctl-line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--ctl-tray);box-shadow:var(--card-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    transition:max-height var(--d-slow) var(--ease),margin-bottom var(--d-slow) var(--ease),padding var(--d-slow) var(--ease),opacity var(--d-slow) var(--ease),translate var(--d-slow) var(--ease),visibility 0s}
+  body.pre .mnav .mpill>.tlrow{max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;opacity:0;filter:none;translate:0 var(--h-tap);visibility:hidden}
   .mnav .mpill>.tlrow #play{display:none}
+  @media(prefers-reduced-motion:reduce){.mnav .mpill>.tlrow{transition:none}}
 }
 /* the tab highlight glides without a spring: the overshoot carried it past the pill's edge on a long hop. Its own layer keeps the glide smooth while the page scrolls under it */
 @media(max-width:600px){.mnav .mthumb{will-change:transform}.mnav .mthumb.ready{transition:transform 360ms cubic-bezier(.22,.8,.26,1),width 360ms cubic-bezier(.22,.8,.26,1)}}
@@ -1825,7 +1829,7 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   if (cut >= months.length - 1) { cut = -1; rng.value = -1; }
   // the phone nav's height once Play has opened its timeline row, measured before the row starts growing
   let navH = 0; if (!stay && phoneW()) { const nv = $("mnav"); navH = nv.offsetHeight + (parseFloat(getComputedStyle(nv).bottom) || 0);
-    if (document.body.classList.contains("pre")) navH += parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--h-tap")) + 2 * S[1]; }
+    if (document.body.classList.contains("pre")) navH += parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--h-tap")) + 3 * S[1] + S[2] + 3; } /* the scrubber container that is about to slide up: its row, padding, border and the gap under it */
   build(); setPlay(true);
   // centre the flow in what's left of the screen; if it's taller than that, keep its month axis in view
   if (!stay) { const r = stage.getBoundingClientRect(), t = S[3], bt = innerHeight - navH - S[3], room = bt - t;
