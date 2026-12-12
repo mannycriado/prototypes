@@ -691,8 +691,9 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 @keyframes nrp{0%{scale:1;opacity:.7}100%{scale:3.6;opacity:0}}
 /* a row with no second line centres its title on the avatar instead of floating high */
 .row .nm.solo{grid-row:1/-1;align-self:center}
-/* the caption is only the live tally now: one line held, so Play never shifts the chart */
-#vcap{min-height:calc(1em * var(--lh-snug))}
+/* the caption is only the live tally now; it sits on the heading's own line, so Play never shifts the chart */
+#vcap{min-height:0}
+@media(min-width:601px){#where .ctop>:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s-3)}}
 </style>
 </head>
 <body class="pre">
@@ -1328,8 +1329,8 @@ function renderCaption() { renderKRoles();
     // while Play runs or the scrubber sits short of the end, the same line is the live tally (it took over from the sticky bar)
     const live = playing || cut < months.length - 1, iv = intsNow(), nCo = new Set([...vis, ...iv].map(a => a.ck)).size, mm = $("mplay")?.querySelector(".mpm");
     if (mm) mm.textContent = ms(months[Math.max(0, cut)]);
-    $("vcap").innerHTML = cut < 0 ? "Before the first answer. Press play to watch them arrive."
-      : live ? `Through <b>${ms(months[cut])}</b>: <b>${vis.length}</b> no's, <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}, <b>${nCo}</b> companies.`
+    $("vcap").innerHTML = cut < 0 ? "No answers yet"
+      : live ? `<b>${vis.length}</b> no's · <b>${iv.length}</b> ${iv.length === 1 ? "interview" : "interviews"}`
       : ""; } /* at rest the charts speak for themselves; the line only carries the live tally */
   /* phones drop the caption above the chart, so its legend lives in the key, with the how-to after it */
   $("fkey").classList.toggle("must", !!fPick); $("fkey").innerHTML = ph ? `<span>${RING} interview</span><span class="kh"> · ${fPick ? "tap again for details" : "tap a dot"}</span>` : `Each dot is one application, by date · ${RING} interview · ${SRING} screening call<span class="kh"> · hover a dot or click a role</span>`;
