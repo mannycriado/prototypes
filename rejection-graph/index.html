@@ -316,7 +316,7 @@ body.pre #rng,body.pre #when{opacity:0;visibility:hidden;filter:blur(6px);transl
 .eb{position:relative;display:grid;place-items:center;width:var(--w-eb);aspect-ratio:1;margin-bottom:var(--s-2);border-radius:var(--r-dot);border:1px solid var(--ctl-line);background:var(--ctl-sheen),var(--ctl-bg);box-shadow:var(--ctl-hi);-webkit-backdrop-filter:var(--ctl-blur);backdrop-filter:var(--ctl-blur);transition:transform var(--d-base) var(--ease),background-color var(--d-fast) var(--ease)}
 .eb::before{content:"";position:absolute;inset:calc(-1 * var(--s-h));border-radius:var(--r-dot);padding:1px;background:var(--glass-line-h);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .eb::after{content:"";position:absolute;inset:calc(-1 * var(--s-3));border-radius:var(--r-dot);border:1px solid var(--ink3);opacity:0}
-.eb svg{width:38%;height:38%;margin-left:6%;fill:var(--ink)}
+.eb svg{width:38%;height:38%;fill:var(--ink)} /* optical centre: the path itself sits right of the box so the triangle's centroid lands on the circle's centre */
 #eplayb:hover .eb{transform:scale(1.05);background-color:var(--ctl-bg-h)}
 #eplayb:active .eb{transform:scale(.97);box-shadow:var(--ctl-press)}
 .el{font:var(--t-fig-label);color:var(--ink)}
