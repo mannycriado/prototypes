@@ -663,7 +663,6 @@ body:not(.past) #months>.tlh .asof{display:none}
 <header class="mast">
   <p class="byl">Hi, I'm <a id="byl" href="https://mannycriado.com" target="_blank" rel="noopener">Manny Criado</a>, a seasoned designer open <span class="b2">to brand, product, UX and experiential roles.</span></p>
   <h1 id="ttl"><span class="t1"><span>I've applied to</span> <span>314 design jobs.</span></span> <br><span><span class="yn">3</span> went somewhere.</span></h1>
-  <p id="intro"><span class="il">Every answer since Jul 2025.</span><span class="is">Since Jul ’25.</span> <br>Silence counts as a no.</p>
   <p class="stats" id="stats"></p>
 </header>
 <section class="band viz" id="where" aria-labelledby="vh">
@@ -706,7 +705,7 @@ body:not(.past) #months>.tlh .asof{display:none}
 <footer class="foot">
   <div>
     <h2>About the data</h2>
-    <p>From my own Application Pipeline sheet. Silence counts as a no.</p>
+    <p id="src">Every application since Jul 2025, from my own Application Pipeline sheet. Silence counts as a no.</p>
     <details class="how"><summary>How I counted</summary><p>A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. A screening call that never went further counts as a no and keeps its screening ring. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Roles left blank in the sheet were filled in from application emails where one named the job; the rest show as Role not logged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p></details>
   </div>
   <div class="sig">
@@ -1235,7 +1234,7 @@ function renderStats(vis) {
   const sb = st.querySelectorAll("b"); odo(sb[0], vis.length, "sno", true); odo(sb[1], iv.length, "siv", true); odo(sb[2], cos.size, "sco", true); odo(sb[3], cut + 1, "smo");
 }
 function renderIntro() {
-  $("intro").innerHTML = months.length ? `<span class="il">Every answer since ${fmtM(months[0])}.</span><span class="is">Since ${MON[+months[0].slice(5,7)-1]} ’${months[0].slice(2,4)}.</span> <br>Silence counts as a no.` : ""; // fixed length: the totals line under it does the counting
+  if (months.length) $("src").textContent = `Every application since ${fmtM(months[0])}, from my own Application Pipeline sheet. Silence counts as a no.`;
 }
 let wkPrev = null; // last bar tops, so a scrub eases bars to their new height
 function renderWeek(vis) {
