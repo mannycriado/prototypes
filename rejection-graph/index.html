@@ -581,7 +581,10 @@ svg text{font-family:var(--txt)}
 /* PRESS: sinks quick, lets go slow, and holds long enough to be seen; .press is set from pointerdown so iOS shows it too */
 .btn{transition-duration:var(--d-fast),var(--d-fast),var(--d-fast),240ms,240ms,var(--d-fast)}
 .btn.press,.asof.press{background-color:var(--ctl-bg);box-shadow:var(--ctl-press);translate:0 1px}
-.btn:active,.asof:active,.btn.press,.asof.press,.eplay.pill #eplayb.press,.mplay.press,.mt.press{transition-duration:90ms;transition-timing-function:cubic-bezier(.3,.6,.4,1)}
+.btn:active,.asof:active,.btn.press,.asof.press,.eplay.pill #eplayb.press,.mplay.press{transition-duration:90ms;transition-timing-function:cubic-bezier(.3,.6,.4,1)}
+/* tabs: only the press itself is quick. Their width keeps its own spring, so the tab you tap and the one you leave trade space in step with the chip */
+.mt{transition:color var(--d-base) var(--ease),flex-grow var(--d-spring) var(--ease-spring),transform var(--d-fast) var(--ease),translate 240ms var(--ease)}
+.mt.press{transition-duration:var(--d-base),var(--d-spring),var(--d-fast),90ms}
 .mplay.press{background-color:var(--ctl-tray);box-shadow:var(--ctl-press);translate:0 1px}
 .mt.press{translate:0 1px}
 #eplayb.press .eb{transform:scale(.97);box-shadow:var(--ctl-press)}
