@@ -3,7 +3,7 @@
 Data of My Job Search: every application from Jul 2025 on, and where each one ended up.
 
 - **Live page:** published as a Claude artifact (Refresh pulls the latest rows from the Application Pipeline sheet).
-- **File:** `index.html` is the whole page, self-contained. Open it in a browser; 
+- **File:** `index.html` is the whole page, self-contained. Open it in a browser. 
 - **Data:** a snapshot of the sheet (company, role, date, stage) is built into the page. Hiring contacts are left out.
 
 ## What's on it
