@@ -3,14 +3,14 @@
 Data of My Job Search: every application from Jul 2025 on, and where each one ended up.
 
 - **Live page:** published as a Claude artifact (Refresh pulls the latest rows from the Application Pipeline sheet).
-- **File:** `index.html` is the whole page, self-contained. Open it in a browser; d3 and fonts load from CDNs.
+- **File:** `index.html` is the whole page, self-contained. Open it in a browser; 
 - **Data:** a snapshot of the sheet (company, role, date, stage) is built into the page. Hiring contacts are left out.
 
 ## What's on it
 
-1. **Where they went:** each application by date, flowing to its role type. White strands made it to an interview.
-2. **The web of no's:** companies linked to role types. Click for details, + / − / Fit to zoom.
-3. **Rejections per month:** press Play to watch the page build up month by month.
-4. **Total number** and **Made it to interviews**.
+1. **What I applied for:** each application by date, flowing to its role type. Shimmer strands made it to an interview. Press Play to watch 18 months build up.
+2. **No's by month:** the monthly count; click a month to rewind the whole page.
+3. **Made it to interviews:** the three that went somewhere, by role type, month and status only.
+4. **No's by weekday:** by the day each no was logged.
 
-Type: Fraunces + Inter. Palette: earthy categorical colours on a near-black ground, with a light mode.
+Type: Chakra Petch + Barlow. Dark only. Chili red is the author and the no's; the Shimmer gradient is reserved for interviews.
