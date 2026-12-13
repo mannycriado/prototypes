@@ -765,6 +765,10 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 @media(min-width:1000px){.duo>.ivb{grid-column:1/span 7;grid-row:1}.duo>.wkb{grid-column:9/-1;grid-row:1}}
 @media(min-width:601px) and (max-width:999px){.duo>.ivb{grid-column:1/span 3;grid-row:1}.duo>.wkb{grid-column:4/-1;grid-row:1}}
 .eplay.pill{place-items:end center;padding-bottom:var(--s-10)}
+.vsx{display:none}
+@media(min-width:1000px){.vsx{display:inline}}
+.ivc.gh[aria-hidden=true] svg{visibility:hidden}
+@media(min-width:360px) and (max-width:600px){.mnav .mt span,.mnav .mt.on span,.mnav.wide .mt.on span{font-size:12px}}
 </style>
 </head>
 <body class="pre">
@@ -777,7 +781,7 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 </header>
 <section class="band viz" id="where" aria-labelledby="vh">
   <div class="ctop">
-    <div><h2 id="vh">What I applied for</h2><span class="vsub">each dot is one application</span><p class="cap" id="vcap"></p></div>
+    <div><h2 id="vh">What I applied for</h2><span class="vsub">each dot is one application<span class="vsx">, left to right by date, loosely grouped by role type</span></span><p class="cap" id="vcap"></p></div>
     <div class="tools"><div class="tlrow" role="group" aria-label="Timeline"><button class="btn ic" id="play" title="Play the timeline" type="button" aria-label="Play the timeline" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></button><span class="rngw"><input type="range" id="rng" min="0" max="0" value="0" aria-label="Show applications through month"><span class="ivds" id="ivds" aria-hidden="true"></span></span><span id="when" aria-hidden="true"></span></div>
     </div>
   </div>
@@ -786,7 +790,7 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
     
     <div class="kroles" id="kroles" role="group" aria-label="Role types: open one for its companies"></div>
     <div class="eplay" id="eplay"><button id="eplayb" type="button"><span class="eb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.52.85l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg></span><span class="el">Play the timeline</span><span class="ec" id="eplayc"></span></button></div>
-    <aside class="card" id="panel" hidden aria-label="Details"></aside>
+    <aside class="card" id="panel" hidden role="dialog" aria-modal="false" aria-label="Role and company details"></aside>
   </div>
   <table class="sr-only" id="srt"></table>
   <p class="sr-only" id="say" aria-live="polite"></p>
@@ -1333,7 +1337,7 @@ function renderAll() { const vis = visNow(); renderStats(vis); renderIntro(); re
 const fBand = () => { if (!phoneW() || !sel) return null; const p = $("panel"), hb = 0;
   return {top: hb, bottom: innerHeight - (p.hidden ? 0 : p.offsetHeight) - S[2]}; };
 function select(n) {
-  if (n) { userTL = true; epGone = true; unveil(); epSync(); } sel = n || null; hover = null; renderKRoles(); if (fPick) { fPick = null; renderCaption(); } renderPanel(); renderLegend(); renderFlow();
+  if (n) { userTL = true; epGone = true; unveil(); epSync(); } sel = n || null; hover = null; renderKRoles(); if (fPick) { fPick = null; ftip.hidden = true; renderCaption(); } renderPanel(); renderLegend(); renderFlow();
   if (n && phoneW()) focusLift(n);
 }
 const pickHub = k => { const n = nodes.find(n => n.id === "f:" + k); if (n) select(sel === n ? null : n); };
@@ -1705,8 +1709,8 @@ const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, 
 stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); if (!e.target.closest("#eplayb") && !epGone) { epGone = true; epSync(); } });
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
 fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), ivp = fpick(e)[0], en = ivp?.a.iv ? null : fendAt(e.clientX - r.left, e.clientY - r.top);
-  if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); return; }
-  if (en) return pickHub(en.k); if (fPick) { fPick = null; renderCaption(); } const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
+  if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); ftip.innerHTML = "Tap again for details"; ftip.hidden = false; ftip.style.left = Math.max(0, en.x - en.r - S[2] - ftip.offsetWidth) + "px"; ftip.style.top = Math.max(0, en.y - ftip.offsetHeight / 2) + "px"; return; }
+  if (en) return pickHub(en.k); if (fPick) { fPick = null; ftip.hidden = true; renderCaption(); } const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
 
 // ---------- month by month ----------
 let hhov = null, hring = null, histGeo = null, histPrev = null; // histPrev: last month drawn and where its marker sat, so the next step glides
@@ -1873,6 +1877,7 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
   // centre the flow in what's left of the screen; if it's taller than that, keep its month axis in view
   if (!stay) { const r = stage.getBoundingClientRect(), t = S[3], bt = innerHeight - navH - S[3], room = bt - t;
     let y = scrollY + (r.height <= room ? r.top - t - (room - r.height) / 2 : r.bottom - bt);
+    if (!phoneW()) { const hb = $("hist").getBoundingClientRect().bottom; if (hb - r.top <= room) y = scrollY + r.top - t - (room - (hb - r.top)) / 2; }
     y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
     window.scrollTo({top: y, behavior: calm.matches ? "auto" : "smooth"}); }
   rng.step = "any";
@@ -2021,7 +2026,7 @@ if (!calm.matches && "IntersectionObserver" in window) {
       a.addEventListener("pointerenter", mv); a.addEventListener("pointermove", mv); a.addEventListener("pointerleave", off); a.addEventListener("click", off); addEventListener("scroll", off, { passive: true }); }
     if (tap) { a.removeAttribute("href"); a.removeAttribute("target"); a.removeAttribute("rel"); a.tabIndex = 0; a.style.cursor = "pointer"; /* on touch the name is a plain toggle, not a link: nothing, the host page included, can take the tap as navigation */
       const tog = e => { e.preventDefault(); e.stopPropagation(); if (on) hide(); else { show(); a.setAttribute("aria-expanded", String(on)); } }; a.addEventListener("click", tog); a.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") tog(e); });
-      document.addEventListener("pointerdown", e => { if (on && !w.contains(e.target) && !a.contains(e.target)) hide(); }); document.addEventListener("keydown", e => { if (e.key === "Escape" && on) { hide(); a.focus(); } }); }
+      document.addEventListener("pointerdown", e => { if (on && !w.contains(e.target) && !a.contains(e.target)) { hide(); if (tap) { const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener("click", eat, {capture: true, once: true}); setTimeout(() => document.removeEventListener("click", eat, true), 500); } } }); document.addEventListener("keydown", e => { if (e.key === "Escape" && on) { hide(); a.focus(); } }); }
     else { a.addEventListener("pointerenter", show); a.addEventListener("pointerleave", hide); a.addEventListener("focus", show); a.addEventListener("blur", hide); } } }
 document.fonts?.ready.then(() => renderFlow());
 readColors(); stage.dataset.view = view;
