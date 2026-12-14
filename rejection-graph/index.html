@@ -770,6 +770,21 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .ivc.gh[aria-hidden=true] svg{visibility:hidden}
 @media(min-width:360px) and (max-width:600px){.mnav .mt span,.mnav .mt.on span,.mnav.wide .mt.on span{font-size:12px}}
 .end .go{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+
+/* the end of playback: the answer lands on the chart itself, with everything but the interviews dimmed */
+.fin{position:absolute;left:var(--s-4);bottom:var(--s-11);z-index:var(--z-over);display:grid;justify-items:start;gap:var(--s-3);pointer-events:none}
+.fin[hidden]{display:none}
+.fin p{margin:0;font:var(--t-h2);color:var(--ink);text-wrap:balance}.fin p b{font-weight:inherit}
+.fin .btn{pointer-events:auto}
+@media(prefers-reduced-motion:no-preference){.fin{animation:finin var(--d-slow) var(--ease) 250ms both}}
+@keyframes finin{from{opacity:0;translate:0 8px}}
+@media(max-width:600px){.fin{left:var(--s-2);bottom:var(--s-10)}.fin p{max-width:11ch}}
+/* desktop: title, chart and Play fit the first screen */
+@media(min-width:761px){.view{height:clamp(var(--h-stage-min),calc(100svh - 400px),740px)}}
+/* weekday chart lives in About the data now; interviews take the row */
+@media(min-width:601px){.duo>.ivb{grid-column:1/-1!important}}
+.foot .wkb{margin-top:var(--s-6);max-width:420px}
+.foot .wkb .tlh h3{font:var(--t-h4);color:var(--ink2)}
 </style>
 </head>
 <body class="pre">
@@ -791,6 +806,7 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
     
     <div class="kroles" id="kroles" role="group" aria-label="Role types: open one for its companies"></div>
     <div class="eplay" id="eplay"><button id="eplayb" type="button"><span class="eb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.52.85l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg></span><span class="el">Play the timeline</span><span class="ec" id="eplayc"></span></button></div>
+    <div class="fin" id="fin" hidden></div>
     <aside class="card" id="panel" hidden role="dialog" aria-modal="false" aria-label="Role and company details"></aside>
   </div>
   <table class="sr-only" id="srt"></table>
@@ -801,10 +817,6 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg><div class="ftip" id="htip" hidden></div></div>
   <div class="duo">
     <section class="ivb" id="ivp" aria-labelledby="ih"></section>
-    <div class="wkb">
-      <div class="tlh"><h3>No's by weekday</h3><span>by the day I logged them</span></div>
-      <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
-    </div>
   </div>
 </section>
 <section class="end" aria-label="Closing note">
@@ -822,6 +834,10 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
     <h2>About the data</h2>
     <p id="src">Every application since Jul 2025, from my own Application Pipeline sheet. Silence counts as a no.</p>
     <details class="how"><summary>How I counted</summary><p>A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. A screening call that never went further counts as a no and keeps its screening ring. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Roles left blank in the sheet were filled in from application emails where one named the job; the rest show as Role not logged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p></details>
+    <div class="wkb">
+      <div class="tlh"><h3>No's by weekday</h3><span>by the day I logged them</span></div>
+      <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
+    </div>
   </div>
   <div class="sig">
     <p class="by">Made by Manny Criado</p>
@@ -1202,7 +1218,7 @@ const FAMR = [
   ["gen",/./]
 ];
 const FAMS = {brand:"Brand design", gfx:"Graphic design", vis:"Visual & digital", lead:"Creative leadership", gen:"Generalist designer", other:"Product, motion & ops", unk:"Role not logged"};
-const SHORT = {brand:"Brand", gfx:"Graphic", vis:"Visual", lead:"Leadership", gen:"Generalist", other:"Motion & ops", unk:"Not logged"};
+const SHORT = {brand:"Brand", gfx:"Graphic", vis:"Visual", lead:"Leadership", gen:"Generalist", other:"Product & motion", unk:"Not logged"};
 const famOf = r => FAMR.find(f => f[1].test(r.toLowerCase()))[0];
 const famName = k => FAMS[k];
 const kv = k => `var(--c-${k})`;
@@ -1412,7 +1428,8 @@ function renderCaption() { renderKRoles();
     if (mm) mm.textContent = ms(months[Math.max(0, cut)]);
     // the skeleton is only rebuilt when the mode changes, so the digits can roll in place like the role counts do
     const vc = $("vcap"), mode = cut < 0 ? "pre" : live ? "live" : ranOut ? "done" : "rest";
-    if (vc.dataset.mode !== mode) { vc.dataset.mode = mode; vc.innerHTML = mode === "pre" ? "No answers yet" : mode === "live" ? `<b></b> no's · <b></b> <span class="tw"></span>` : mode === "done" ? `<b>${INTS.length}</b> of ${APPS.length + INTS.length + SCRS.length} went somewhere · <a class="vgo" href="#ivp">See the interviews</a>` : ""; }
+    if (vc.dataset.mode !== mode) { vc.dataset.mode = mode; vc.innerHTML = mode === "pre" ? "No answers yet" : mode === "live" ? `<b></b> no's · <b></b> <span class="tw"></span>` : ""; }
+    { const fin = $("fin"), was = finale; if (mode !== "done" || sel || fPick) finale = false; if (finale && fin.hidden) { fin.innerHTML = `<p><b class="yn">${INTS.length}</b> of ${APPS.length + INTS.length + SCRS.length} went somewhere</p><a class="btn" href="#ivp">See the interviews</a>`; fin.hidden = false; } else if (!finale && !fin.hidden) fin.hidden = true; if (was && !finale) requestAnimationFrame(renderFlow); }
     if (mode === "live") { const bs = vc.querySelectorAll("b"); odo(bs[0], vis.length, "tno"); odo(bs[1], iv.length, "tiv"); vc.querySelector(".tw").textContent = iv.length === 1 ? "interview" : "interviews"; }
     else { delete odoPrev.tno; delete odoPrev.tiv; } } /* at rest the charts speak for themselves; the line only carries the live tally */
   /* phones drop the caption above the chart, so its legend lives in the key, with the how-to after it */
@@ -1569,7 +1586,7 @@ function renderInterviews() {
 // ---------- flow ----------
 const hsh = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return ((x >>> 0) % 10000) / 10000; };
 const fcv = $("fcv"), fctx = fcv.getContext("2d"), ftip = $("ftip");
-let fpts = [], fhov = null, fends = [], fPick = null; // fPick: on phones the first tap on a role only highlights it; a second tap opens its details
+let fpts = [], fhov = null, fends = [], fPick = null, finale = false; // fPick: on phones the first tap on a role only highlights it; a second tap opens its details
 // flow motion: new dots grow in, hub counts roll, and focus dims ease in and out
 const fBorn = new Map(), fShow = {}, fTg = {}, fDl = {}; let fInit = false, fRaf = 0, ffk = 0, fTgt = 0, fFrom = 0, fT0 = 0, fLast = null, fLastSk = null;
 const lerp = (a, b, t) => a + (b - a) * t, easeOut = t => 1 - Math.pow(1 - t, 3);
@@ -1606,7 +1623,7 @@ function renderFlow() {
   fInit = true;
   for (const e of fends) e.r = 3 + Math.sqrt(fShow[e.k] / mx) * HR;
   // each focus test captures its own values, so it still works while fading out after the selection clears
-  const fNow = fhov ? (ha => p => p.a === ha)(fhov.a) : sel ? (sel.hub ? (fm => p => p.a.fam === fm)(sel.fam) : (ck => p => p.a.ck === ck)(sel.ck)) : fPick ? (fm => p => p.a.fam === fm)(fPick) : null;
+  const fNow = fhov ? (ha => p => p.a === ha)(fhov.a) : sel ? (sel.hub ? (fm => p => p.a.fam === fm)(sel.fam) : (ck => p => p.a.ck === ck)(sel.ck)) : fPick ? (fm => p => p.a.fam === fm)(fPick) : finale ? (p => !!p.a.iv) : null;
   const skNow = sel?.hub ? sel.fam : fPick, ftg = fNow ? 1 : 0;
   if (fNow) { fLast = fNow; fLastSk = skNow; }
   // focus eases on a clock: in over 300ms, back out over 600ms with a soft start, so letting go of a selection fades rather than snaps
@@ -1709,7 +1726,7 @@ fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); if (!e.target.closest("#eplayb") && !epGone) { epGone = true; epSync(); } });
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
-fcv.addEventListener("click", e => { const r = fcv.getBoundingClientRect(), ivp = fpick(e)[0], en = ivp?.a.iv ? null : fendAt(e.clientX - r.left, e.clientY - r.top);
+fcv.addEventListener("click", e => { if (finale) { finale = false; renderCaption(); } const r = fcv.getBoundingClientRect(), ivp = fpick(e)[0], en = ivp?.a.iv ? null : fendAt(e.clientX - r.left, e.clientY - r.top);
   if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); ftip.innerHTML = "Tap again for details"; ftip.hidden = false; ftip.style.left = Math.max(0, en.x - en.r - S[2] - ftip.offsetWidth) + "px"; ftip.style.top = Math.max(0, en.y - ftip.offsetHeight / 2) + "px"; return; }
   if (en) return pickHub(en.k); if (fPick) { fPick = null; ftip.hidden = true; renderCaption(); } const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
 
@@ -1752,7 +1769,7 @@ function renderHist() {
   // A month's count shows only while its point is hovered (the current month already has its own label)
   histGeo = {pts, cnt};
   { const pk = cnt.indexOf(Math.max(...cnt)); svg.setAttribute("aria-label", `Line chart of no's per month, ${fmtM(months[0])} to ${fmtM(months[months.length - 1])}. ${months.map((m, i) => `${MON[+m.slice(5)-1]} ${m.slice(0,4)}: ${cnt[i]}`).join(", ")}. Most: ${fmtM(months[pk])} with ${cnt[pk]}.`); }
-  const hv = hhov != null && hhov !== cut && pts[hhov] ? `<circle cx="${pts[hhov][0]}" cy="${pts[hhov][1]}" r="3.5" fill="var(--no)"/><text class="v" x="${pts[hhov][0]}" y="${pts[hhov][1] - S[3]}" text-anchor="middle">${cnt[hhov]}</text>` : "";
+  const hv = hhov != null && hhov !== cut && pts[hhov] ? `<circle cx="${pts[hhov][0]}" cy="${pts[hhov][1]}" r="3.5" fill="var(--no)"/><text class="v" x="${pts[hhov][0]}" y="${pts[hhov][1] - S[3]}" text-anchor="${hhov === 0 ? "start" : hhov === pts.length - 1 ? "end" : "middle"}">${cnt[hhov]} · ${MON[+months[hhov].slice(5,7)-1]} ’${months[hhov].slice(2,4)}</text>` : "";
   const on0 = cut >= 0, cx = X(Math.max(0, cut)), cy = Y(cnt[Math.max(0, cut)]), lab = !on0 ? "" : part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${MON[+months[cut].slice(5)-1]} ’${months[cut].slice(2,4)}`;
   const glide = !!histPrev && on0 && cut === histPrev.cut + 1 && !ENTER.hist && !calm.matches && hhov == null;
   histGeo.rings = [];
@@ -1798,8 +1815,8 @@ function renderHist() {
     if (!histGeo) return;
     const r = h.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, g = ringAt(x, y);
     showRing(g); h.style.cursor = g ? "default" : "pointer"; if (g) { if (hhov != null) { hhov = null; renderHist(); } return; }
-    let best = null, bd = 16 * 16;
-    histGeo.pts.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = i; } });
+    let best = null, bd = 1e9; // anywhere over the plot reads the nearest month, not only within reach of its point
+    histGeo.pts.forEach((p, i) => { const d = Math.abs(p[0] - x); if (d < bd) { bd = d; best = i; } });
     if (best !== hhov) { hhov = best; renderHist(); } });
   h.addEventListener("pointerleave", () => { showRing(null); if (hhov != null) { hhov = null; renderHist(); } });
   const end = () => { down = false; t0 = null; }; h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end); }
@@ -1882,7 +1899,7 @@ const play = (stay = false) => { // stay: don't scroll the chart into view (the 
     y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
     window.scrollTo({top: y, behavior: calm.matches ? "auto" : "smooth"}); }
   rng.step = "any";
-  timer = setInterval(() => { if (cut >= months.length - 1) { ranOut = true; return stop(); } cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); }, calm.matches ? MO.reward : MO.step);
+  timer = setInterval(() => { if (cut >= months.length - 1) { ranOut = true; finale = true; stop(); renderCaption(); renderFlow(); return; } cut++; build(); if (calm.matches) rng.value = cut; else glideRng(cut - 1, cut); }, calm.matches ? MO.reward : MO.step);
 };
 playB.addEventListener("click", () => { userTL = true; play(); });
 
