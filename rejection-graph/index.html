@@ -785,6 +785,10 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 @media(min-width:601px){.duo>.ivb{grid-column:1/-1!important}}
 .foot .wkb{margin-top:var(--s-6);max-width:420px}
 .foot .wkb .tlh h3{font:var(--t-h4);color:var(--ink2)}
+.wkl{margin:var(--s-3) 0 0;font:var(--t-body-sm);color:var(--ink2)}.wkl[hidden]{display:none}.wkl b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+/* close button: the visible square stays small, the hit area is 44px and square, so clicks near its rounded corners still land */
+.card .x::after{content:"";position:absolute;inset:-6px}
+@media(max-width:600px){.card .x::after{inset:0}}
 </style>
 </head>
 <body class="pre">
@@ -815,6 +819,7 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 <section class="band tl" id="months" aria-labelledby="th">
   <div class="tlh"><h2 id="th">No's by month</h2><span class="tlr"><span class="hcap" id="hcap"></span><button class="asof" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/></svg><span class="am"></span><span class="bt">Back to today</span><span class="bs">Today</span></button></span></div>
   <div class="hist" id="hist"><svg id="hsvg" role="img" aria-label="Line chart of rejections per month"></svg><div class="ftip" id="htip" hidden></div></div>
+  <p class="wkl" id="wkl" hidden></p>
   <div class="duo">
     <section class="ivb" id="ivp" aria-labelledby="ih"></section>
   </div>
@@ -834,10 +839,6 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
     <h2>About the data</h2>
     <p id="src">Every application since Jul 2025, from my own Application Pipeline sheet. Silence counts as a no.</p>
     <details class="how"><summary>How I counted</summary><p>A no is anything marked Rejected: a rejection email, a role marked closed or filled, or two weeks with no reply. A screening call that never went further counts as a no and keeps its screening ring. Interviews whose answer hasn't come yet show as Still open. Duplicate rows, and blank roles logged the same day as a named role, are merged. Roles left blank in the sheet were filled in from application emails where one named the job; the rest show as Role not logged. Dates are the day a row was last updated, so weekdays are when the no landed in the sheet.</p></details>
-    <div class="wkb">
-      <div class="tlh"><h3>No's by weekday</h3><span>by the day I logged them</span></div>
-      <div class="wk" id="wk"><svg id="wksvg" role="img" aria-label="Bar chart of rejections by weekday"></svg></div>
-    </div>
   </div>
   <div class="sig">
     <p class="by">Made by Manny Criado</p>
@@ -1375,7 +1376,8 @@ function renderWeek(vis) {
   const D = ["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"], cnt = [0,0,0,0,0,0,0];
   for (const a of vis) { const [y,m,dd] = a.date.split("-").map(Number); cnt[new Date(Date.UTC(y, m-1, dd)).getUTCDay()]++; }
   const hi = cnt.indexOf(Math.max(...cnt)), lo = cnt.indexOf(Math.min(...cnt));
-  const svg = $("wksvg"), W2 = svg.clientWidth, H2 = svg.clientHeight; if (!W2) return;
+  { const l = $("wkl"), ok = vis.length >= 20 && cnt[hi] > cnt[lo]; l.hidden = !ok; if (ok) l.innerHTML = `${D[hi]} were the worst: <b>${cnt[hi]}</b> no’s. ${D[lo]}, <b>${cnt[lo]}</b>.`; } // the weekday chart became this one line: a sentence's worth of finding
+  const svg = $("wksvg"); if (!svg) return; const W2 = svg.clientWidth, H2 = svg.clientHeight; if (!W2) return;
   const order = [1,2,3,4,5,6,0], mx = Math.max(1, ...cnt), t = S[6], b = S[6], slot = W2 / 7, bw = Math.min(44, slot * .56);
   const tops = order.map(d => H2 - b - cnt[d] / mx * (H2 - t - b)), key = cnt.join();
   // nothing changed (a repeat render in the same frame): keep the bars, and any easing already under way
@@ -1641,7 +1643,7 @@ function renderFlow() {
   const strand = (p, al, lw, col) => { const e = ey.get(p.a.fam); if (!e) return; const tx = e.x - e.r, ty = e.y, mxp = p.x + (tx - p.x) * .55; c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(p.x, p.y); c.bezierCurveTo(mxp, p.y, mxp, ty, tx, ty); c.stroke(); };
   c.globalCompositeOperation = dark ? "lighter" : "source-over";
   // line weight: hairlines once there are enough to overlap; while only a few dozen are drawn (early in Play) they start heavier and brighter and ease down; phones get a slightly heavier hairline
-  let nv = 0; for (const p of fpts) nv += p.g; const sp = Math.max(0, 1 - nv / 120), lw0 = (phone ? 1 : .8) + .5 * sp, base = (dark ? .17 : .2) * (1 + 1.1 * sp);
+  let nv = 0; for (const p of fpts) nv += p.g; const sp = Math.max(0, 1 - nv / 120), lw0 = (phone ? 1 : 1.15) + .5 * sp, base = (dark ? (phone ? .17 : .23) : .2) * (1 + 1.1 * sp); // desktop: the strands spread over far more area and overlap less, so each one carries more weight
   for (const p of fpts) if (!p.a.iv) { const on = focus && focus(p); strand(p, (on ? base * (1 - f) : focus ? lerp(base, .03, f) : base) * p.g, lw0, fcm(p.a.fam, p.m)); }
   c.globalCompositeOperation = "source-over";
   if (focus && f > 0) { let nf = 0; for (const p of fpts) if (!p.a.iv && focus(p)) nf++; const lwF = 1 + .35 * Math.max(0, 1 - nf / 60); /* focused lines: 1px for a big category, up to 1.35px when only a few are lit */ for (const p of fpts) if (!p.a.iv && focus(p)) strand(p, (.6 + .3 * Math.max(0, 1 - nf / 60)) * f * p.g, lerp(lw0, lwF, f), fcm(p.a.fam, p.m * (1 - f))); }
@@ -2002,16 +2004,16 @@ if (PORTFOLIO) { $("portl").href = PORTFOLIO; $("byl").href = PORTFOLIO; $("port
 const roSz = new Map(), roDo = {hist: () => renderHist(), flw: () => { renderFlow(); renderCaption(); }, wk: () => renderWeek(visNow()), ivp: () => renderInterviews()};
 const ro2 = new ResizeObserver(es => { if (!months.length) return; for (const e of es) { const id = e.target.id, w = Math.round(e.contentRect.width), h = id === "ivp" ? 0 : Math.round(e.contentRect.height), k = w + "x" + h;
   if (roSz.get(id) === k) continue; const first = !roSz.has(id); roSz.set(id, k); if (!first) roDo[id](); } });
-for (const id of ["hist", "flw", "wk", "ivp"]) ro2.observe($(id));
+for (const id of ["hist", "flw", "ivp"]) ro2.observe($(id));
 // Play each chart's entrance once, when it first scrolls into view
 if (!calm.matches && "IntersectionObserver" in window) {
-  const plan = {hist: ["hist", renderHist, MO.enter + MO.move + MO.base], wk: ["wk", () => renderWeek(visNow()), MO.slow + MO.move], ivp: ["iv", renderInterviews, MO.enter + MO.move]}; // how long each section counts as entering
+  const plan = {hist: ["hist", renderHist, MO.enter + MO.move + MO.base], ivp: ["iv", renderInterviews, MO.enter + MO.move]}; // how long each section counts as entering
   const io = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; const [k, fn, ms] = plan[e.target.id]; io.unobserve(e.target); ENTER[k] = true; fn(); setTimeout(() => { ENTER[k] = false; }, ms); } }, {threshold: .25});
   for (const id of Object.keys(plan)) io.observe($(id));
 }
 // While the timeline plays, the sections under the flow sit dimmed; each one lights up when the reader scrolls it into the upper 70% of the screen
 { // measured by hand: inside an embedded frame an IntersectionObserver ignores rootMargin, so a section peeking in at the bottom edge counted as on screen
-  const els = [...document.querySelectorAll("#months>.tlh,#hist,.wkb,#ivp,.end,.foot")]; let q = 0;
+  const els = [...document.querySelectorAll("#months>.tlh,#hist,#wkl,#ivp,.end,.foot")]; let q = 0;
   const lit = () => { q = 0; const lim = innerHeight * .7; for (const el of els) { const r = el.getBoundingClientRect(); el.classList.toggle("lit", r.top < lim && r.bottom > 0); } };
   const ask = () => { if (!q) q = requestAnimationFrame(lit); };
   for (const el of els) el.classList.add("dimz");
