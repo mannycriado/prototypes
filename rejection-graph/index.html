@@ -811,6 +811,14 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
   .mnav.lens .mpill>.tlrow{border-radius:22px}
 }
 @media(max-width:600px) and (prefers-reduced-transparency:reduce){.mnav.lens .mthumb{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--ctl-bg-on)}}
+/* preview toggle for the nav style: a small two-way switch that rides above the nav */
+.navsw{display:none}
+@media(max-width:600px){
+  .navsw{position:absolute;right:0;bottom:calc(100% + var(--s-2));display:flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--ctl-line);background:var(--mglass,var(--ctl-tray));-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+  .navsw button{position:relative;min-width:var(--h-tap);height:var(--h-ctl-sm);padding:0 var(--s-3);border:0;border-radius:999px;background:none;color:var(--ink3);font:var(--t-cap);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
+  .navsw button::after{content:"";position:absolute;inset:-4px 0}
+  .navsw button[aria-pressed=true]{color:var(--ink);background:var(--ctl-bg-on)}
+}
 </style>
 </head>
 <body class="pre">
@@ -1944,7 +1952,11 @@ playB.addEventListener("click", () => { userTL = true; play(); });
   p.addEventListener("touchend", end); p.addEventListener("touchcancel", end); }
 // Phone nav: section tabs that follow the scroll, and Play/Pause that works from anywhere on the page
 { const nav = $("mnav"), mp = $("mplay"), tl = document.querySelector(".tlrow"), tlHome = tl.parentNode, tabs = [...nav.querySelectorAll(".mt[data-s]")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
-  { const v = new URLSearchParams(location.search).get("nav"); nav.classList.toggle("np", v !== "tabs" && v !== "lens"); nav.classList.toggle("lens", v !== "tabs"); } // nav variants: default is the name pill (only the open tab carries its label) under a glass lens; ?nav=lens keeps every label and slides the lens; ?nav=tabs is the earlier flat chip
+  { let v = new URLSearchParams(location.search).get("nav"); try { v = v || sessionStorage.getItem("nav"); } catch {} if (v !== "lens" && v !== "tabs") v = "pill";
+    const sw = document.createElement("div"); sw.className = "navsw"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Nav style (preview)");
+    sw.innerHTML = [["pill", "Pill"], ["lens", "Lens"]].map(([k, t]) => `<button type="button" data-v="${k}">${t}</button>`).join(""); nav.append(sw);
+    const setNav = k => { nav.classList.toggle("np", k === "pill"); nav.classList.toggle("lens", k !== "tabs"); sw.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === k)); try { sessionStorage.setItem("nav", k); } catch {} };
+    sw.addEventListener("click", e => { const x = e.target.closest("button"); if (x) setNav(x.dataset.v); }); setNav(v); } // preview toggle between the two nav styles; it rides above the nav // nav variants: default is the name pill (only the open tab carries its label) under a glass lens; ?nav=lens keeps every label and slides the lens; ?nav=tabs is the earlier flat chip
   mp.innerHTML = ICON.play; mp.addEventListener("click", () => { userTL = true; play(true); });
   /* a tapped tab stays lit while the page scrolls to it, so the tabs it passes don't flash on the way */
   // one chip slides between tabs. Its target is worked out from the flex ratios, so it heads for where the growing tab will end up
