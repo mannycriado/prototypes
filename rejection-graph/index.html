@@ -815,6 +815,7 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .ftip{border-radius:14px}
 @media(min-width:601px){.card{border-radius:20px}}
 @media(prefers-reduced-transparency:reduce){.btn:not(.pri):not(.ghost),.asof,.kroles button,.eplay.pill #eplayb{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--ctl-sheen),var(--ctl-bg)}}
+.ftip.hint{border-radius:999px;padding:var(--s-2) var(--s-4);color:var(--ink);background:var(--lens-bg);box-shadow:var(--lens-sh);backdrop-filter:var(--lens-bf)}
 </style>
 </head>
 <body class="pre">
@@ -1757,12 +1758,12 @@ const fpick = e => { const r = fcv.getBoundingClientRect(), x = e.clientX - r.le
   for (const p of fpts) { const dd = Math.hypot(p.x - x, p.y - y); if (p.a.iv && p.g > .3) { if (dd < ivd) { ivd = dd; iv = p; } } else if (dd < bd) { bd = dd; best = p; } } return [iv || best, x, y]; };
 const ringHTML = a => `<b>${esc(a.fam === "unk" ? "Role not logged" : famName(a.fam))}</b><span class="m">${esc(fmtM(a.date.slice(0,7)))} · ${esc([ivNote(a), ivEnd(a)].filter(Boolean).join(" · "))}</span>`;
 const tipHTML = a => a.pend ? `<b>${ICON.clock}${HIDDEN}</b><span class="r">${a.scr ? "Screening call" : ivNote(a)}</span><span class="m">${esc(fmtM(a.date.slice(0,7)))}</span>` : `<b>${esc(a.co)}</b><span class="r">${esc(a.fam === "unk" ? "Role not logged" : a.role)}</span><span class="m">${esc(a.iv ? fmtM(a.date.slice(0,7)) : fmtD(a.date))} · ${esc(a.iv ? [ivNote(a), a.no ? "Ended in a no" : ""].filter(Boolean).join(" · ") : a.scr ? (a.no ? "Screening call, then no reply" : "Screening call") : "No")}</span>`;
-fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
+fcv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [p, x, y] = fpick(e); fcv.style.cursor = p || fendAt(x, y) ? "pointer" : "crosshair"; if (p?.a === fhov?.a) { if (p) placeTip(x, y); return; } fhov = p; if (p) { ftip.classList.remove("hint"); ftip.innerHTML = tipHTML(p.a); ftip.hidden = false; placeTip(x, y); } else ftip.hidden = true; renderFlow(); });
 const placeTip = (x, y) => { const w = ftip.offsetWidth, h = ftip.offsetHeight, W2 = fcv.clientWidth; ftip.style.left = Math.max(0, Math.min(W2 - w, x + 14)) + "px"; ftip.style.top = Math.max(0, y - h - 10) + "px"; };
 stage.addEventListener("pointerdown", e => { if (e.target.closest("canvas")) stage.classList.add("used"); if (!e.target.closest("#eplayb") && !epGone) { epGone = true; epSync(); } });
 fcv.addEventListener("pointerleave", () => { fhov = null; ftip.hidden = true; renderFlow(); });
 fcv.addEventListener("click", e => { if (finale) { finale = false; renderCaption(); } const r = fcv.getBoundingClientRect(), ivp = fpick(e)[0], en = ivp?.a.iv ? null : fendAt(e.clientX - r.left, e.clientY - r.top);
-  if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); ftip.innerHTML = "Tap again for details"; ftip.hidden = false; ftip.style.left = Math.max(0, en.x - en.r - S[2] - ftip.offsetWidth) + "px"; ftip.style.top = Math.max(0, en.y - ftip.offsetHeight / 2) + "px"; return; }
+  if (en && phoneW() && isTouch(e) && !(sel?.hub && sel.fam === en.k)) { if (fPick === en.k) return pickHub(en.k); if (sel) select(null); fPick = en.k; renderFlow(); renderCaption(); ftip.classList.add("hint"); ftip.innerHTML = "Tap again for details"; ftip.hidden = false; ftip.style.left = Math.max(0, en.x - en.r - S[2] - ftip.offsetWidth) + "px"; ftip.style.top = Math.max(0, en.y - ftip.offsetHeight / 2) + "px"; return; }
   if (en) return pickHub(en.k); if (fPick) { fPick = null; ftip.hidden = true; renderCaption(); } const p = fhov && !isTouch(e) ? fhov : fpick(e)[0]; fhov = null; ftip.hidden = true; if (!p) return select(null); pickCo(p.a.ck); });
 
 // ---------- month by month ----------
