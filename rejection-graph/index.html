@@ -818,6 +818,10 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .card>.rows{padding-bottom:var(--s-4);-webkit-mask-image:linear-gradient(#000 calc(100% - var(--s-6)),transparent);mask-image:linear-gradient(#000 calc(100% - var(--s-6)),transparent)}
 @media(max-width:600px){.card{border-radius:22px 22px 0 0}.card .x{top:19px;right:var(--s-2)}}
 .mt .shr{fill:none;stroke:url(#shim)}
+/* the nav leaves slowly: it sinks and fades over half a second so it never blinks out near the closing note; it comes back a little quicker */
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){
+.mnav{transition:transform 520ms cubic-bezier(.45,0,.4,1),opacity 380ms cubic-bezier(.4,0,.6,1) 60ms}
+.mnav.on{transition:transform 380ms var(--ease),opacity 260ms ease-out}}
 </style>
 </head>
 <body class="pre">
