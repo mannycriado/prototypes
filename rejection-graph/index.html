@@ -789,19 +789,6 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 /* close button: the visible square stays small, the hit area is 44px and square, so clicks near its rounded corners still land */
 .card .x::after{content:"";position:absolute;inset:-6px}
 @media(max-width:600px){.card .x::after{inset:0}}
-/* name-pill nav (phone): inactive tabs are icons; the open one widens into a pill that carries its name */
-@media(max-width:600px){
-  .mnav.np,.mnav.np.wide{--mt-grow:4.8}
-  .mnav.np .mt{flex-direction:row;gap:0;padding:0 var(--s-3)}
-  .mnav.np .mt .i{width:20px;height:20px}
-  .mnav.np .mt span,.mnav.np.wide .mt span{max-width:0;margin-left:0;opacity:0;font:var(--t-ui);line-height:1;transition:max-width var(--d-base) var(--ease),margin-left var(--d-base) var(--ease),opacity var(--d-fast) var(--ease)}
-  .mnav.np .mt.on span,.mnav.np.wide .mt.on span{max-width:6.5em;margin-left:var(--s-2);opacity:1;transition-delay:0s,0s,var(--stagger)}
-  .mnav.np .mwork{flex:0 0 auto}
-  .mnav.np .mwork span{max-width:none;margin-left:var(--s-1);opacity:1}
-}
-@media(max-width:399px){.mnav.np .mwork span{max-width:0;margin-left:0;opacity:0}}
-@media(max-width:339px){.mnav.np,.mnav.np.wide{--mt-grow:5.5}.mnav.np .mt{padding:0 var(--s-2)}.mnav.np .mt.on span{margin-left:var(--s-1);font-size:13px}}
-@media(max-width:600px) and (prefers-reduced-motion:reduce){.mnav.np .mt span{transition:none}}
 /* glass lens (phone): the highlight is a lens riding the tray. It brightens and saturates what sits under it, with a lit top edge and a soft inner shade below */
 @media(max-width:600px){
   .mnav.lens .mthumb{border-radius:999px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.09));
@@ -811,14 +798,23 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
   .mnav.lens .mpill>.tlrow{border-radius:22px}
 }
 @media(max-width:600px) and (prefers-reduced-transparency:reduce){.mnav.lens .mthumb{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--ctl-bg-on)}}
-/* preview toggle for the nav style: a small two-way switch that rides above the nav */
-.navsw{display:none}
-@media(max-width:600px){
-  .navsw{position:absolute;right:0;bottom:calc(100% + var(--s-2));display:flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--ctl-line);background:var(--mglass,var(--ctl-tray));-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
-  .navsw button{position:relative;min-width:var(--h-tap);height:var(--h-ctl-sm);padding:0 var(--s-3);border:0;border-radius:999px;background:none;color:var(--ink3);font:var(--t-cap);cursor:pointer;transition:color var(--d-fast) var(--ease),background-color var(--d-fast) var(--ease)}
-  .navsw button::after{content:"";position:absolute;inset:-4px 0}
-  .navsw button[aria-pressed=true]{color:var(--ink);background:var(--ctl-bg-on)}
-}
+/* the lens, everywhere: every control is the same piece of glass as the nav highlight. Pill-shaped, a lit top edge, a soft inner shade below,
+   and it brightens whatever sits behind it. Panels keep their shape and take the lit edge only. */
+:root{--lens-edge:rgba(255,255,255,.16);--lens-edge-h:rgba(255,255,255,.26);
+--lens-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07)),rgba(28,28,32,.55);
+--lens-bg-h:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.1)),rgba(40,40,46,.6);
+--lens-sh:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -6px 10px -6px rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.5),0 6px 14px -6px rgba(0,0,0,.6);
+--lens-bf:brightness(1.5) saturate(1.8) blur(2px)}
+.btn,.asof,.kroles button,.eplay.pill #eplayb,.card .x{border-radius:999px}
+.btn:not(.pri):not(.ghost),.asof,.kroles button,.eplay.pill #eplayb{border-color:var(--lens-edge);background:var(--lens-bg);box-shadow:var(--lens-sh);-webkit-backdrop-filter:var(--lens-bf);backdrop-filter:var(--lens-bf)}
+.btn:not(.pri):not(.ghost):hover,.asof:hover,.kroles button:hover,.eplay.pill #eplayb:hover{border-color:var(--lens-edge-h);background:var(--lens-bg-h)}
+.btn:not(.pri):not(.ghost):active,.btn:not(.pri):not(.ghost).press,.asof:active,.asof.press,.kroles button:active,.eplay.pill #eplayb:active,.eplay.pill #eplayb.press{background:var(--lens-bg);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.btn.ghost{border-color:var(--lens-edge)}.btn.ghost:hover{border-color:var(--lens-edge-h);background:var(--lens-bg-h);box-shadow:var(--lens-sh)}
+.sync .btn,.sync .btn:hover{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ftip,.card{border-color:var(--lens-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),var(--card-sh)}
+.ftip{border-radius:14px}
+@media(min-width:601px){.card{border-radius:20px}}
+@media(prefers-reduced-transparency:reduce){.btn:not(.pri):not(.ghost),.asof,.kroles button,.eplay.pill #eplayb{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--ctl-sheen),var(--ctl-bg)}}
 </style>
 </head>
 <body class="pre">
@@ -1952,11 +1948,7 @@ playB.addEventListener("click", () => { userTL = true; play(); });
   p.addEventListener("touchend", end); p.addEventListener("touchcancel", end); }
 // Phone nav: section tabs that follow the scroll, and Play/Pause that works from anywhere on the page
 { const nav = $("mnav"), mp = $("mplay"), tl = document.querySelector(".tlrow"), tlHome = tl.parentNode, tabs = [...nav.querySelectorAll(".mt[data-s]")], secs = tabs.map(t => $(t.dataset.s)), end = document.querySelector(".end");
-  { let v = new URLSearchParams(location.search).get("nav"); try { v = v || sessionStorage.getItem("nav"); } catch {} if (v !== "lens" && v !== "tabs") v = "pill";
-    const sw = document.createElement("div"); sw.className = "navsw"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Nav style (preview)");
-    sw.innerHTML = [["pill", "Pill"], ["lens", "Lens"]].map(([k, t]) => `<button type="button" data-v="${k}">${t}</button>`).join(""); nav.append(sw);
-    const setNav = k => { nav.classList.toggle("np", k === "pill"); nav.classList.toggle("lens", k !== "tabs"); sw.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === k)); try { sessionStorage.setItem("nav", k); } catch {} };
-    sw.addEventListener("click", e => { const x = e.target.closest("button"); if (x) setNav(x.dataset.v); }); setNav(v); } // preview toggle between the two nav styles; it rides above the nav // nav variants: default is the name pill (only the open tab carries its label) under a glass lens; ?nav=lens keeps every label and slides the lens; ?nav=tabs is the earlier flat chip
+  nav.classList.add("lens"); // the highlight is a glass lens riding the tray
   mp.innerHTML = ICON.play; mp.addEventListener("click", () => { userTL = true; play(true); });
   /* a tapped tab stays lit while the page scrolls to it, so the tabs it passes don't flash on the way */
   // one chip slides between tabs. Its target is worked out from the flex ratios, so it heads for where the growing tab will end up
