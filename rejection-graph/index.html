@@ -810,12 +810,15 @@ body.playing .dimz:not(.lit):not(:focus-within){opacity:.35;transition-duration:
 .btn:not(.pri):not(.ghost):hover,.asof:hover,.kroles button:hover,.eplay.pill #eplayb:hover{border-color:var(--lens-edge-h);background:var(--lens-bg-h)}
 .btn:not(.pri):not(.ghost):active,.btn:not(.pri):not(.ghost).press,.asof:active,.asof.press,.kroles button:active,.eplay.pill #eplayb:active,.eplay.pill #eplayb.press{background:var(--lens-bg);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
 .btn.ghost{border-color:var(--lens-edge)}.btn.ghost:hover{border-color:var(--lens-edge-h);background:var(--lens-bg-h);box-shadow:var(--lens-sh)}
-.sync .btn,.sync .btn:hover{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sync .btn,.sync .btn:hover{border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.sync .btn{background:none}.sync .btn:hover{background:var(--ctl-bg-h)}
 .ftip,.card{border-color:var(--lens-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),var(--card-sh)}
 .ftip{border-radius:14px}
 @media(min-width:601px){.card{border-radius:20px}}
 @media(prefers-reduced-transparency:reduce){.btn:not(.pri):not(.ghost),.asof,.kroles button,.eplay.pill #eplayb{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--ctl-sheen),var(--ctl-bg)}}
 .ftip.hint{border-radius:999px;padding:var(--s-2) var(--s-4);color:var(--ink);background:var(--lens-bg);box-shadow:var(--lens-sh);backdrop-filter:var(--lens-bf)}
+/* overlay audit: the list fades out at the panel's foot instead of being cut, the sheet's corners match the nav tray, its close button sits on the header row */
+.card>.rows{padding-bottom:var(--s-4);-webkit-mask-image:linear-gradient(#000 calc(100% - var(--s-6)),transparent);mask-image:linear-gradient(#000 calc(100% - var(--s-6)),transparent)}
+@media(max-width:600px){.card{border-radius:22px 22px 0 0}.card .x{top:19px;right:var(--s-2)}}
 </style>
 </head>
 <body class="pre">
@@ -1805,7 +1808,7 @@ function renderHist() {
   // A month's count shows only while its point is hovered (the current month already has its own label)
   histGeo = {pts, cnt};
   { const pk = cnt.indexOf(Math.max(...cnt)); svg.setAttribute("aria-label", `Line chart of no's per month, ${fmtM(months[0])} to ${fmtM(months[months.length - 1])}. ${months.map((m, i) => `${MON[+m.slice(5)-1]} ${m.slice(0,4)}: ${cnt[i]}`).join(", ")}. Most: ${fmtM(months[pk])} with ${cnt[pk]}.`); }
-  const hv = hhov != null && hhov !== cut && pts[hhov] ? `<circle cx="${pts[hhov][0]}" cy="${pts[hhov][1]}" r="3.5" fill="var(--no)"/><text class="v" x="${pts[hhov][0]}" y="${pts[hhov][1] - S[3]}" text-anchor="${hhov === 0 ? "start" : hhov === pts.length - 1 ? "end" : "middle"}">${cnt[hhov]} · ${MON[+months[hhov].slice(5,7)-1]} ’${months[hhov].slice(2,4)}</text>` : "";
+  const hv = hhov != null && hhov !== cut && pts[hhov] ? `<circle cx="${pts[hhov][0]}" cy="${pts[hhov][1]}" r="3.5" fill="var(--no)"/><text class="v" paint-order="stroke" stroke="var(--bg)" stroke-width="5" stroke-linejoin="round" x="${pts[hhov][0]}" y="${pts[hhov][1] - S[3]}" text-anchor="${hhov === 0 ? "start" : hhov === pts.length - 1 ? "end" : "middle"}">${cnt[hhov]} · ${MON[+months[hhov].slice(5,7)-1]} ’${months[hhov].slice(2,4)}</text>` : "";
   const on0 = cut >= 0, cx = X(Math.max(0, cut)), cy = Y(cnt[Math.max(0, cut)]), lab = !on0 ? "" : part && cut === last ? `${cnt[cut]} so far in ${MON[+months[cut].slice(5)-1]}` : `${cnt[cut]} in ${MON[+months[cut].slice(5)-1]} ’${months[cut].slice(2,4)}`;
   const glide = !!histPrev && on0 && cut === histPrev.cut + 1 && !ENTER.hist && !calm.matches && hhov == null;
   histGeo.rings = [];
